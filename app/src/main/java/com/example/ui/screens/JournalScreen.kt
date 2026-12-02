@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
@@ -203,7 +204,8 @@ fun JournalScreen(
                 onOpenShare = { showShareDialog = true },
                 onTriggerSync = { viewModel.triggerFullWikiAndSteamOverride() },
                 onOpenDiscord = { showDiscordDialog = true },
-                onOpenCashApp = { showCashAppDialog = true }
+                onOpenCashApp = { showCashAppDialog = true },
+                onOpenDinodexCover = onOpenDinodexCover
             )
 
             // Filter Chips Carousel (Shown in Single Page mode)
@@ -441,7 +443,8 @@ fun JournalTopAppBar(
     onOpenShare: () -> Unit,
     onTriggerSync: () -> Unit,
     onOpenDiscord: () -> Unit,
-    onOpenCashApp: () -> Unit
+    onOpenCashApp: () -> Unit,
+    onOpenDinodexCover: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -620,6 +623,21 @@ fun JournalTopAppBar(
                             )
                         }
                     }
+                }
+
+                // Dinodex Cover & Personal Cover Color Selector
+                IconButton(
+                    onClick = onOpenDinodexCover,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .testTag("open_dinodex_cover_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Palette,
+                        contentDescription = "Personalize Dinodex Cover Color",
+                        tint = ArkAmber,
+                        modifier = Modifier.size(19.dp)
+                    )
                 }
             }
 

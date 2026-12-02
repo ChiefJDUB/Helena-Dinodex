@@ -1165,6 +1165,50 @@ class ExampleRobolectricTest {
             "Dinodex cover startup screen duration must be between 30 and 45 seconds",
             com.example.ui.components.DINODEX_COVER_DISPLAY_DURATION_MS in 30_000L..45_000L
         )
+
+        // Verify Personal Custom Cover Color preset & custom hue selection persistence
+        com.example.ui.components.ArkSeasonalLogoHelper.setCustomCoverPreset(
+            context,
+            com.example.ui.components.DinodexCustomCoverColorPreset.TEK_VIOLET
+        )
+        assertEquals(
+            com.example.ui.components.DinodexCoverSeasonSetting.CUSTOM,
+            com.example.ui.components.ArkSeasonalLogoHelper.coverSeasonSetting.value
+        )
+        val violetPalette = com.example.ui.components.ArkSeasonalLogoHelper.resolveActivePalette()
+        assertTrue("Active palette must be marked as custom color", violetPalette.isCustomColor)
+        assertEquals("Tek Violet", violetPalette.title)
+
+        // Verify custom spectrum hue color persistence across init()
+        val customHueArgb = com.example.ui.components.ArkSeasonalLogoHelper.hueToColorArgb(285f)
+        com.example.ui.components.ArkSeasonalLogoHelper.setCustomCoverColor(
+            context,
+            customHueArgb,
+            "Custom Hue 285°"
+        )
+        com.example.ui.components.ArkSeasonalLogoHelper.init(context)
+        assertEquals(
+            com.example.ui.components.DinodexCoverSeasonSetting.CUSTOM,
+            com.example.ui.components.ArkSeasonalLogoHelper.coverSeasonSetting.value
+        )
+        assertEquals(
+            customHueArgb,
+            com.example.ui.components.ArkSeasonalLogoHelper.customCoverColorArgb.value
+        )
+        assertEquals(
+            "Custom Hue 285°",
+            com.example.ui.components.ArkSeasonalLogoHelper.customCoverColorName.value
+        )
+
+        // Verify all 100 Official ARK: Survival Ascended colors are available in the Custom Hue / ARK slider
+        assertEquals(100, com.example.ui.components.ALL_ARK_ASCENDED_OFFICIAL_COLORS.size)
+        val wyvernPurple = com.example.ui.components.ALL_ARK_ASCENDED_OFFICIAL_COLORS.first { it.colorId == 49 }
+        assertEquals("WyvernPurple0", wyvernPurple.name)
+        com.example.ui.components.ArkSeasonalLogoHelper.setArkOfficialCoverColor(context, wyvernPurple)
+        assertEquals(
+            "ARK #49 WyvernPurple0",
+            com.example.ui.components.ArkSeasonalLogoHelper.customCoverColorName.value
+        )
     }
 
     @Test
