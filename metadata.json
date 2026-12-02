@@ -1,0 +1,6 @@
+{
+  "name": "Ark Ascended Helena Dex",
+  "description": "Helena Walker's field journal and survival dex for Ark Survival Ascended dinosaurs, base additions, and modded species.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

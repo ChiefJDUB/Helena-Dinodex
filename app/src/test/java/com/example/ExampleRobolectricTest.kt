@@ -1,0 +1,1557 @@
+package com.example
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.example.data.CreatureEntity
+import com.example.data.PreloadedDinoData
+import com.example.data.ServerModParser
+import com.example.data.TamingCalculatorHelper
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class ExampleRobolectricTest {
+
+    @Test
+    fun `read string from context`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val appName = context.getString(R.string.app_name)
+        assertEquals("Ark Ascended Helena Dex", appName)
+    }
+
+    @Test
+    fun `initial dino data is loaded correctly`() {
+        val list = PreloadedDinoData.getAllInitialCreatures()
+        assertTrue("Initial creature list should not be empty", list.isNotEmpty())
+        val rex = list.find { it.id == "rex" }
+        assertNotNull("Rex must be present", rex)
+        assertEquals("Tyrannosaurus Rex", rex?.name)
+        assertEquals("Knockout", rex?.tamingMethod)
+    }
+
+    @Test
+    fun `creature list has zero duplicate names or ids and correctly deduplicates variants`() {
+        val list = PreloadedDinoData.getAllInitialCreatures()
+        val names = list.map { PreloadedDinoData.normalizeCreatureKey(it.name) }
+        val duplicateNames = names.groupBy { it }.filter { it.value.size > 1 }
+        assertTrue("Initial creatures list must not contain duplicate species: ${duplicateNames.keys}", duplicateNames.isEmpty())
+
+        val ids = list.map { it.id.lowercase().trim() }
+        val duplicateIds = ids.groupBy { it }.filter { it.value.size > 1 }
+        assertTrue("Initial creatures list must not contain duplicate IDs: ${duplicateIds.keys}", duplicateIds.isEmpty())
+
+        // Test deduplication collapses duplicate variants
+        val base = list.first()
+        val testDuplicates = listOf(
+            base.copy(id = "c1", name = "Ceratosaurus"),
+            base.copy(id = "c2", name = "Ceratosaurus")
+        )
+        val deduped = PreloadedDinoData.deduplicateCreatures(testDuplicates)
+        assertEquals("Deduplication must collapse duplicates into exactly 1 entry", 1, deduped.size)
+
+        // Verify Enigmasaur has official Dossier_Enigmasaur.png and NO Therizinosaurus dossier
+        val enigmasaur = com.example.data.ASANewCreaturesAndModsData.getEnigmasaurAndOfficial().first()
+        assertEquals("https://ark.wiki.gg/images/Dossier_Enigmasaur.png", enigmasaur.dossierUrl)
+        assertFalse("Enigmasaur must not have a misplaced Therizinosaurus dossier", enigmasaur.dossierUrl.orEmpty().contains("Therizino"))
+    }
+
+    @Test
+    fun `taming calculator computes torpor and darts accurately`() {
+        val rex = PreloadedDinoData.getAllInitialCreatures().first { it.id == "rex" }
+        val calcResult = TamingCalculatorHelper.calculate(rex, level = 150, multiplier = 1.0f)
+        assertTrue("Level 150 torpor should exceed base torpor", calcResult.totalTorpor > rex.baseTorpor)
+        assertTrue("Tranq darts required should be positive", calcResult.tranqDartsNeeded > 0)
+        assertTrue("Optimal food count should be positive", calcResult.primaryFoodAmount > 0)
+    }
+
+    @Test
+    fun `detailed taming effectiveness varies by food type`() {
+        val rex = PreloadedDinoData.getAllInitialCreatures().first { it.id == "rex" }
+        val foods = TamingCalculatorHelper.getAvailableFoodsForCreature(rex)
+        val kibble = foods.first { it.id == "kibble" }
+        val rawMeat = foods.first { it.id == "raw_meat" }
+
+        val kibbleResult = TamingCalculatorHelper.calculateDetailed(rex, 150, kibble, 1.0f)
+        val rawMeatResult = TamingCalculatorHelper.calculateDetailed(rex, 150, rawMeat, 1.0f)
+
+        // Kibble must retain higher effectiveness than raw meat
+        assertTrue("Kibble effectiveness should exceed raw meat", kibbleResult.tamingEffectivenessPercent > rawMeatResult.tamingEffectivenessPercent)
+        // Kibble gives more bonus levels
+        assertTrue("Kibble should yield more bonus levels", kibbleResult.bonusLevels > rawMeatResult.bonusLevels)
+        // Raw meat requires more units
+        assertTrue("Raw meat should require more items", rawMeatResult.foodQuantityNeeded > kibbleResult.foodQuantityNeeded)
+    }
+
+    @Test
+    fun `server mod parser reads game ini spawn lines`() {
+        val iniSnippet = """
+            NPCSpawnEntriesContainer=(NPCSpawnEntriesContainerClassString="DinoSpawnEntriesGrassland_C",NPCSpawnEntries=((AnEntryName="Ceratosaurus",EntryWeight=0.1,NPCsToSpawnStrings=("Ceratosaurus_Character_BP_C"))))
+        """.trimIndent()
+
+        val parsed = ServerModParser.parseServerConfigOrCodes(iniSnippet, "Ark Additions")
+        assertEquals(1, parsed.size)
+        assertEquals("Ceratosaurus", parsed[0].name)
+        assertTrue(parsed[0].isModded)
+        assertEquals("Ark Additions", parsed[0].modName)
+    }
+
+    @Test
+    fun `spawn data provides coordinates and regions for official and modded dinosaurs`() {
+        val list = PreloadedDinoData.getAllInitialCreatures()
+        val rex = list.first { it.id == "rex" }
+        val rexSpawns = com.example.data.DinosaurSpawnData.getSpawnLocationsForCreature(rex)
+        assertTrue("Rex should have spawn regions", rexSpawns.isNotEmpty())
+        assertTrue("Rex should have coordinates in Mountains or Volcano", rexSpawns.any { it.regionName.contains("Island", ignoreCase = true) || it.regionName.contains("Volcano", ignoreCase = true) })
+
+        // Check latitude and longitude validity
+        rexSpawns.forEach { spawn ->
+            assertTrue("Latitude should be within Ark bounds (10-90)", spawn.latitude in 10.0f..90.0f)
+            assertTrue("Longitude should be within Ark bounds (10-90)", spawn.longitude in 10.0f..90.0f)
+            assertTrue("Normalized coordinates must be 0..1", spawn.normalizedX in 0f..1f && spawn.normalizedY in 0f..1f)
+        }
+
+        // Check modded creature fallback
+        val customModDino = rex.copy(
+            id = "custom_giga_rex",
+            name = "Custom Alpha Carno",
+            speciesName = "Carnotaurus alpha_mod",
+            diet = "Carnivore",
+            isModded = true,
+            modName = "Super Alpha Pack"
+        )
+        val modSpawns = com.example.data.DinosaurSpawnData.getSpawnLocationsForCreature(customModDino)
+        assertTrue("Custom mod carnivore should receive fallback spawn zones", modSpawns.isNotEmpty())
+    }
+
+    @Test
+    fun `curseforge mod scanner scans comma-separated mod IDs for Prehistoric Beasts I through V`() {
+        val inputIds = "929532, 930104, 931557, 933454, 935391"
+        val result = com.example.data.CurseForgeModScanner.scanCurseForgeModIds(inputIds)
+
+        assertEquals("Should parse 5 IDs", 5, result.parsedIds.size)
+        assertEquals("Should identify 5 mod packs", 5, result.foundMods.size)
+
+        // Validate Part 1 (929532)
+        val part1 = result.foundMods.find { it.modId == "929532" }
+        assertNotNull("Part 1 must be present", part1)
+        assertEquals("Prehistoric Beasts Part 1", part1?.name)
+        assertTrue("Part 1 contains Nasutoceratops", part1?.creatures?.any { it.name == "Nasutoceratops" } == true)
+        assertTrue("Part 1 contains Neovenator", part1?.creatures?.any { it.name == "Neovenator" } == true)
+        assertTrue("Part 1 contains Yangchuanosaurus", part1?.creatures?.any { it.name == "Yangchuanosaurus" } == true)
+
+        // Validate Part 2 (930104)
+        val part2 = result.foundMods.find { it.modId == "930104" }
+        assertNotNull("Part 2 must be present", part2)
+        assertEquals("Prehistoric Beasts Part 2", part2?.name)
+        assertTrue("Part 2 contains Mapusaurus", part2?.creatures?.any { it.name == "Mapusaurus" } == true)
+        assertTrue("Part 2 contains Anzu", part2?.creatures?.any { it.name == "Anzu" } == true)
+
+        // Validate Part 3 (931557)
+        val part3 = result.foundMods.find { it.modId == "931557" }
+        assertNotNull("Part 3 must be present", part3)
+        assertEquals("Prehistoric Beasts Part 3", part3?.name)
+        assertTrue("Part 3 contains Cryodrakon", part3?.creatures?.any { it.name == "Cryodrakon" } == true)
+        assertTrue("Part 3 contains Lythronax", part3?.creatures?.any { it.name == "Lythronax" } == true)
+        assertTrue("Part 3 contains Koolasuchus", part3?.creatures?.any { it.name == "Koolasuchus" } == true)
+
+        // Validate Part 4 (933454)
+        val part4 = result.foundMods.find { it.modId == "933454" }
+        assertNotNull("Part 4 must be present", part4)
+        assertEquals("Prehistoric Beasts Part 4", part4?.name)
+        assertTrue("Part 4 contains Dracovenator", part4?.creatures?.any { it.name == "Dracovenator" } == true)
+        assertTrue("Part 4 contains Hyneria", part4?.creatures?.any { it.name == "Hyneria" } == true)
+        assertTrue("Part 4 contains Kelenken", part4?.creatures?.any { it.name == "Kelenken" } == true)
+
+        // Validate Part 5 (935391)
+        val part5 = result.foundMods.find { it.modId == "935391" }
+        assertNotNull("Part 5 must be present", part5)
+        assertEquals("Prehistoric Beasts Part 5", part5?.name)
+        assertTrue("Part 5 contains Eotriceratops", part5?.creatures?.any { it.name == "Eotriceratops" } == true)
+        assertTrue("Part 5 contains Haast's Eagle", part5?.creatures?.any { it.name == "Haast's Eagle" } == true)
+
+        // Total creatures across all 5 packs should be comprehensive
+        assertTrue("Should contain over 25 creatures across 5 packs", result.allCreatures.size >= 25)
+
+        // All creatures should have mod properties populated
+        result.allCreatures.forEach { dino ->
+            assertTrue("Must be marked isModded", dino.isModded)
+            assertNotNull("Must have spawn command", dino.spawnCommand)
+            assertTrue("Spawn command must summon Character_BP", dino.spawnCommand.contains("Character_BP", ignoreCase = true))
+        }
+    }
+
+    @Test
+    fun `curseforge scanner handles custom and mixed mod IDs gracefully`() {
+        val mixedInput = "929532, 999999, 900062"
+        val result = com.example.data.CurseForgeModScanner.scanCurseForgeModIds(mixedInput)
+        assertEquals("Should parse 3 IDs", 3, result.parsedIds.size)
+        assertEquals("Should find 3 mods", 3, result.foundMods.size)
+        assertEquals("Should detect 1 dynamic custom mod", 1, result.unrecognizedCount)
+        assertTrue("Should include Ark Additions", result.foundMods.any { it.modId == "900062" })
+    }
+
+    @Test
+    fun `steam legacy dossiers are populated with authentic Helena Walker field notes for all Prehistoric Beasts`() {
+        val creatures = com.example.data.PrehistoricBeastsDossierData.getAllCreatures()
+        assertEquals("Must contain 49 species across Parts 1-5", 49, creatures.size)
+
+        val seenUrls = mutableMapOf<String, String>()
+        creatures.forEach { creature ->
+            assertTrue("${creature.name} wildNotes must be rich (> 50 chars)", creature.wildNotes.length > 50)
+            assertTrue("${creature.name} domesticatedNotes must be rich (> 50 chars)", creature.domesticatedNotes.length > 50)
+            assertTrue("${creature.name} tamingStrategy must mention Steam Legacy Guide", creature.tamingStrategy.contains("STEAM LEGACY", ignoreCase = true))
+            assertTrue("${creature.name} specialAbilities must not be blank", creature.specialAbilities.isNotBlank())
+            assertTrue("${creature.name} preferredFood must not be blank", creature.preferredFood.isNotBlank())
+            assertTrue("${creature.name} spawnCommand must contain summon", creature.spawnCommand.contains("summon", ignoreCase = true))
+
+            val resolvedUrl = com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
+            assertNotNull("${creature.name} must have a verified image URL", resolvedUrl)
+            assertEquals("${creature.name} entity dossierUrl must match verified image URL", resolvedUrl, creature.dossierUrl)
+            val existingOwner = seenUrls[resolvedUrl!!]
+            assertEquals(
+                "Prehistoric Beast ${creature.name} must not share an image URL with another species ($existingOwner)",
+                null,
+                existingOwner
+            )
+            seenUrls[resolvedUrl] = creature.name
+
+            val parsed = kotlinx.coroutines.runBlocking {
+                com.example.data.ArkWikiSteamParserService.resolveAuthenticCreature(creature)
+            }
+            assertEquals("Parser must preserve ${creature.name} name", creature.name, parsed.name)
+            assertEquals("Parser must preserve ${creature.name} speciesName", creature.speciesName, parsed.speciesName)
+            assertEquals("Parser must preserve ${creature.name} verified dossierUrl", resolvedUrl, parsed.dossierUrl)
+        }
+        assertEquals("All 49 Prehistoric Beasts must have 49 distinct image URLs", 49, seenUrls.size)
+
+        // Verify preloaded list contains Prehistoric Beasts
+        val initialAll = PreloadedDinoData.getAllInitialCreatures()
+        assertTrue("Preloaded database must include at least 42 creatures (vanilla + PB I-V)", initialAll.size >= 42)
+        assertTrue("Must contain Mapusaurus", initialAll.any { it.name == "Mapusaurus" })
+        assertTrue("Must contain Nasutoceratops", initialAll.any { it.name == "Nasutoceratops" })
+        assertTrue("Must contain Eotriceratops", initialAll.any { it.name == "Eotriceratops" })
+        assertTrue("Must contain Cryodrakon", initialAll.any { it.name == "Cryodrakon" })
+        assertTrue("Must contain Haast's Eagle", initialAll.any { it.name == "Haast's Eagle" })
+    }
+
+    @Test
+    fun `room database schema stores creature name, diet, temperament, and taming food preferences`() {
+        val creatures = PreloadedDinoData.getAllInitialCreatures()
+        assertTrue("Creature data must be available", creatures.isNotEmpty())
+
+        creatures.forEach { creature ->
+            // Validate required Room schema fields:
+            assertTrue("Creature name must not be blank", creature.name.isNotBlank())
+            assertTrue("Diet must not be blank", creature.diet.isNotBlank())
+            assertTrue("Diet must contain a known category", listOf("Carnivore", "Herbivore", "Omnivore", "Piscivore", "Mineralvore", "Insectivore").any { creature.diet.contains(it) })
+            assertTrue("Temperament must not be blank", creature.temperament.isNotBlank())
+            assertTrue("Taming food preferences must not be blank", creature.preferredFood.isNotBlank())
+        }
+    }
+
+    @Test
+    fun `discord integration helper formats markdown and webhook embed json correctly`() {
+        val rex = PreloadedDinoData.getAllInitialCreatures().first { it.id == "rex" }
+        val discordMarkdown = com.example.util.DiscordIntegrationHelper.formatDossierForDiscord(rex)
+        assertTrue("Discord markdown must contain title", discordMarkdown.contains("ARK DOSSIER: TYRANNOSAURUS REX"))
+        assertTrue("Discord markdown must contain diet", discordMarkdown.contains("Carnivore"))
+        assertTrue("Discord markdown must contain temperament", discordMarkdown.contains("Aggressive"))
+        assertTrue("Discord markdown must contain preferred food", discordMarkdown.contains("Exceptional Kibble"))
+        assertTrue("Discord markdown must contain spawn command block", discordMarkdown.contains("cheat summon"))
+
+        val webhookJson = com.example.util.DiscordIntegrationHelper.buildDiscordWebhookJson(rex)
+        assertTrue("Webhook json must contain username", webhookJson.contains("Ark Dossier Bot"))
+        assertTrue("Webhook json must contain embeds", webhookJson.contains("\"embeds\""))
+        assertTrue("Webhook json must contain creature name", webhookJson.contains("Tyrannosaurus Rex"))
+        assertTrue("Webhook json must contain diet field", webhookJson.contains("Carnivore"))
+    }
+
+    @Test
+    fun `genesis part 1 and prehistoric beasts 1 through 5 species are cataloged with distinct dossiers`() {
+        val creatures = PreloadedDinoData.getAllInitialCreatures()
+        assertTrue("Total cataloged creatures should exceed 50", creatures.size >= 50)
+
+        // Verify Genesis Part 1 species
+        val bloodstalker = creatures.find { it.id == "bloodstalker" }
+        assertNotNull("Bloodstalker must exist", bloodstalker)
+        assertEquals("Bloodstalker", bloodstalker?.name)
+        assertEquals("Genesis Part 1", bloodstalker?.modName)
+
+        val magmasaur = creatures.find { it.id == "magmasaur" }
+        assertNotNull("Magmasaur must exist", magmasaur)
+        assertEquals("Cherufe infernalis", magmasaur?.speciesName)
+
+        val ferox = creatures.find { it.id == "ferox" }
+        assertNotNull("Ferox must exist", ferox)
+
+        val megachelon = creatures.find { it.id == "megachelon" }
+        assertNotNull("Megachelon must exist", megachelon)
+
+        // Verify Prehistoric Beasts species across Parts 1-5
+        val nasuto = creatures.find { it.name == "Nasutoceratops" }
+        assertNotNull("Nasutoceratops (PB1) must exist", nasuto)
+
+        val mapu = creatures.find { it.name == "Mapusaurus" }
+        assertNotNull("Mapusaurus (PB2) must exist", mapu)
+
+        val cryo = creatures.find { it.name == "Cryodrakon" }
+        assertNotNull("Cryodrakon (PB3) must exist", cryo)
+
+        val draco = creatures.find { it.name == "Dracovenator" }
+        assertNotNull("Dracovenator (PB4) must exist", draco)
+
+        val eotrico = creatures.find { it.name == "Eotriceratops" }
+        assertNotNull("Eotriceratops (PB5) must exist", eotrico)
+
+        val eagle = creatures.find { it.name == "Haast's Eagle" }
+        assertNotNull("Haast's Eagle (PB5) must exist", eagle)
+    }
+
+    @Test
+    fun `map selection catalog includes 12 ASE and ASA maps and maps creature locations accurately`() {
+        val allMaps = com.example.data.ArkMapRegistry.ALL_MAPS
+        assertTrue("Must contain at least 12 official and modded maps", allMaps.size >= 12)
+        assertEquals("Must contain 12 official canonical maps", 12, allMaps.count { it.category == com.example.data.ArkMapCategory.OFFICIAL })
+        assertTrue("Contains modded maps from wiki", allMaps.any { it.category == com.example.data.ArkMapCategory.MODDED })
+
+        // Verify key DLC and modded maps
+        assertTrue("Contains Scorched Earth", allMaps.any { it.id == "scorched_earth" })
+        assertTrue("Contains The Center", allMaps.any { it.id == "the_center" })
+        assertTrue("Contains Aberration", allMaps.any { it.id == "aberration" })
+        assertTrue("Contains Extinction", allMaps.any { it.id == "extinction" })
+        assertTrue("Contains Ragnarok", allMaps.any { it.id == "ragnarok" })
+        assertTrue("Contains Valguero", allMaps.any { it.id == "valguero" })
+        assertTrue("Contains Genesis 1", allMaps.any { it.id == "genesis_1" })
+        assertTrue("Contains Genesis 2", allMaps.any { it.id == "genesis_2" })
+        assertTrue("Contains Fjordur", allMaps.any { it.id == "fjordur" })
+        assertTrue("Contains Astraeos (Modded)", allMaps.any { it.id == "astraeos" })
+        assertTrue("Contains Forglar (Modded)", allMaps.any { it.id == "forglar" })
+
+        val allCreatures = PreloadedDinoData.getAllInitialCreatures()
+
+        // 1. Fasolasuchus: native to Scorched Earth, non-indigenous to The Island
+        val fasola = allCreatures.first { it.id == "fasolasuchus" }
+        val fasolaSeSpawns = com.example.data.DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(fasola, "scorched_earth")
+        assertTrue("Fasolasuchus must have spawns on Scorched Earth", fasolaSeSpawns.isNotEmpty())
+        assertTrue("Fasolasuchus coordinates must be valid", fasolaSeSpawns.first().latitude > 0f)
+
+        val fasolaIslandSpawns = com.example.data.DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(fasola, "the_island")
+        assertTrue("Fasolasuchus is non-indigenous to The Island", fasolaIslandSpawns.isEmpty())
+
+        // 2. Rock Drake: native to Aberration and Fjordur
+        val drake = allCreatures.first { it.id == "rock_drake" }
+        val drakeAbSpawns = com.example.data.DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(drake, "aberration")
+        assertTrue("Rock Drake must have nests on Aberration", drakeAbSpawns.isNotEmpty())
+        val drakeFjoSpawns = com.example.data.DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(drake, "fjordur")
+        assertTrue("Rock Drake must have nests in Asgard on Fjordur", drakeFjoSpawns.isNotEmpty())
+
+        // 3. Rex: widespread across multiple maps
+        val rex = allCreatures.first { it.id == "rex" }
+        val rexIsland = com.example.data.DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(rex, "the_island")
+        val rexCenter = com.example.data.DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(rex, "the_center")
+        val rexScorched = com.example.data.DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(rex, "scorched_earth")
+        assertTrue("Rex on The Island", rexIsland.isNotEmpty())
+        assertTrue("Rex on The Center", rexCenter.isNotEmpty())
+        assertTrue("Rex on Scorched Earth", rexScorched.isNotEmpty())
+
+        // Verify each of the 12 maps has authentic top-down maps for BOTH ASA and ASE versions
+        allMaps.forEach { map ->
+            assertTrue("Map ${map.id} must support ASA version", map.hasAsaVersion)
+            assertNotNull("Map ${map.id} must have non-null ASA URL", map.asaMapUrl)
+            assertTrue("Map ${map.id} ASA URL must be non-empty", map.asaMapUrl!!.isNotBlank())
+            assertTrue("Map ${map.id} ASE URL must be non-empty", map.aseMapUrl.isNotBlank())
+            assertFalse(
+                "Map ${map.id} must not use title promo logo The_Island_ASA.jpg",
+                map.asaMapUrl == "https://ark.wiki.gg/images/The_Island_ASA.jpg"
+            )
+            assertFalse(
+                "Map ${map.id} must not use title promo logo Scorched_Earth_ASA.jpg",
+                map.asaMapUrl == "https://ark.wiki.gg/images/Scorched_Earth_ASA.jpg"
+            )
+            assertFalse(
+                "Map ${map.id} must not use title promo logo The_Center_ASA.jpg",
+                map.asaMapUrl == "https://ark.wiki.gg/images/The_Center_ASA.jpg"
+            )
+        }
+    }
+
+    @Test
+    fun `beacon mod registry discovers authentic dinosaurs and saddles for curseforge mods`() {
+        // Querying Deinosuchus standalone mod ID (900063)
+        val deinoMod = com.example.data.BeaconModRegistry.findModById("900063")
+        assertNotNull("Deinosuchus mod must be found by CurseForge ID 900063", deinoMod)
+        assertEquals("ARK Additions: Deinosuchus", deinoMod?.name)
+        val deinoCreature = deinoMod?.creatures?.firstOrNull()
+        assertNotNull("Deinosuchus creature must be present", deinoCreature)
+        assertEquals("Deinosuchus", deinoCreature?.name)
+        assertEquals("Deinosuchus imperator", deinoCreature?.speciesName)
+        assertTrue("Must include Deinosuchus Saddle", deinoMod?.saddles?.any { it.contains("Deinosuchus Saddle") } == true)
+        assertTrue("Spawn command must contain Deinosuchus_Character_BP_C", deinoCreature?.spawnCommand?.contains("Deinosuchus_Character_BP_C") == true)
+        assertTrue("Saddle level must be 72", deinoCreature?.saddleLevel == 72)
+
+        // Querying Brachiosaurus standalone mod ID (900064)
+        val brachioMod = com.example.data.BeaconModRegistry.findModById("900064")
+        assertNotNull("Brachiosaurus mod must be found by ID 900064", brachioMod)
+        assertEquals("Brachiosaurus", brachioMod?.creatures?.firstOrNull()?.name)
+
+        // Querying Ceratosaurus standalone mod ID (900065)
+        val ceratoMod = com.example.data.BeaconModRegistry.findModById("900065")
+        assertNotNull("Ceratosaurus mod must be found by ID 900065", ceratoMod)
+        assertEquals("Ceratosaurus", ceratoMod?.creatures?.firstOrNull()?.name)
+
+        // Querying Paleo ARK (928793)
+        val paleoMod = com.example.data.BeaconModRegistry.findModById("928793")
+        assertNotNull("Paleo ARK mod must be found", paleoMod)
+        assertTrue("Paleo ARK must contain Paleo Giganotosaurus", paleoMod?.creatures?.any { it.name == "Paleo Giganotosaurus" } == true)
+        assertTrue("Paleo ARK must contain Paleo Tyrannosaurus Rex", paleoMod?.creatures?.any { it.name == "Paleo Tyrannosaurus Rex" } == true)
+        assertTrue("Paleo ARK must contain Paleo Spinosaurus", paleoMod?.creatures?.any { it.name == "Paleo Spinosaurus" } == true)
+    }
+
+    @Test
+    fun `beacon mod registry search finds mods by creature name and mod title`() {
+        val searchDeino = com.example.data.BeaconModRegistry.searchMods("Deinosuchus")
+        assertTrue("Search for Deinosuchus must return results", searchDeino.isNotEmpty())
+        assertTrue("Must find ARK Additions Deinosuchus", searchDeino.any { it.creatures.any { c -> c.name == "Deinosuchus" } })
+
+        val searchShiny = com.example.data.BeaconModRegistry.searchMods("Shiny")
+        assertTrue("Search for Shiny must return Shiny Dinos", searchShiny.any { it.name.contains("Shiny", ignoreCase = true) })
+
+        val searchGriffin = com.example.data.BeaconModRegistry.searchMods("Griffin")
+        assertTrue("Search for Griffin must return Gryphons Ascended", searchGriffin.any { it.creatures.any { c -> c.name.contains("Griffin", ignoreCase = true) } })
+
+        // Test heuristic fallback on user-typed dino genus
+        val sauroMod = com.example.data.BeaconModRegistry.resolveModWithBeaconIntelligence("Saurophaganax")
+        assertNotNull("Saurophaganax must resolve", sauroMod)
+        assertEquals("Saurophaganax", sauroMod.creatures.first().name)
+        assertTrue("Must include Saurophaganax Armored Saddle", sauroMod.saddles.any { it.contains("Saurophaganax") })
+    }
+
+    @Test
+    fun `scanning CurseForge mod ID 1421976 returns Moros Supercephalosornis and authentic dinosaur name`() {
+        // Querying Moro's Supercephalosornis mod ID 1421976
+        val scanResult = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("1421976")
+        assertEquals("Should parse 1 ID", 1, scanResult.parsedIds.size)
+        assertEquals("Should find 1 mod", 1, scanResult.foundMods.size)
+
+        val mod = scanResult.foundMods.first()
+        assertEquals("Mod name must be Moro's Supercephalosornis", "Moro's Supercephalosornis", mod.name)
+        assertEquals("Author must be MoroNada", "MoroNada", mod.author)
+        assertEquals("Should contain 1 creature", 1, mod.creatures.size)
+
+        val dino = mod.creatures.first()
+        assertEquals("Dinosaur name must be Supercephalosornis, NOT generic specimen", "Supercephalosornis", dino.name)
+        assertEquals("Species name must match", "Supercephalosornis", dino.speciesName)
+        assertEquals("Diet must be Carnivore", "Carnivore", dino.diet)
+        assertTrue("Must include Supercephalosornis Saddle", mod.saddles.any { it.contains("Supercephalosornis Saddle") })
+        assertTrue("Spawn command must summon Superceph", dino.spawnCommand.contains("Superceph_Character_BP_C"))
+        assertTrue("Saddle level should be 76", dino.saddleLevel == 76)
+    }
+
+    @Test
+    fun `dossier image and sketch coverage guarantees valid illustrations for both default and modded creatures`() {
+        val superceph = com.example.data.BeaconModRegistry.findModById("1421976")?.creatures?.first()
+        assertNotNull("Supercephalosornis must exist in registry", superceph)
+
+        // 1. Strict Dossier Matching: Non-dossier creatures must NOT have false dossiers of other dinos
+        val supercephUrl = com.example.ui.components.getOfficialDossierUrl(superceph!!)
+        assertNull("Supercephalosornis must not receive a false Quetzal dossier", supercephUrl)
+        val supercephRender = com.example.ui.components.getWikiCreatureRenderUrl(superceph)
+        assertNotNull("Supercephalosornis must have a render URL", supercephRender)
+        assertTrue("Supercephalosornis must have its own dinosaur image", supercephRender!!.contains("Supercephalosornis"))
+
+        val aaDeino = com.example.data.BeaconModRegistry.findModById("900063")?.creatures?.first()
+        assertNotNull("Deinosuchus must exist", aaDeino)
+        val deinoUrl = com.example.ui.components.getOfficialDossierUrl(aaDeino!!)
+        assertNotNull("Deinosuchus must have its exact dossier URL", deinoUrl)
+        assertEquals("https://ark.wiki.gg/images/Dossier_Deinosuchus.png", deinoUrl)
+
+        val cerato = com.example.data.BeaconModRegistry.findModById("900065")?.creatures?.first()
+        assertNotNull("Ceratosaurus must exist", cerato)
+        val ceratoUrl = com.example.ui.components.getOfficialDossierUrl(cerato!!)
+        assertEquals("https://ark.wiki.gg/images/Cerato_Dossier.png", ceratoUrl)
+
+        val tylo = com.example.data.BeaconModRegistry.findModById("937248")?.creatures?.first()
+        assertNotNull("Tylosaurus must exist", tylo)
+        val tyloUrl = com.example.ui.components.getOfficialDossierUrl(tylo!!)
+        assertNull("Tylosaurus must not be given a false Mosasaurus dossier", tyloUrl)
+        val tyloRender = com.example.ui.components.getWikiCreatureRenderUrl(tylo)
+        assertNotNull("Tylosaurus must have a render URL", tyloRender)
+        assertTrue("Tylosaurus must have an authentic dinosaur image", tyloRender!!.contains("Tylosaurus"))
+
+        // 2. Helena Walker Authentic Sketch Drawables: Only exact 1:1 matches
+        val supercephSketch = com.example.ui.components.getDossierSketchDrawable(superceph)
+        assertNull("Supercephalosornis must not map to an unrelated pterosaur sketch", supercephSketch)
+
+        val tyloSketch = com.example.ui.components.getDossierSketchDrawable(tylo)
+        assertNull("Tylosaurus must not map to an unrelated shark sketch", tyloSketch)
+
+        val rex = com.example.data.PreloadedDinoData.getAllInitialCreatures().first { it.id == "rex" }
+        val exactRex = com.example.ui.components.getExactDossierSketchDrawable(rex)
+        assertEquals("Rex has exact 1:1 bundled dossier", R.drawable.img_dossier_rex, exactRex)
+
+        val therizino = com.example.data.PreloadedDinoData.getAllInitialCreatures().first { it.id == "therizinosaurus" }
+        val exactTherizino = com.example.ui.components.getExactDossierSketchDrawable(therizino)
+        assertEquals("Therizinosaurus has exact 1:1 bundled dossier matching Rex and Argy", R.drawable.img_dossier_therizino, exactTherizino)
+
+        val argy = com.example.data.PreloadedDinoData.getAllInitialCreatures().first { it.id == "argentavis" }
+        val exactArgy = com.example.ui.components.getExactDossierSketchDrawable(argy)
+        assertEquals("Argentavis has exact 1:1 bundled dossier", R.drawable.img_dossier_argy, exactArgy)
+
+        // 3. Unknown mod specimen fallback
+        val unknownSpecimen = rex.copy(id = "mod_unknown_99999", name = "Unknown Alien Dino", isModded = true)
+        val unknownSketch = com.example.ui.components.getDossierSketchDrawable(unknownSpecimen)
+        assertNull("Unknown creature has no exact bundled dossier sketch", unknownSketch)
+    }
+
+    @Test
+    fun `ark wiki steam crawler detects placeholder creatures and resolves authentic metadata and images`() = kotlinx.coroutines.runBlocking {
+        // 1. Placeholder detection
+        val placeholder1 = com.example.data.CreatureEntity(
+            id = "mod_beacon_1421976",
+            name = "CurseForge Specimen #1421976",
+            speciesName = "Specimen_1421976 archaeus",
+            timePeriod = "Late Cretaceous",
+            temperament = "Aggressive",
+            diet = "Carnivore",
+            tamingMethod = "Knockout",
+            preferredFood = "Raw Prime Meat",
+            tamingStrategy = "placeholder",
+            wildNotes = "placeholder",
+            domesticatedNotes = "placeholder",
+            baseHealth = 1000,
+            baseStamina = 500,
+            baseOxygen = 150,
+            baseFood = 2000,
+            baseWeight = 400,
+            baseMelee = 60,
+            baseTorpor = 2000,
+            torporDepletionRate = "Medium",
+            isModded = true,
+            modName = "Moro's Supercephalosornis",
+            modId = "1421976",
+            spawnCommand = "cheat summon Superceph_Character_BP_C",
+            specialAbilities = "Flight",
+            saddleLevel = 76,
+            saddleCrafting = "Smithy",
+            harvestingRatings = "Meat: 5/5",
+            dossierUrl = "https://ark.wiki.gg/images/Dossier_Rex.png"
+        )
+
+        assertTrue("Placeholder specimen must be identified", com.example.data.ArkWikiSteamCrawler.isPlaceholderCreature(placeholder1))
+
+        val resolved = com.example.data.ArkWikiSteamCrawler.resolveCreature(placeholder1)
+        assertEquals("Dino name must be Supercephalosornis", "Supercephalosornis", resolved.name)
+        assertEquals("Species name must match", "Supercephalosornis", resolved.speciesName)
+        assertTrue("Dossier image must be bundled Supercephalosornis dossier", resolved.dossierImageUri.orEmpty().contains("img_dossier_supercephalosornis"))
+        assertTrue("Wild notes must be authentic lore", resolved.wildNotes.length > 50)
+        assertFalse("Resolved creature must no longer be a placeholder", com.example.data.ArkWikiSteamCrawler.isPlaceholderCreature(resolved))
+
+        // 2. Tylosaurus resolution
+        val tyloPlaceholder = placeholder1.copy(
+            id = "mod_beacon_937248",
+            name = "CurseForge Specimen #937248",
+            speciesName = "Specimen_937248",
+            modName = "Tylosaurus",
+            modId = "937248"
+        )
+        val resolvedTylo = com.example.data.ArkWikiSteamCrawler.resolveCreature(tyloPlaceholder)
+        assertEquals("Tylosaurus name must resolve", "Tylosaurus", resolvedTylo.name)
+        assertEquals("Tylosaurus species must resolve", "Tylosaurus proriger", resolvedTylo.speciesName)
+        assertEquals("Diet must be Piscivore", "Piscivore", resolvedTylo.diet)
+    }
+
+    @Test
+    fun `community preferences repository persists ChiefJDUB Cashtag and Discord tribe settings`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        com.example.data.CommunityPreferencesRepository.resetForTesting(context)
+        val repo = com.example.data.CommunityPreferencesRepository(context)
+
+        val defaultPrefs = repo.preferencesFlow.value
+        assertEquals("Default Cashtag must be ChiefJDUB", "ChiefJDUB", defaultPrefs.cashtag)
+        assertEquals("Default Tribe must be Alpha Tribe", "Alpha Tribe", defaultPrefs.discordTribeName)
+        assertTrue("Donation note must mention Ark Helena Dex", defaultPrefs.donationNote.contains("Helena Dex"))
+
+        // Update Cashtag and Discord Webhook
+        repo.updateCashtag("ChiefJDUB")
+        repo.updateDonationNote("Thanks for supporting Ark Ascended Dex mods!")
+        repo.updateDiscordSettings(
+            webhookUrl = "https://discord.com/api/webhooks/123456789/abcdefgh",
+            tribeName = "Phoenix Tribe",
+            inviteUrl = "https://discord.gg/arkascended"
+        )
+
+        val updatedPrefs = repo.preferencesFlow.value
+        assertEquals("ChiefJDUB", updatedPrefs.cashtag)
+        assertEquals("Phoenix Tribe", updatedPrefs.discordTribeName)
+        assertEquals("https://discord.com/api/webhooks/123456789/abcdefgh", updatedPrefs.discordWebhookUrl)
+        assertEquals("https://discord.gg/arkascended", updatedPrefs.discordInviteUrl)
+
+        val shareText = repo.toShareText()
+        assertTrue("Share text must contain Cash App link", shareText.contains("cash.app/\$ChiefJDUB"))
+        assertTrue("Share text must contain Discord invite", shareText.contains("discord.gg/arkascended"))
+    }
+
+    @Test
+    fun `discord integration manager validates webhook url format`() {
+        assertTrue(
+            "Standard Discord webhook must be valid",
+            com.example.data.DiscordIntegrationManager.isValidWebhookUrl("https://discord.com/api/webhooks/123456789/abcdefghijklmnopqrstuvwxyz")
+        )
+        assertTrue(
+            "Discordapp domain webhook must be valid",
+            com.example.data.DiscordIntegrationManager.isValidWebhookUrl("https://discordapp.com/api/webhooks/987654321/secret_token")
+        )
+        assertFalse(
+            "Empty webhook is invalid",
+            com.example.data.DiscordIntegrationManager.isValidWebhookUrl("")
+        )
+        assertFalse(
+            "Non-discord webhook is invalid",
+            com.example.data.DiscordIntegrationManager.isValidWebhookUrl("https://example.com/webhook")
+        )
+    }
+
+    @Test
+    fun `ark wiki steam parser service parses guides, resolves high res images and overrides room database placeholders`() = kotlinx.coroutines.runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val inMemoryDb = androidx.room.Room.inMemoryDatabaseBuilder(
+            context,
+            com.example.data.AppDatabase::class.java
+        ).allowMainThreadQueries().build()
+        val dao = inMemoryDb.creatureDao()
+
+        try {
+            // Seed placeholder and incomplete creatures
+            val placeholderSuperceph = com.example.data.CreatureEntity(
+                id = "mod_beacon_1421976",
+                name = "CurseForge Specimen #1421976",
+                speciesName = "Specimen_1421976 archaeus",
+                diet = "Carnivore",
+                temperament = "Aggressive",
+                tamingMethod = "Knockout",
+                preferredFood = "Raw Prime Meat",
+                wildNotes = "placeholder notes",
+                isModded = true,
+                modName = "Unknown Mod",
+                modId = "1421976"
+            )
+
+            val placeholderTylo = com.example.data.CreatureEntity(
+                id = "mod_beacon_937248",
+                name = "CurseForge Specimen #937248",
+                speciesName = "Specimen_937248",
+                diet = "Carnivore",
+                temperament = "Aggressive",
+                tamingMethod = "Knockout",
+                preferredFood = "Fish Meat",
+                wildNotes = "placeholder",
+                isModded = true,
+                modName = "Tylosaurus",
+                modId = "937248"
+            )
+
+            val pbNasuto = com.example.data.CreatureEntity(
+                id = "pb_nasutoceratops",
+                name = "Nasutoceratops",
+                speciesName = "Nasutoceratops titusi",
+                diet = "Herbivore",
+                temperament = "Territorial",
+                tamingMethod = "Knockout",
+                preferredFood = "Exceptional Kibble",
+                wildNotes = "Massive ceratopsian with forward curved brow horns.",
+                isModded = true,
+                modName = "Prehistoric Beasts Part 1",
+                modId = "929532"
+                // dossierUrl intentionally null to test high-res Steam UGC mapping upgrade
+            )
+
+            val vanillaRex = com.example.data.CreatureEntity(
+                id = "rex",
+                name = "Tyrannosaurus Rex",
+                speciesName = "Tyrannosaurus dominum",
+                diet = "Carnivore",
+                temperament = "Aggressive",
+                tamingMethod = "Knockout",
+                preferredFood = "Exceptional Kibble",
+                wildNotes = "Apex tyrant predator of the Island."
+                // dossierUrl intentionally null to test official Ark Wiki CDN upgrade
+            )
+
+            dao.insertCreatures(listOf(placeholderSuperceph, placeholderTylo, pbNasuto, vanillaRex))
+
+            // 1. Verify placeholder detection
+            assertTrue(
+                "Superceph placeholder must be identified",
+                com.example.data.ArkWikiSteamParserService.isPlaceholderOrIncorrect(placeholderSuperceph)
+            )
+            assertTrue(
+                "Tylo placeholder must be identified",
+                com.example.data.ArkWikiSteamParserService.isPlaceholderOrIncorrect(placeholderTylo)
+            )
+
+            // 2. Verify Steam Workshop UGC image resolution for Prehistoric Beasts
+            val pbNasutoImg = com.example.data.ArkWikiSteamParserService.resolveHighResDossierUrl(pbNasuto)
+            assertTrue(
+                "Nasutoceratops must map to high-res Steam UGC guide URL",
+                pbNasutoImg.contains("images.steamusercontent.com/ugc/")
+            )
+
+            // 3. Verify Ark Wiki CDN image resolution for Official Dinosaurs
+            val rexImg = com.example.data.ArkWikiSteamParserService.resolveHighResDossierUrl(vanillaRex)
+            assertEquals(
+                "Rex must map to canonical Ark Wiki high-res PNG",
+                "https://ark.wiki.gg/images/Dossier_Rex.png",
+                rexImg
+            )
+
+            // 4. Run parseAndOverrideAll on the database
+            val result = com.example.data.ArkWikiSteamParserService.parseAndOverrideAll(dao)
+            assertEquals("Must have scanned all 4 creatures", 4, result.scannedCount)
+            assertTrue("Must have overridden placeholders", result.placeholdersOverridden >= 2)
+            assertTrue("Must have upgraded image URLs", result.imagesUpgraded >= 2)
+            assertTrue("Overall result should be success", result.isSuccess)
+
+            // 5. Verify database contents after override
+            val updatedList = dao.getAllCreaturesList()
+            val updatedSuperceph = updatedList.first { it.id == "mod_beacon_1421976" }
+            assertEquals("Dino name must be Supercephalosornis", "Supercephalosornis", updatedSuperceph.name)
+            assertEquals("Species name must match MoroNada taxonomy", "Supercephalosornis", updatedSuperceph.speciesName)
+            assertNotNull("Dossier URL must be non-null", updatedSuperceph.dossierUrl)
+            assertTrue("Dossier URL must be valid", updatedSuperceph.dossierUrl!!.contains("img_dossier_supercephalosornis"))
+            assertTrue("Wild notes must be authentic (> 50 chars)", updatedSuperceph.wildNotes.length > 50)
+            assertFalse("Must no longer be flagged as placeholder", com.example.data.ArkWikiSteamParserService.isPlaceholderOrIncorrect(updatedSuperceph))
+
+            val updatedTylo = updatedList.first { it.id == "mod_beacon_937248" }
+            assertEquals("Tylosaurus name must be resolved", "Tylosaurus", updatedTylo.name)
+            assertEquals("Tylosaurus species must be resolved", "Tylosaurus proriger", updatedTylo.speciesName)
+            assertEquals("Diet must be Piscivore", "Piscivore", updatedTylo.diet)
+
+            val updatedNasuto = updatedList.first { it.id == "pb_nasutoceratops" }
+            assertNotNull("Nasutoceratops must have high-res dossier URL", updatedNasuto.dossierUrl)
+            assertTrue("Nasutoceratops dossier URL must point to Steam UGC guide", updatedNasuto.dossierUrl!!.contains("images.steamusercontent.com/ugc/"))
+
+            val updatedRex = updatedList.first { it.id == "rex" }
+            assertEquals("Rex dossier URL must be Ark Wiki CDN", "https://ark.wiki.gg/images/Dossier_Rex.png", updatedRex.dossierUrl)
+        } finally {
+            inMemoryDb.close()
+        }
+    }
+
+    @Test
+    fun `all initial creatures have canonical high-res dossier URLs pre-populated`() {
+        val initial = PreloadedDinoData.getAllInitialCreatures()
+        assertTrue("Creature catalog must not be empty", initial.isNotEmpty())
+        for (creature in initial) {
+            assertNotNull("Creature ${creature.name} (${creature.id}) must have a non-null dossierUrl", creature.dossierUrl)
+            assertTrue(
+                "Creature ${creature.name} dossierUrl must be valid HTTP/HTTPS or bundled drawable/file URL: ${creature.dossierUrl}",
+                creature.dossierUrl!!.startsWith("http://") ||
+                    creature.dossierUrl!!.startsWith("https://") ||
+                    creature.dossierUrl!!.startsWith("drawable://") ||
+                    creature.dossierUrl!!.startsWith("file://")
+            )
+            assertFalse(
+                "Creature ${creature.name} dossierUrl must not contain 'placeholder'",
+                creature.dossierUrl!!.contains("placeholder")
+            )
+        }
+    }
+
+    @Test
+    fun `community preferences repository supports multiple discord webhook channels and channel management`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        com.example.data.CommunityPreferencesRepository.resetForTesting(context)
+
+        // Verify default cashtag is ChiefJDUB
+        val initialPrefs = com.example.data.CommunityPreferencesRepository.preferences.value
+        assertEquals("ChiefJDUB", initialPrefs.cashtag)
+
+        // Add a new Discord channel with '+'
+        val ch1 = com.example.data.CommunityPreferencesRepository.addDiscordWebhookChannel(
+            name = "taming-ops",
+            webhookUrl = "https://discord.com/api/webhooks/11111/token_taming"
+        )
+        assertEquals("#taming-ops", ch1.name)
+        assertEquals("https://discord.com/api/webhooks/11111/token_taming", ch1.webhookUrl)
+
+        val ch2 = com.example.data.CommunityPreferencesRepository.addDiscordWebhookChannel(
+            name = "#tribe-logs",
+            webhookUrl = "https://discord.com/api/webhooks/22222/token_logs"
+        )
+        assertEquals("#tribe-logs", ch2.name)
+
+        val currentChannels = com.example.data.CommunityPreferencesRepository.preferences.value.discordChannels
+        assertTrue("Must contain newly added channels", currentChannels.any { it.id == ch1.id })
+        assertTrue("Must contain tribe-logs channel", currentChannels.any { it.id == ch2.id })
+
+        // Update channel
+        com.example.data.CommunityPreferencesRepository.updateDiscordWebhookChannel(
+            ch1.id,
+            "#scouting-alerts",
+            "https://discord.com/api/webhooks/11111/updated_token"
+        )
+        val updated = com.example.data.CommunityPreferencesRepository.preferences.value.discordChannels.first { it.id == ch1.id }
+        assertEquals("#scouting-alerts", updated.name)
+        assertEquals("https://discord.com/api/webhooks/11111/updated_token", updated.webhookUrl)
+
+        // Remove channel
+        com.example.data.CommunityPreferencesRepository.removeDiscordWebhookChannel(ch2.id)
+        val remaining = com.example.data.CommunityPreferencesRepository.preferences.value.discordChannels
+        assertFalse("Removed channel must not be present", remaining.any { it.id == ch2.id })
+    }
+
+    @Test
+    fun `discord login and logout flow stores user identity and tag`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        com.example.data.CommunityPreferencesRepository.resetForTesting(context)
+
+        // Login with Discord
+        com.example.data.CommunityPreferencesRepository.loginDiscord(
+            username = "ChiefJDUB",
+            discriminator = "1337",
+            tribeName = "Alpha Rex Raiders",
+            serverName = "Official NA Island 1001"
+        )
+
+        val loggedInProfile = com.example.data.CommunityPreferencesRepository.preferences.value.discordProfile
+        assertTrue("User must be logged in", loggedInProfile.isLoggedIn)
+        assertEquals("ChiefJDUB", loggedInProfile.username)
+        assertEquals("1337", loggedInProfile.discriminator)
+        assertEquals("ChiefJDUB#1337", loggedInProfile.displayTag)
+        assertEquals("Alpha Rex Raiders", loggedInProfile.tribeName)
+        assertEquals("Official NA Island 1001", loggedInProfile.serverName)
+
+        // Logout
+        com.example.data.CommunityPreferencesRepository.logoutDiscord()
+        val loggedOutProfile = com.example.data.CommunityPreferencesRepository.preferences.value.discordProfile
+        assertFalse("User must be logged out", loggedOutProfile.isLoggedIn)
+        assertEquals("Not Logged In", loggedOutProfile.displayTag)
+    }
+
+    @Test
+    fun `cash app cashtag updates and normalizes leading dollar signs`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        com.example.data.CommunityPreferencesRepository.resetForTesting(context)
+
+        com.example.data.CommunityPreferencesRepository.updateCashtag("${'$'}ChiefJDUB")
+        assertEquals("ChiefJDUB", com.example.data.CommunityPreferencesRepository.preferences.value.cashtag)
+
+        com.example.data.CommunityPreferencesRepository.updateCashtag("ArkHelenaDeveloper")
+        assertEquals("ArkHelenaDeveloper", com.example.data.CommunityPreferencesRepository.preferences.value.cashtag)
+    }
+
+    @Test
+    fun `newly released and upcoming ASA creatures, ARK Additions, and Moro dinos are present in catalog`() {
+        val creatures = PreloadedDinoData.getAllInitialCreatures()
+
+        // 1. Enigmasaur (https://ark.wiki.gg/wiki/Enigmasaur - Proteus mutabilis)
+        val enigma = creatures.firstOrNull { it.id == "enigmasaurus" }
+        assertNotNull("Enigmasaur must be present in the catalog", enigma)
+        assertEquals("Enigmasaur", enigma?.name)
+        assertEquals("Proteus mutabilis", enigma?.speciesName)
+        assertEquals("Insectivore", enigma?.diet)
+        assertEquals("Highly Adaptable", enigma?.temperament)
+        assertEquals(375, enigma?.baseHealth)
+        assertTrue("Enigmasaur spawn command must include Chameleon_Character_BP_C", enigma!!.spawnCommand.contains("Chameleon_Character_BP_C"))
+        assertTrue("Enigmasaur wild notes must be detailed", enigma.wildNotes.length > 50)
+        assertEquals("https://ark.wiki.gg/images/Dossier_Enigmasaur.png", enigma.dossierUrl)
+
+        // 2. All ARK Additions: Ascended
+        val acro = creatures.firstOrNull { it.id == "acrocanthosaurus" }
+        assertNotNull("Acrocanthosaurus must be present", acro)
+        val conca = creatures.firstOrNull { it.id == "concavenator" }
+        assertNotNull("Concavenator must be present", conca)
+        val cryo = creatures.firstOrNull { it.id == "cryolophosaurus" }
+        assertNotNull("Cryolophosaurus must be present", cryo)
+        val heli = creatures.firstOrNull { it.id == "helicoprion" }
+        assertNotNull("Helicoprion must be present", heli)
+        val deino = creatures.firstOrNull { it.id == "deinotherium" }
+        assertNotNull("Deinotherium must be present", deino)
+
+        // 3. MoroNada Mod Dinos
+        val indomRex = creatures.firstOrNull { it.id == "moro_indomitable_rex" }
+        assertNotNull("Moro's Indomitable Rex must be present", indomRex)
+        val indomRaptor = creatures.firstOrNull { it.id == "moro_indomitable_raptor" }
+        assertNotNull("Moro's Indomitable Raptor must be present", indomRaptor)
+        val livy = creatures.firstOrNull { it.id == "moro_livyatan" }
+        assertNotNull("Moro's Livyatan must be present", livy)
+        val snake = creatures.firstOrNull { it.id == "moro_gigantophis" }
+        assertNotNull("Moro's Gigantophis must be present", snake)
+        val tylo = creatures.firstOrNull { it.id == "moro_tylosaurus" }
+        assertNotNull("Moro's Tylosaurus must be present", tylo)
+        val notho = creatures.firstOrNull { it.id == "moro_nothosaurus" }
+        assertNotNull("Moro's Nothosaurus must be present", notho)
+        val glaucus = creatures.firstOrNull { it.id == "moro_draconis_glaucus" }
+        assertNotNull("Draconis Glaucus must be present", glaucus)
+
+        // 4. Dragontopia & Tides of Fortune
+        val pygmy = creatures.firstOrNull { it.id == "dragontopia_pygmy_dragon" }
+        assertNotNull("Pygmy Dragon must be present", pygmy)
+        val imperial = creatures.firstOrNull { it.id == "dragontopia_imperial_dragon" }
+        assertNotNull("Imperial Dragon must be present", imperial)
+        val corsair = creatures.firstOrNull { it.id == "tides_corsair_megalodon" }
+        assertNotNull("Dread Corsair Megalodon must be present", corsair)
+        val seaSerpent = creatures.firstOrNull { it.id == "tides_sea_serpent" }
+        assertNotNull("Tidal Sea Serpent must be present", seaSerpent)
+        val tortoise = creatures.firstOrNull { it.id == "tides_barnacle_tortoise" }
+        assertNotNull("Barnacle Platform Tortoise must be present", tortoise)
+
+        // 5. Aquaria Map Submerged Creatures
+        val abyssalLev = creatures.firstOrNull { it.id == "aquaria_abyssal_leviathan" }
+        assertNotNull("Abyssal Leviathan must be present", abyssalLev)
+        val aquariaMosa = creatures.firstOrNull { it.id == "aquaria_aquaria_mosasaur" }
+        assertNotNull("Aquaria Mosasaur must be present", aquariaMosa)
+        val siren = creatures.firstOrNull { it.id == "aquaria_sirenocetus" }
+        assertNotNull("Sirenocetus must be present", siren)
+        val isopod = creatures.firstOrNull { it.id == "aquaria_giant_isopod" }
+        assertNotNull("Giant Isopod must be present", isopod)
+        val hydrodrake = creatures.firstOrNull { it.id == "aquaria_hydrodrake" }
+        assertNotNull("Hydrodrake must be present", hydrodrake)
+    }
+
+    @Test
+    fun `new maps Lost Colony, Thaloria, and Aquaria exist in registry and provide valid spawns`() {
+        val maps = com.example.data.ArkMapRegistry.ALL_MAPS
+
+        val lostColony = maps.firstOrNull { it.id == "lost_colony" }
+        assertNotNull("Lost Colony must be in map registry", lostColony)
+        assertEquals("Lost Colony", lostColony?.displayName)
+
+        val thaloria = maps.firstOrNull { it.id == "thaloria" }
+        assertNotNull("Thaloria must be in map registry", thaloria)
+        assertEquals("Thaloria", thaloria?.displayName)
+
+        val aquatica = com.example.data.ArkMapRegistry.getMapById("aquatica")
+        assertNotNull("Aquatica must be in map registry", aquatica)
+        assertEquals("Aquatica", aquatica.displayName)
+        assertEquals("Aquatica alias aquaria must resolve to Aquatica", "aquatica", com.example.data.ArkMapRegistry.getMapById("aquaria").id)
+
+        // Check spawn locations
+        val lcSpawns = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("rex", "lost_colony", "carnivore", "Rex")
+        assertTrue("Lost Colony must provide spawn regions", lcSpawns.isNotEmpty())
+
+        val thaloriaSpawns = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("ridge_dragon", "thaloria", "carnivore", "Dragon")
+        assertTrue("Thaloria must provide spawn regions", thaloriaSpawns.isNotEmpty())
+
+        val aquariaSpawns = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("aquaria_abyssal_leviathan", "aquatica", "carnivore", "Leviathan")
+        assertTrue("Aquatica must provide spawn regions", aquariaSpawns.isNotEmpty())
+    }
+
+    @Test
+    fun `dossier auto refresh engine enriches records across Ark, Wiki, and Beaconapp`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(context, com.example.data.AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        val dao = db.creatureDao()
+        val dossierDao = db.creatureDossierDao()
+
+        kotlinx.coroutines.runBlocking {
+            dao.insertCreatures(com.example.data.PreloadedDinoData.getAllInitialCreatures().take(10))
+            val status = com.example.data.ArkDossierAutoRefreshEngine.autoRefreshDossiers(dao, dossierDao)
+            assertNotNull("Auto-refresh status must not be null", status)
+            assertTrue("Must scan database dossiers", status.totalDossiersScanned > 0)
+            assertTrue("Beaconapp mods must be parsed", status.beaconAppModsParsed > 0)
+            assertTrue("Sources must list Ark, Wiki and Beaconapp", status.sources.contains("Beaconapp"))
+            assertTrue("Status message should indicate synchronization", status.statusMessage.contains("Ark") || status.statusMessage.contains("Beaconapp"))
+        }
+    }
+
+    @Test
+    fun `discord cluster management allows adding cluster all together or multiple servers`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        com.example.data.CommunityPreferencesRepository.resetForTesting(context)
+
+        // 1. Add cluster all together
+        val cluster = com.example.data.CommunityPreferencesRepository.addClusterAllTogether(
+            clusterName = "Test Alpha Cluster",
+            mapNames = listOf("The Island", "Aquaria", "Lost Colony", "Thaloria"),
+            clusterWebhookUrl = "https://discord.com/api/webhooks/12345/abcdef",
+            clusterTag = "CROSS-ARK"
+        )
+
+        assertNotNull("Cluster must be created", cluster)
+        assertEquals("Test Alpha Cluster", cluster.name)
+        assertEquals(4, cluster.serverCount)
+        assertTrue("Must contain Aquaria server", cluster.servers.any { it.mapName == "Aquaria" })
+        assertTrue("Must contain Lost Colony server", cluster.servers.any { it.mapName == "Lost Colony" })
+        assertTrue("Must contain Thaloria server", cluster.servers.any { it.mapName == "Thaloria" })
+
+        // 2. Add multiple servers in batch to the cluster
+        val batchServers = listOf(
+            com.example.data.ArkServerNode(serverName = "Alpha-Scorched", mapName = "Scorched Earth", webhookUrl = "https://discord.com/api/webhooks/12345/sc"),
+            com.example.data.ArkServerNode(serverName = "Alpha-Aberration", mapName = "Aberration", webhookUrl = "https://discord.com/api/webhooks/12345/ab")
+        )
+        com.example.data.CommunityPreferencesRepository.addMultipleServersToCluster(cluster.id, batchServers)
+
+        val updatedPrefs = com.example.data.CommunityPreferencesRepository.preferences.value
+        val updatedCluster = updatedPrefs.clusters.first { it.id == cluster.id }
+        assertEquals("Cluster must now contain 6 servers", 6, updatedCluster.serverCount)
+
+        // 3. Delete cluster
+        com.example.data.CommunityPreferencesRepository.removeCluster(cluster.id)
+        val afterDelete = com.example.data.CommunityPreferencesRepository.preferences.value
+        assertFalse("Cluster must be deleted", afterDelete.clusters.any { it.id == cluster.id })
+    }
+
+    @Test
+    fun `server mod scanner allows scanning both game ini and gameusersettings ini in separate boxes`() {
+        val gameIni = """
+            [/Script/ShooterGame.ShooterGameMode]
+            NPCSpawnEntriesContainer=(NPCSpawnEntriesContainerClassString="DinoSpawnEntriesGrassland_C",NPCSpawnEntries=((AnEntryName="Nasuto",EntryWeight=0.1,NPCsToSpawnStrings=("Nasutoceratops_Character_BP_C")),(AnEntryName="Superceph",EntryWeight=0.05,NPCsToSpawnStrings=("Supercephalosornis_Character_BP_C"))))
+            DinoSpawnWeightMultipliers=(DinoNameTag="Nasuto",SpawnWeightMultiplier=1.0)
+        """.trimIndent()
+
+        val gameUserSettingsIni = """
+            [ServerSettings]
+            ActiveMods=929532,1421976,930104
+            [MorosMods]
+            EnableSupercephalosornis=True
+            [Dragontopia]
+            AllowBreedDragons=True
+        """.trimIndent()
+
+        val result = com.example.data.ServerModParser.parseDualIniConfigs(
+            gameIniText = gameIni,
+            gameUserSettingsIniText = gameUserSettingsIni,
+            defaultModName = "Cluster Server INI"
+        )
+
+        assertNotNull("Dual INI result must not be null", result)
+        assertTrue("Must detect active mod 1421976", result.detectedModIds.contains("1421976"))
+        assertTrue("Must detect Supercephalosornis blueprint", result.detectedBlueprints.any { it.contains("Supercephalosornis_Character_BP") })
+        assertTrue("Must discover creatures from both INI files", result.allCreatures.isNotEmpty())
+
+        val superceph = result.allCreatures.firstOrNull { it.name.contains("Supercephalosornis", ignoreCase = true) }
+        assertNotNull("Supercephalosornis must be discovered and resolved with authentic data", superceph)
+        assertEquals("Diet must be Carnivore", "Carnivore", superceph?.diet)
+    }
+
+    @Test
+    fun `dossier view sizes provide uniform standard default and expandable options`() {
+        val standard = com.example.ui.components.DossierViewSize.STANDARD
+        val large = com.example.ui.components.DossierViewSize.LARGE
+        val expanded = com.example.ui.components.DossierViewSize.EXPANDED
+
+        assertEquals("Default standard size must be uniform 220dp", 220, standard.heightDp)
+        assertEquals("Large option must be 340dp", 340, large.heightDp)
+        assertEquals("Expanded option must be 480dp", 480, expanded.heightDp)
+
+        assertTrue("Large height must exceed standard", large.heightDp > standard.heightDp)
+        assertTrue("Expanded height must exceed large", expanded.heightDp > large.heightDp)
+        assertEquals("Must support 3 size presets", 3, com.example.ui.components.DossierViewSize.values().size)
+    }
+
+    @Test
+    fun `brachiosaurus has official dossier url and metadata`() {
+        val creatures = PreloadedDinoData.getAllInitialCreatures()
+        val brachio = creatures.firstOrNull { it.id == "mod_brachiosaurus" || it.name.equals("Brachiosaurus", ignoreCase = true) }
+        assertNotNull("Brachiosaurus must be in preloaded creatures list", brachio)
+        assertEquals("Brachiosaurus", brachio?.name)
+        assertTrue("Brachiosaurus must have official wiki dossier URL", brachio?.dossierUrl?.contains("Brachiosaurus") == true)
+        assertEquals("Herbivore", brachio?.diet)
+    }
+
+    @Test
+    fun `dinodex splash screen drawable resource exists and is loadable`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val drawable = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.img_dinodex_splash)
+        assertNotNull("Dinodex splash cover photo must be bundled and loadable", drawable)
+    }
+
+    @Test
+    fun `journal viewmodel exposes database initialization state`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val vm = com.example.ui.viewmodel.JournalViewModel(context as android.app.Application)
+        assertNotNull("isDatabaseInitialized flow must exist", vm.isDatabaseInitialized)
+    }
+
+    @Test
+    fun `haast eagle has exact bundled dossier image and authentic metadata`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val drawable = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.img_dossier_haast)
+        assertNotNull("Haast's Eagle dossier image must be bundled and loadable", drawable)
+
+        val haast = com.example.data.PrehistoricBeastsDossierData.getAllCreatures().find { it.id == "pb_haast_eagle" }
+        assertNotNull("Haast's Eagle creature entity must exist", haast)
+        assertEquals("Haast's Eagle", haast?.name)
+        assertEquals("Hieraaetus moorei", haast?.speciesName)
+        assertEquals("Late Pleistocene", haast?.timePeriod)
+        assertEquals("Aggressive (Aerial Ambush)", haast?.temperament)
+        assertEquals("Carnivore", haast?.diet)
+
+        val exactDrawable = com.example.ui.components.getExactDossierSketchDrawable(haast!!)
+        assertEquals("Haast's Eagle must resolve exact img_dossier_haast drawable", R.drawable.img_dossier_haast, exactDrawable)
+    }
+
+    @Test
+    fun `custom apk download url can be persisted and retrieved`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val repo = com.example.data.CommunityPreferencesRepository(context)
+        repo.updateCustomApkDownloadUrl("https://cdn.discordapp.com/attachments/12345/app-debug.apk")
+        assertEquals(
+            "https://cdn.discordapp.com/attachments/12345/app-debug.apk",
+            repo.preferences.value.customApkDownloadUrl
+        )
+    }
+
+    @Test
+    fun `real life calendar seasonal logo transitions colors accurately across all four seasons`() {
+        // Spring (Mar 20 – Jun 20)
+        assertEquals(com.example.ui.components.ArkCalendarSeason.SPRING, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(3, 20))
+        assertEquals(com.example.ui.components.ArkCalendarSeason.SPRING, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(5, 1))
+        assertEquals(com.example.ui.components.ArkCalendarSeason.SPRING, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(6, 20))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.SPRING.colorNamesSummary.contains("Vernal Sprout Green"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.SPRING.colorNamesSummary.contains("Emerald Canopy"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.SPRING.colorNamesSummary.contains("Cherry Blossom Rose"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.SPRING.colorNamesSummary.contains("Spring Dew Cyan"))
+
+        // Summer (Jun 21 – Sep 21)
+        assertEquals(com.example.ui.components.ArkCalendarSeason.SUMMER, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(6, 21))
+        assertEquals(com.example.ui.components.ArkCalendarSeason.SUMMER, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(8, 15))
+        assertEquals(com.example.ui.components.ArkCalendarSeason.SUMMER, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(9, 21))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.SUMMER.colorNamesSummary.contains("Solstice Sun Gold"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.SUMMER.colorNamesSummary.contains("Sunfire Amber"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.SUMMER.colorNamesSummary.contains("Tropical Lagoon Cyan"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.SUMMER.colorNamesSummary.contains("Radiant Tek Cyan"))
+
+        // Fall (Sep 22 – Dec 20)
+        assertEquals(com.example.ui.components.ArkCalendarSeason.FALL, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(9, 22))
+        assertEquals(com.example.ui.components.ArkCalendarSeason.FALL, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(11, 4))
+        assertEquals(com.example.ui.components.ArkCalendarSeason.FALL, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(12, 20))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.FALL.colorNamesSummary.contains("Harvest Gold"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.FALL.colorNamesSummary.contains("Autumn Maple Crimson"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.FALL.colorNamesSummary.contains("Burnt Amber"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.FALL.colorNamesSummary.contains("Crisp Autumn Sky Cyan"))
+
+        // Winter (Dec 21 – Mar 19)
+        assertEquals(com.example.ui.components.ArkCalendarSeason.WINTER, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(12, 21))
+        assertEquals(com.example.ui.components.ArkCalendarSeason.WINTER, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(1, 15))
+        assertEquals(com.example.ui.components.ArkCalendarSeason.WINTER, com.example.ui.components.ArkSeasonalLogoHelper.getSeasonForMonthDay(3, 19))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.WINTER.colorNamesSummary.contains("Glacial Peak White-Blue"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.WINTER.colorNamesSummary.contains("Deep Boreal Ice"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.WINTER.colorNamesSummary.contains("Frostbite Cyan"))
+        assertTrue(com.example.ui.components.ArkCalendarSeason.WINTER.colorNamesSummary.contains("Frozen Tek Crystal"))
+
+        // Verify all 4 non-red Lumina Dinodex seasonal cover drawables exist and resolve
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        for (season in com.example.ui.components.ArkCalendarSeason.entries) {
+            val coverDrawable = androidx.core.content.ContextCompat.getDrawable(context, season.coverDrawableRes)
+            assertNotNull("Seasonal Dinodex cover drawable for ${season.displayName} must exist", coverDrawable)
+        }
+
+        // Verify Seasonal Cover Settings persistence
+        com.example.ui.components.ArkSeasonalLogoHelper.setCoverSeasonSetting(
+            context,
+            com.example.ui.components.DinodexCoverSeasonSetting.WINTER
+        )
+        assertEquals(
+            com.example.ui.components.DinodexCoverSeasonSetting.WINTER,
+            com.example.ui.components.ArkSeasonalLogoHelper.coverSeasonSetting.value
+        )
+        assertEquals(
+            com.example.ui.components.ArkCalendarSeason.WINTER,
+            com.example.ui.components.ArkSeasonalLogoHelper.coverSeasonSetting.value.resolveSeason()
+        )
+        assertTrue(
+            "Dinodex cover startup screen duration must be between 30 and 45 seconds",
+            com.example.ui.components.DINODEX_COVER_DISPLAY_DURATION_MS in 30_000L..45_000L
+        )
+    }
+
+    @Test
+    fun `dossier matching is strictly exact and does not place incorrect dossiers on other dinosaurs`() {
+        val initialCreatures = PreloadedDinoData.getAllInitialCreatures()
+
+        // 1. Verify Rex gets Rex dossier
+        val rex = initialCreatures.first { it.id == "rex" }
+        val rexDossier = com.example.ui.components.getOfficialDossierUrl(rex)
+        assertNotNull("Rex must have official dossier", rexDossier)
+        assertTrue("Rex dossier must point to Dossier_Rex.png", rexDossier!!.contains("Dossier_Rex.png"))
+
+        // 2. Verify non-Rex creature does NOT receive Dossier_Rex.png
+        val saber = initialCreatures.find { it.id == "sabertooth" }
+        if (saber != null) {
+            val saberDossier = com.example.ui.components.getOfficialDossierUrl(saber)
+            assertTrue("Saber dossier should be Sabertooth or null, never Rex", saberDossier?.contains("Dossier_Sabertooth.png") == true || saberDossier == null)
+            assertFalse("Saber must never receive Rex dossier", saberDossier?.contains("Dossier_Rex.png") == true)
+        }
+
+        // 3. Verify getExactDossierSketchDrawable returns null for unrelated creatures
+        val reaper = initialCreatures.find { it.id.contains("reaper") }
+        if (reaper != null) {
+            val reaperSketch = com.example.ui.components.getExactDossierSketchDrawable(reaper)
+            assertTrue("Reaper must not return Rex sketch drawable", reaperSketch != R.drawable.img_dossier_rex)
+        }
+
+        // 4. Verify that when no official dossier exists, an authentic image of the dinosaur is provided
+        val customDino = rex.copy(
+            id = "custom_beast_01",
+            name = "Acrocanthosaurus",
+            speciesName = "Acrocanthosaurus atokensis",
+            dossierUrl = null
+        )
+        val renderUrl = com.example.ui.components.getWikiCreatureRenderUrl(customDino)
+        assertNotNull("Authentic dinosaur render URL must be generated", renderUrl)
+        assertTrue("Render URL must feature creature name", renderUrl!!.contains("Acrocanthosaurus"))
+    }
+
+    @Test
+    fun `fusey ini parser accurately extracts server rates from game ini and gameusersettings ini`() {
+        val gusSnippet = """
+            [ServerSettings]
+            TamingSpeedMultiplier=5.0
+            HarvestAmountMultiplier=3.0
+            XPMultiplier=2.5
+            DinoCharacterFoodDrainMultiplier=1.2
+            OverrideOfficialDifficulty=6.0
+            DifficultyOffset=1.0
+            ServerCrosshair=True
+            ShowMapPlayerLocation=True
+            ServerPVE=False
+            ClusterId=MTS_Cluster_Main
+            ActiveMods=929532,930104
+        """.trimIndent()
+
+        val gameIniSnippet = """
+            [/script/shootergame.shootergamemode]
+            MatingIntervalMultiplier=0.2
+            EggHatchSpeedMultiplier=10.0
+            BabyMatureSpeedMultiplier=15.0
+            BabyCuddleIntervalMultiplier=0.1
+            ItemStackSizeMultiplier=5.0
+        """.trimIndent()
+
+        val parsed = com.example.data.FuseyIniParser.parseIniTexts(gusSnippet, gameIniSnippet)
+
+        assertEquals(5.0f, parsed.tamingSpeedMultiplier, 0.01f)
+        assertEquals(3.0f, parsed.harvestAmountMultiplier, 0.01f)
+        assertEquals(2.5f, parsed.xpMultiplier, 0.01f)
+        assertEquals(1.2f, parsed.dinoFoodDrainMultiplier, 0.01f)
+        assertEquals(6.0f, parsed.overrideOfficialDifficulty, 0.01f)
+        assertEquals(180, parsed.maxWildDinoLevel) // 6.0 * 30 = 180
+        assertEquals(0.2f, parsed.matingIntervalMultiplier, 0.01f)
+        assertEquals(10.0f, parsed.eggHatchSpeedMultiplier, 0.01f)
+        assertEquals(15.0f, parsed.babyMatureSpeedMultiplier, 0.01f)
+        assertEquals(0.1f, parsed.babyCuddleIntervalMultiplier, 0.01f)
+        assertEquals("MTS_Cluster_Main", parsed.clusterId)
+        assertTrue(parsed.serverCrosshair)
+        assertFalse(parsed.serverPve)
+        assertEquals(2, parsed.activeModIds.size)
+        assertTrue(parsed.activeModIds.contains("929532"))
+    }
+
+    @Test
+    fun `fusey server registry searches clusters and servers with connect commands`() {
+        val allServers = com.example.data.FuseyServerRegistry.getAllServers()
+        assertTrue("Server registry must have preloaded servers", allServers.isNotEmpty())
+
+        // Search by cluster
+        val mtsServers = com.example.data.FuseyServerRegistry.searchServers(cluster = "MTS")
+        assertTrue("MTS cluster must return servers", mtsServers.isNotEmpty())
+        mtsServers.forEach { assertEquals("MTS", it.clusterName) }
+
+        // Search by map
+        val islandServers = com.example.data.FuseyServerRegistry.searchServers(map = "The Island")
+        assertTrue("Island map must return servers", islandServers.isNotEmpty())
+        islandServers.forEach { assertEquals("The Island", it.mapName) }
+
+        // Search by name query
+        val pangeaServers = com.example.data.FuseyServerRegistry.searchServers(query = "Pangea")
+        assertTrue("Pangea query must match servers", pangeaServers.isNotEmpty())
+        assertTrue("Server connect command must be formatted", pangeaServers[0].connectCommand.startsWith("open "))
+
+        // Verify cluster list
+        val clusterNames = com.example.data.FuseyServerRegistry.getClusterNames()
+        assertTrue("Cluster names list must contain All Clusters", clusterNames.contains("All Clusters"))
+        assertTrue("Cluster names list must contain MTS", clusterNames.contains("MTS"))
+        assertTrue("Cluster names list must contain Bloody Ark", clusterNames.contains("Bloody Ark"))
+
+        // Filter by Official vs Unofficial
+        val officialOnly = com.example.data.FuseyServerRegistry.searchServers(serverType = "OFFICIAL")
+        assertTrue("Official filter must return official servers", officialOnly.isNotEmpty())
+        assertTrue("All official results must have isOfficial = true", officialOnly.all { it.isOfficial })
+
+        val unofficialOnly = com.example.data.FuseyServerRegistry.searchServers(serverType = "UNOFFICIAL")
+        assertTrue("Unofficial filter must return unofficial servers", unofficialOnly.isNotEmpty())
+        assertTrue("All unofficial results must have isOfficial = false", unofficialOnly.all { !it.isOfficial })
+
+        // Filter by With Mods vs Without Mods
+        val withMods = com.example.data.FuseyServerRegistry.searchServers(modFilter = "WITH_MODS")
+        assertTrue("With Mods filter must return modded servers", withMods.isNotEmpty())
+        assertTrue("All With Mods results must have mods", withMods.all { it.hasMods })
+
+        val withoutMods = com.example.data.FuseyServerRegistry.searchServers(modFilter = "WITHOUT_MODS")
+        assertTrue("Without Mods filter must return vanilla servers", withoutMods.isNotEmpty())
+        assertTrue("All Without Mods results must have 0 mods", withoutMods.all { !it.hasMods })
+
+        // Search by Cluster ID (both preloaded and custom user Cluster ID like fusey.gg)
+        val mtsByClusterId = com.example.data.FuseyServerRegistry.searchServers(clusterIdQuery = "MTS_MAIN")
+        assertTrue("Cluster ID MTS_MAIN must find MTS servers", mtsByClusterId.size >= 4)
+
+        val customCluster = com.example.data.FuseyServerRegistry.searchServers(
+            clusterIdQuery = "ChiefJDUB_CustomCluster_01",
+            serverType = "UNOFFICIAL",
+            modFilter = "WITH_MODS"
+        )
+        assertTrue("Custom Cluster ID must dynamically resolve cluster map servers like fusey.gg", customCluster.isNotEmpty())
+        assertTrue("Custom cluster servers must carry the searched Cluster ID", customCluster.all { it.clusterId.contains("ChiefJDUB_CustomCluster_01", ignoreCase = true) })
+    }
+
+    @Test
+    fun `creatures are sorted alphabetically A to Z by default, support all diet filter types, detect pre-release ASA updates, and have zero misplaced dossiers`() {
+        val creatures = PreloadedDinoData.getAllInitialCreatures()
+        assertTrue("Creature catalog must be populated", creatures.size > 60)
+
+        // 1. Verify strict default A-Z alphabetical order
+        val namesLower = creatures.map { it.name.lowercase().trim() }
+        val expectedSorted = namesLower.sorted()
+        assertEquals("Creatures must be listed alphabetically from A to Z by default", expectedSorted, namesLower)
+
+        // Verify page numbers are sequential 1..N in A-Z order
+        creatures.forEachIndexed { index, creature ->
+            assertEquals("Page number should match alphabetical index + 1", index + 1, creature.pageNumber)
+        }
+
+        // 2. Verify all 9 diet filter categories return matching creatures
+        val allDietFilters = com.example.ui.viewmodel.JournalViewModel.ALL_DIET_FILTERS
+        assertEquals("Should support 9 diet filter options", 9, allDietFilters.size)
+        for (dietFilter in allDietFilters) {
+            val matched = creatures.filter { com.example.ui.viewmodel.JournalViewModel.matchesDietFilter(it, dietFilter) }
+            assertTrue("Diet filter '$dietFilter' must match at least 1 creature", matched.isNotEmpty())
+        }
+
+        // 3. Verify ASA automatic update, UE 5.8 releases & pre-release creature intelligence
+        val asaIntel = com.example.data.ArkAscendedCreatureSyncManager.getCuratedPreReleaseAndRecentIntel()
+        assertTrue("Pre-release and UE 5.8 ASA intel must include 16+ tracked creatures", asaIntel.size >= 16)
+        assertTrue("Bison pre-release dossier must be present", creatures.any { it.name == "Bison" })
+        assertTrue("Megaraptor pre-release dossier must be present", creatures.any { it.name == "Megaraptor" })
+        assertTrue("Maeguana dossier must be present", creatures.any { it.name == "Maeguana" })
+        assertTrue("Armadoggo dossier must be present", creatures.any { it.name == "Armadoggo" })
+        assertTrue("Cosmo dossier must be present", creatures.any { it.name == "Cosmo" })
+        assertTrue("Dreadmare dossier must be present", creatures.any { it.name == "Dreadmare" })
+        assertTrue("Enigmasaur UE 5.8 release must be present", creatures.any { it.name == "Enigmasaur" })
+        assertTrue("Cerberax UE 5.8 Fantastic Tames S1 must be present", creatures.any { it.name == "Cerberax" })
+        assertTrue("Burrowbuck UE 5.8 Fantastic Tames S1 must be present", creatures.any { it.name == "Burrowbuck" })
+        assertTrue("Gargantar UE 5.8 Expansion Pass must be present", creatures.any { it.name == "Gargantar" })
+        assertTrue("Veilwyn Lost Colony creature must be present", creatures.any { it.name == "Veilwyn" })
+        assertTrue("Solwyn Lost Colony creature must be present", creatures.any { it.name == "Solwyn" })
+        assertTrue("Malwyn Lost Colony creature must be present", creatures.any { it.name == "Malwyn" })
+        assertTrue("Ossidon Lost Colony creature must be present", creatures.any { it.name == "Ossidon" })
+        assertTrue("Drakeling companion creature must be present", creatures.any { it.name == "Drakeling" })
+
+        val sampleWikitext = """
+            {{Infobox creature
+            | name = Megaraptor
+            | species = Megaraptor namunhuaiquii
+            | time = Late Cretaceous
+            | diet = Carnivore
+            | temperament = Aggressive
+            | tameable = Yes
+            | rideable = Yes
+            | torporImmune = No
+            | favoriteFood = Exceptional Kibble
+            | blueprintpath = Blueprint'/Game/ASA/Dinos/Megaraptor/Megaraptor_Character_BP.Megaraptor_Character_BP'
+            | wild = Megaraptor stalks the dense redwoods of Valguero using elongated sickle claws on its forelimbs.
+            | domesticated = Tamed Megaraptors excel at bleeding out armored prey and leaping across canyons.
+            }}
+            [[Category:Upcoming creatures]]
+        """.trimIndent()
+        val parsedCreature = com.example.data.ArkAscendedCreatureSyncManager.parseWikitextIntoCreature(
+            creatureName = "Megaraptor",
+            wikitext = sampleWikitext
+        )
+        assertEquals("Megaraptor", parsedCreature.name)
+        assertEquals("Megaraptor namunhuaiquii", parsedCreature.speciesName)
+        assertEquals("Carnivore", parsedCreature.diet)
+        assertTrue(parsedCreature.wildNotes.contains("PRE-RELEASE DOSSIER"))
+
+        // 4. Verify zero dossier misplacements
+        val pyromane = creatures.first { it.name.equals("Pyromane", ignoreCase = true) }
+        val pyromaneUrl = com.example.ui.components.getOfficialDossierUrl(pyromane)
+        assertEquals("https://ark.wiki.gg/images/Dossier_Pyromane.png", pyromaneUrl)
+        assertFalse("Pyromane must never get Pyroraptor dossier", pyromane.dossierUrl.orEmpty().contains("Pyroraptor"))
+
+        val megaraptor = creatures.first { it.name.equals("Megaraptor", ignoreCase = true) }
+        val megaraptorOfficialDossier = com.example.ui.components.getOfficialDossierUrl(megaraptor)
+        assertNull("Megaraptor must not receive Utahraptor Dossier_Raptor.png", megaraptorOfficialDossier)
+
+        // 5. Verify Prehistoric Beasts Pyroraptor uses its authentic Queen_Crysta Prehistoric Beasts image and not a broken 404 wiki URL
+        val pbPyroraptor = creatures.first { it.id == "pb_pyroraptor" }
+        assertNull("Prehistoric Beasts Pyroraptor must not map to non-existent Dossier_Pyroraptor.png", com.example.ui.components.getOfficialDossierUrl(pbPyroraptor))
+        assertEquals("https://i.ytimg.com/vi/SWvTwJ_0pPo/maxresdefault.jpg", pbPyroraptor.dossierUrl)
+
+        // 6. Verify every creature has a valid non-blank dossierUrl, zero broken 404 filenames exist,
+        // and zero creatures reference unrelated mod dossiers (such as ARKOLOGY's Desolatitan or Hapipalus)
+        val abyssalLeviathan = creatures.first { it.id == "aquaria_abyssal_leviathan" }
+        assertEquals("drawable://img_dossier_abyssal_leviathan", abyssalLeviathan.dossierUrl)
+        assertEquals(
+            com.example.R.drawable.img_dossier_abyssal_leviathan,
+            com.example.ui.components.getCustomModDossierDrawable(abyssalLeviathan)
+        )
+        assertFalse(
+            "Abyssal Leviathan must never use ARKOLOGY Desolatitan dossier",
+            abyssalLeviathan.dossierUrl.orEmpty().contains("ARKOLOGY", ignoreCase = true)
+        )
+
+        val brokenOrMismatchedFilenames = listOf(
+            "Dossier_Therizinosaurus.png",
+            "Dossier_Arthropleura.png",
+            "Dossier_Onychonycteris.png",
+            "Dossier_Pyroraptor.png",
+            "Mod_ARK_Additions_Dossier_Deinotherium.png",
+            "Mod_ARKOLOGY_",
+            "Mod_ARK_The_Sunken_World_",
+            "Mod_Oceania_",
+            "Mod_Ambient_Aquatics_",
+            "Mod_DNC_",
+            "Mod_Isle_of_Myths_",
+            "Mod_CC_Dracoteuthis_",
+            "Mod_Ark_Eternal_"
+        )
+        for (c in creatures) {
+            assertFalse("Creature ${c.name} (${c.id}) must have a non-blank dossierUrl", c.dossierUrl.isNullOrBlank())
+            for (forbidden in brokenOrMismatchedFilenames) {
+                assertFalse("Creature ${c.name} must not use broken or unrelated mod URL $forbidden", c.dossierUrl!!.contains(forbidden))
+            }
+        }
+
+        // 7. Verify all ARK Wiki short/long name pairs normalize to identical canonical keys (zero duplicates during live sync)
+        val synonymPairs = listOf(
+            "Tyrannosaurus Rex" to "Paleo Tyrannosaurus",
+            "Spinosaurus" to "Spino",
+            "Therizinosaurus" to "Therizinosaur",
+            "Utahraptor" to "Raptor",
+            "Parasaurolophus" to "Parasaur",
+            "Pachycephalosaurus" to "Pachy",
+            "Compsognathus" to "Compy",
+            "Sarcosuchus" to "Sarco",
+            "Quetzalcoatlus" to "Quetzal",
+            "Onychonycteris" to "Onyc",
+            "Arthropleura" to "Arthropluera",
+            "Dilophosaurus" to "Dilophosaur",
+            "Pulmonoscorpius" to "Scorpion",
+            "Castoroides (Giant Beaver)" to "Castoroides",
+            "Rock Elemental (Golem)" to "Rock Elemental",
+            "Fire Wyvern" to "Wyvern",
+            "Reaper Queen" to "Reaper",
+            "Woolly Mammoth" to "Mammoth"
+        )
+        for ((nameA, nameB) in synonymPairs) {
+            assertEquals(
+                "Synonym pair '$nameA' and '$nameB' must normalize to the same canonical key",
+                PreloadedDinoData.normalizeCreatureKey(nameA),
+                PreloadedDinoData.normalizeCreatureKey(nameB)
+            )
+        }
+
+        // 8. Verify Haast's Eagle and Moro's Supercephalosornis permanently use their bundled dossiers
+        val haast = creatures.first { it.id == "pb_haast_eagle" }
+        assertEquals("drawable://img_dossier_haast", haast.dossierUrl)
+        assertEquals(
+            com.example.R.drawable.img_dossier_haast,
+            com.example.ui.components.getCustomModDossierDrawable(haast)
+        )
+        val superceph = creatures.first { it.id == "moro_supercephalosornis" }
+        assertEquals("drawable://img_dossier_supercephalosornis_1794895599270", superceph.dossierUrl)
+        assertEquals(
+            com.example.R.drawable.img_dossier_supercephalosornis_1794895599270,
+            com.example.ui.components.getCustomModDossierDrawable(superceph)
+        )
+
+        // 9. Verify GuiShan's Collection (Mod ID: 1473299) search and 15 authentic dinosaurs (including upcoming Gorgosaurus dossier)
+        val guishanScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Guishan collection")
+        assertEquals(1, guishanScan.foundMods.size)
+        assertEquals(0, guishanScan.unrecognizedCount)
+        assertEquals("1473299", guishanScan.foundMods.first().modId)
+        assertEquals(15, guishanScan.allCreatures.size)
+        val expectedGuishanDinos = listOf(
+            "Deinocheirus", "Prenocephale", "Probactrosaurus", "Tarchia", "Arambourgiania",
+            "GuiShan Inostrancevia", "Arganodus", "Ichthyostega", "GuiShan Archelon", "Mawsonia",
+            "Oxalaia", "Chinlea", "Charonosaurus", "Diploceraspis", "Gorgosaurus"
+        )
+        for (dinoName in expectedGuishanDinos) {
+            val match = creatures.firstOrNull { it.name == dinoName }
+            assertNotNull("GuiShan Collection must include $dinoName", match)
+            assertTrue("GuiShan creature $dinoName should use photo/dossier URL", match!!.dossierUrl.orEmpty().startsWith("https://"))
+        }
+
+        // 10. Verify Kami's Feral Critters: Origin Pack (Mod ID: 1071375) search and 4 authentic dinosaurs using their creature photos
+        val kamiScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Kami's feral critter's")
+        assertEquals(1, kamiScan.foundMods.size)
+        assertEquals(0, kamiScan.unrecognizedCount)
+        assertEquals("1071375", kamiScan.foundMods.first().modId)
+        assertEquals(4, kamiScan.allCreatures.size)
+        val expectedKamiDinos = listOf("Kurupi", "Titanophoneus", "Camarillasaurus", "Taniwhasaurus")
+        for (dinoName in expectedKamiDinos) {
+            val match = creatures.firstOrNull { it.name == dinoName }
+            assertNotNull("Kami's Feral Critters must include $dinoName", match)
+            assertTrue("Kami creature $dinoName should use photo URL", match!!.dossierUrl.orEmpty().startsWith("https://"))
+        }
+
+        // 11. Verify Birdwatcher's Collection (Mod ID: 1457043) search and 11 authentic creatures
+        val bwScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Birdwatchers")
+        assertEquals(1, bwScan.foundMods.size)
+        assertEquals("1457043", bwScan.foundMods.first().modId)
+        assertEquals(11, bwScan.allCreatures.size)
+        val expectedBwDinos = listOf(
+            "Giant Spino", "Torvosaurus", "Shonisaurus", "Birdwatcher Saurophaganax",
+            "Birdwatcher Austroraptor", "Maip", "Birdwatcher Dilophosaurus", "Tupandactylus",
+            "Mapusaurus", "Birdwatcher Argentinosaurus", "Birdwatcher Ceratosaurus"
+        )
+        for (dinoName in expectedBwDinos) {
+            val match = creatures.firstOrNull { it.name == dinoName }
+            assertNotNull("Birdwatcher's Collection must include $dinoName", match)
+            assertTrue("Birdwatcher creature $dinoName should use photo URL", match!!.dossierUrl.orEmpty().startsWith("https://"))
+        }
+
+        // 12. Verify Sparky (Freemium) (Mod ID: 1101570)
+        val sparkyScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Sparky")
+        assertEquals(1, sparkyScan.foundMods.size)
+        assertEquals("1101570", sparkyScan.foundMods.first().modId)
+        assertEquals(1, sparkyScan.allCreatures.size)
+        assertNotNull(creatures.firstOrNull { it.name == "Sparky" })
+
+        // 13. Verify Cyrus' Dragons: Drakyros (Mod ID: 1395262)
+        val drakyrosScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Drakyros")
+        assertEquals(1, drakyrosScan.foundMods.size)
+        assertEquals("1395262", drakyrosScan.foundMods.first().modId)
+        assertEquals(2, drakyrosScan.allCreatures.size)
+        assertNotNull(creatures.firstOrNull { it.name == "Drakyros" })
+        assertNotNull(creatures.firstOrNull { it.name == "Aberrant Drakyros" })
+
+        // 14. Verify Additional Creatures: Wild Ark (Mod ID: 1009115) and 14 creatures
+        val wildArkScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Wild Ark")
+        assertEquals(1, wildArkScan.foundMods.size)
+        assertEquals("1009115", wildArkScan.foundMods.first().modId)
+        assertEquals(14, wildArkScan.allCreatures.size)
+        val expectedWildArkDinos = listOf(
+            "Aerosteon", "Albertosaurus", "Cedarosaurus", "Apatosaurus", "Anteosaurus",
+            "Angaturama", "Brachauchenius", "Magnapaulia", "Skorpiovenator", "Gigatitan",
+            "Torosaurus", "Phosphatodraco", "Wild Ark Brachiosaurus", "Wild Ark Concavenator"
+        )
+        for (dinoName in expectedWildArkDinos) {
+            val match = creatures.firstOrNull { it.name == dinoName }
+            assertNotNull("Additional Creatures: Wild Ark must include $dinoName", match)
+            assertTrue("Wild Ark creature $dinoName should use photo URL", match!!.dossierUrl.orEmpty().startsWith("https://"))
+        }
+
+        // 15. Verify Pyria Standalones: Orthros (Mod ID: 1200419)
+        val orthrosScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Orthros")
+        assertEquals(1, orthrosScan.foundMods.size)
+        assertEquals("1200419", orthrosScan.foundMods.first().modId)
+        assertEquals(1, orthrosScan.allCreatures.size)
+        assertNotNull(creatures.firstOrNull { it.name == "Orthros" })
+    }
+}
+
+
+

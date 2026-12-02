@@ -1,0 +1,859 @@
+﻿Guishan's Collection 
+Information Guide
+————————————————————————————————————————
+1-Deinocheirus
+  
+
+📋Base info:
+* Name: Deinocheirus
+* Temperament: Neutral usually, attacks tamed carnivores with drag weight more than 450
+* Diet: Omnivore
+* Drops: A lot raw meat, hide, plet and a few raw prime meat, keratin
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 1250, +250, +5.4%
+* Stamina: 600, +60, +10%
+* Oxygen: 450, +45, +10%
+* Food: 5000, +500, +10%
+* Weight: 1000, +20, +4%
+* Melee damage: 100%/175%, +5%, +1.7%
+* Speed: 100%/125%, +0, +2.5%
+* Speed values-wild: 400,1200(land) / 900(water)
+* Speed values-tamed: 400, 1600(land) / 900(water)
+* Torpor: 1250, +75, +0%
+* Other: Cannot be ridden without a saddle, 555 drag weight, can enter all boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: InlandWater, Swamp
+* Extinction: Ext_Forest
+* The Center: InlandWater_Generic, Swamp_Generic 
+* Ragnarok: InlandWater_Generic, Ragnarok_CenterWater, Swamp_Generic
+* Valguero: InlandWater_Generic, Swamp_Generic 
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Deinocheirus is a challenge tame unlocked at level 92. Players must unlock the Challenge Entry at level 92, crafted with tyrannosaurus arms, allosaurus brains and spino sails in GSC smithy. Consuming the item applies the challenge effect.
+* Once deinocheirus detects a player with the effect, it enters its Challenge state for 150 seconds and forcefully heals to max health, playes need to make it attack you to start challenge. In this state, deinocheirus gains 150% increased damage and 80% damage resistance, and deals 50% more damage on top to carnivores, 50% extra ranged damage res against any sources allied with the challenger, and can damage metal structures. Being too far away from deinocheirus or taking off would cause it to give up the challenge，immobile deinocheiurs wont enter the challenge state. For every tamed carnivore detected within 6000 units under its challenge state, deinocheirus gains 50% more damage and 50% more resistance.
+* If deinocheirus’s health is below 15% when the challenge state ends, it will enter a permanent friendly state with neutral temperament along with healing to 50% health. In this state, it is immune to damage from its tamer’s tribe and can be fed by players at or above level 92. Being attacked will not decrease its taming progress or effectiveness. 
+* It takes exceptional kibble, raw fish meat, raw prime fish meat and standard herbivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Deinocheirus saddle is unlocked at level 92 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+* Killing wild Deinocheirus has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🍲Product:
+  
+
+【Mixed Berry Juice】：be made in the inventory of deinocheirus, consume 20 tintoberry and 20 mejoberry, provides 1800 points of taming value (equivalent to 15x that of mejoberry). Both players and herbivores can drink it, and grants a 10s mixed berry juice effect, recover 20 health (10 health for player) and 10 water per second. The effect can be stacked for up to 120 seconds.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Deinocheirus can be bred, and lay eggs that can be made into exceptional kibble.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left Click: Claws, 25% armor pierce , 55x3 base damage, harvests berries, woods and meat.
+* Left Click(Hold): Triple Strike, costs 250 stamina and deals 105 base damage per hit with 75% armor pierce. Each strike inflicts 8s cripple debuff and 5s stun debuff. This ability can only be used with the Guardian effect, has 20 seconds of cooldown and will not be used by the AI.
+* Right Click: Claw Thump, consumes 100 stamina and deals 85 base damage, inflicts 4 seconds of cripple, flings creatures under 350 drag weight. This ability deals 1.5x damage to creatures with cripple, and has 5 seconds of cooldown.
+* R1(Wheel): Sit Down/Stand Up. Deinocheirus can automatically drink the mixed berry juice in its inventory when sitting.
+* R2(Wheel): Turn on/off turning in place.
+* C: Jumping Stomp, 135 base damage, 50% armor pierce with a cost of 200 stamina, causes 8 seconds of cripple and harvests trees, meat and rocks. has 15 seconds of cooldown.
+* X: Bite, 35 base damage, harvests berries and woods.
+* X(Hold): Eating Fish, costs 300 raw fish meat and heals 7500 food as well as granting 20 seconds of rapid regeneration, recover 30 health and 15 stamina per second. This ability has 20 seconds of cooldown and will not be used by the AI.
+* Spacebar: Roar, costs 200 stamina to grant 30 seconds of a taunt effect and 180 seconds of Guardian. This effect provides 25% damage resistance and immunity to yutyrannus fear and mammoth intimidation. The right click attack deals 2x damage to targets with cripple instead of 1.5x, damage boost provided by the Power gauge(see below) is doubled, deinocheirus can destroy rocks while running. This ability can only be used at full Power gauge and will clear it when used. Spacebar attack has 30 seconds of cooldown, will not be used by the AI.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. If there are 450+ drag weight non-allied creatures within 60 meters, deinocheirus gains an Unmatched Valor effect, which gives it 50% more damage, 25% movement speed and 25% more stamina consumption. It also has 2x power gauge gain and is immune to all debuffs.
+2. When below 70% health, deinocheirus recovers health twice as fast and accordingly consumes food twice as fast.
+3. Deinocheirus can gain the Hydration effect when touching water.
+4. Deinocheirus has 25% damage resistance and has 50% ranged damage resistance on its torso. It provides 200 insulation for the rider and is immune to reaper acid, Lymantria powder, dilo venom and shadowmane venom, and is resistant to knockback.
+5. Deinocheirus has 50% weight reduction on all items, has tripled harvesting for berries, fish and prime fish and a 6x harvest bonus for wood and rare mushrooms. It has 80% weight reduction on wood and fish.
+6. Deinocheirus has a Power gauge on its UI with a max of 100 units. Every attack grants 1 points and killing a creature grants 2. Every 1 units, deinocheirus gains 0.25% more damage (max. 25%) and it unlocks the spacebar ability at full. If it hasn’t done damage in 10s, the gauge decreases by 5 every 10s.
+7. Deinocheirus can turn in place.
+————————————————————————————————————————
+2-Prenocephale
+  
+
+📋Base info:
+* Name: Prenocephale
+* Temperament: Neutral
+* Diet: Herbivore
+* Drops: Raw meat, hide and a few keratin
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 300, +60, +5.4%
+* Stamina: 600, +60, +10%
+* Oxygen: 150, +15, +10%
+* Food: 2000, +200, +10%
+* Weight: 400, +8, +4%
+* Melee damage: 100%/175%, +5%, +1.7%
+* Speed: 100%/100%, +0, +2%
+* Speed values-wild: 350, 1400(land) / 300(water)
+* Speed values-tamed: 350, 1400(land) /300(water)
+* Torpor: 300, +18, +0%
+* Other: Cannot be ridden without a saddle, 150 drag weight, can enter all boss arenas
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: Grassland, Mountain
+* Scorched Earth: GreenDesert
+* Extinction: Ext_DesertOasis
+* The Center: Grassland, Jungle_Generic
+* Ragnarok: Grassland_Generic, Mountain_Generic
+* Valguero: Grassland_Generic, Mountain_Generic
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Prenocephale is a passive tame unlocked at level 18. 
+* It takes simple kibble and standard herbivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Prenocephale saddle is unlocked at level 18 in player's inventory, It supports rider weaponry and has 25 armor at base.
+* Killing wild prenocephale has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Prenocephale can be bred, and lay eggs that can be made into simple kibble.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left Click: Headbutt, 25 base damage. Inflicts torpor equal to 2.5x the damage dealt. Harvests thatch, flint, metal, crystal, obsidian and salt effectively, and wood and stone with lower efficiency.
+* Right Click: Bite, 15 base damage, harvests meats, berries and fiber.
+* C: Strike, consumes 100 stamina, 35 base damage.Inflicts torpor equal to 3x the damage dealt. C attack causes 2x damage and a crippling effect for 5 seconds.
+*  X: Smash, consumes 150 stamina, 45 base damage.Inflicts torpor equal to 3.5x the damage dealt. X attack can stun creatures whose drag weight under 250 for 5s and has 10s CD.
+* Spacebar: Jump
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. Prenocephale has a charge mechanic like wooly rhino, while above 50% charge, its left click gains more and more damage, and it can break rocks along its path. If charging at full speed, the headbutt deals 5x more damage, has increased knockback, and slows the target for 5 seconds.
+2. Prenocephale spawns in groups, and has a gang boost, each layer up to 4 providing 10% damage and 15% resistance.
+3. If prenocephale's attack stat is no less than 600%, it cause 2x torpor, if its speed stat is no less than 120%, it get 20% damage bonus.
+4. Prenocephale has 5x harvest bonus for flint, 2x harvest bonus for stone, metal, crystal, obsidian, salt and 75% weight reduction for them. Its head has 80% ranged damage resistance, like trikes, and is resistant to knockback.
+5. When prenocephale eats 1 berry, it can recover 3 health.
+6. During the patrol mode, prenocephale will automatically harvest rocks until its weight is more than 80%.
+————————————————————————————————————————
+3-Probactrosaurus
+  
+
+📋Base info:
+* Name: Probactrosaurus
+* Temperament: Neutral
+* Diet: Herbivore 
+* Drops: Raw meat, hide
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 550, +110, +5.4%
+* Stamina: 450, +45, +10%
+* Oxygen: 300, +30, +10%
+* Food: 3000, +300, +10%
+* Weight: 500, +10, +4%
+* Melee damage: 100%/175%, +5%, +1.7%
+* Speed: 100%/100%, +0, +1%
+* Speed values-wild: 350, 1050(land) / 300(water)
+* Speed values-tamed: 350, 1800(land) / 300(water)
+* Torpor: 550, +33, +0%
+* Other: Cannot be ridden without a saddle, 300 drag weight, can enter all boss arenas
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: Beach, Jungle
+* Scorched Earth: SE_EZMode, SE_Oasis
+* Extinction: CityCenter, Ext_DesertOasis
+* The Center: Beach, Jungle
+* Ragnarok: Beach, Ragnarok_Jungle, SE_Oasis
+* Valguero: Beach, Jungle
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Probactrosaurus is a passive tame unlocked at level 38.
+*  It takes regular kibble and standard herbivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Probactrosaurus saddle is unlocked at level 38 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+* Killing wild Probactrosaurus has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🍲Product:
+  
+
+【Narcotic】：be made in the inventory of probactrosaurus, consume 20 Narcoberry.
+  
+
+【Stimulant】：be made in the inventory of probactrosaurus, consume 20 Stimberry.
+  
+
+【Bug Repellant】：be made in the inventory of probactrosaurus, consume 25 fiber, 10 Narcotic and 5  Citronal.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Probactrosaurus can be bred, and lay eggs that can be made into regular kibble.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left Click: Stab, 40 base damage, harvests bushes and trees.
+* Right Click: Bite, 20 base damage, harvests bushes and trees. Right click can obtain additional citronals which amount is 10% of that of mejoberries when harvesting bushes.
+* C(Forward): Hit, costs 50 stamina, 50 base damage.
+* C(Backward): Tailwhip, costs 50 stamina, 45 base damage. 
+* X: Fear Roar, costs 200 stamina, forces creatures under 210 drag weight that are unridden to flee if they are not ridden. X has a Hoarse debuff for 30 seconds as its CD.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. After the player used 1 narcotic in the inventory of probactrosaurus, it will gain a Supressed effect of 10 seconds and can be stacked to 300 seconds. This effect grants 25% more damage resistance, reduces 30% speed, recovers 40 health and 40 stamina per second.
+2. When probactrosaurus gains Supressed effect, all wild creatures in a 1500 units radius will get Calming Fragrance effect, which recovers 5 health per second and halves its torpor reducing speed. If this creature's torpor is more than 95%, it will no longer regain health.
+3. After the player used 1 stimulant in the inventory of probactrosaurus, it will gain a Excited effect of 10 seconds and can be stacked to 300 seconds. This effect grants 25% more damage and 30% more speed, reduces 40 torpor per seconds and allows the left click to collect corpses. The Excited effect cannot coexist with Supressed effect.
+4. When probactrosaurus gains Excited effect, all wild creatures in a 1500 units radius will get Hungry effect, which decreases 2x food per second.
+5. Probactrosaurus has 90% weight reduction for narcoberry, stimberry, citronal, narcotic, stimulant and Bug Repellant.
+6. Probactrosaurus is immune to sandstorms, and gives the rider resistance to extinction's wasteland effect. 
+————————————————————————————————————————
+4-Tarchia
+  
+
+📋Base info:
+* Name: Tarchia
+* Temperament: Neutral
+* Diet: Herbivore 
+* Drops: A lot raw meat, hide, keratin and a few raw prime meat 
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 800, +160, +5.4%
+* Stamina: 400, +40, +10%
+* Oxygen: 300, +30, +10%
+* Food: 4500, +450, +10%
+* Weight: 800, +16, +4%
+* Melee damage: 100%/175%, +5%, +1.7%
+* Speed: 100%/100%, +0, +1%
+* Speed values-wild: 300,900 (land) / 600(water)
+* Speed values-tamed: 300, 1500 (land) / 600(water)
+* Torpor: 800, +48, +0%
+* Other: Cannot be ridden without a saddle, 500 drag weight, can enter all boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: Mountain
+* Scorched Earth：SE_Mountain, SE_GreenDesert
+* Extinction：Ext_DesertOasis
+* The Center：Mountain_Generic 
+* Ragnarok： Mountain_Generic , SE_Mountain, SE_GreenDesert
+* Valguero：Mountain_Generic 
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Tarchia is a passive tame unlocked at level 76. Tarchia is disable to move or attack after being trapped by chain bola. When its thighs are beaten with a wooden club for 100 times during the trapping period, tarchia will enter a 1200s depressed state. In the depressed state, players whose level above 76 are allowed to feed. 
+* It takes exceptional kibble and standard herbivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Tarchia saddle is unlocked at level 76 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+* Killing wild Tarchia has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------🍲Product:
+  
+
+【Composite Element】：be made from a crafting option in the inventory of tarchia(with saddle), consume 1 element, 10 thatch and 10 flint, its function is similar to element and can be taken to other map, but will spoil after 3 hours.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Tarchia can be bred, and lay eggs that can be made into exceptional kibble.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left Click: Tailwhip, 60 base damage, has 50% armor pierce and ignores rock elemental resistance, can cause a 20s Blunt Trauma debuff which can stack up to 10 times, target who get this debuff will get 5% more damage.This attack applies the cripple effect to creatures under 350 and deals 1.5x damage to creatures with the cripple effect.
+* Right Click: Headbutt, 40 base damage.
+* R(Wheel): Turn on/off turning in place.
+* C: Taunt Roar, costs 100 stamina, gains a 30s Taunt effect which provides 25% damage bonus. C has 5s CD.
+* X: Feed, 20 base damage, harvests fibers.
+* Spacebar: Denfense Mode, cannot move but gains the Absolute Defense effect，this effect provides 40% melee damage resistance and 30% damage reflect. When in the defense mode, left click is changed to tailsmash, 80 base damage,right click is changed to chew, cosume 250 fibers and gains 4 times regeneration effect, chew has 10s CD.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. Tarchia has a 50% melee damage reduction, a 75% ranged damage reduction and is immune to debuffs caused by melee attacks. 
+2. When tarchia is attacked by melee attacks, it only takes 75% damage and the remaining damage will be converted into food consumption, food consumption is 2 times the amount of the 25% damage.
+3. Tarchia has 90% weight reduction for fiber, stone ,metal, metal ignot, crystal, obsidian, three gems and element items.
+4. Tarchia has a 5x harvest bonus for metal and 5x harvest bonus for element items.
+5. Tarchia can turn in place and is resistant to knockback.
+6. Tarchia will automatically harvest nearby metal rocks until its weight is more than 80%.
+————————————————————————————————————————
+5-Arambourgiania
+  
+
+📋Base info:
+* Name: Arambourgiania
+* Temperament: Neutral usually, attacks tamed flyers with drag weight more than 416
+* Diet: Carnivore
+* Drops: A lot raw meat, hide and a few raw prime meat, pelt
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 1000, +200, +5.4%
+* Stamina: 1000, +100, +10%
+* Oxygen: 150, +15, +10%
+* Food: 4500, +450, +10%
+* Weight: 800, +16, +4%
+* Melee damage: 100%/175%, +5%, +1.7%
+* Movement sped: 100%/100%, +0, +0%/+1%
+* Wild speed values: 350, 1400(land) / 750, 1500(air)
+* Tamed speed values: 350,1400(land) / 750, 3000(air)
+* Torpor: 1000, +60, +0%
+* Other: Cannot be ridden without a saddle,500 drag weight, can enter a part of boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: Sky
+* Scorched Earth: SE_Mountain
+* Extinction: Sky
+* The Center: Sky
+* Ragnarok: Sky, SE_Mountain
+* Valguero：Sky
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Arambourgiania is a passive tame like equus unlocked at level 88.
+* It takes exceptional kibble and standard carnivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Arambourgiania saddle is unlocked at level 88 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+* Killing wild Arambourgiania has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Arambourgiania can be bred, and lay eggs that can be made into exceptional kibble.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left Click: Bite, 50% armor pierce, 60 base damage, instakills unridden creatures with less than 125 drag weight. After instakilling a creature, arambourgiania heals 50% of that creature’s max hp. If arambourgiania has the Wind Master effect, its base damage is increased to 90 while sprint-flying.
+* Left Click(Hold): Spin, costs 150 stamina points and cause 6 melee hits, each hit has 50 base damage. Roll has 5 seconds of cooldown.It causes 1.5x damage when arambourgiania has Wind Master effect(see below).
+* O: Toggle death-falling grab.
+* Right Click: Grab, peacefully grabs creatures with less than 350 drag weight. While grabbing, can move normally without the grabbed creature being able to retaliate. Right click again drops the target. If the death-falling grab is turning on and the grabbed target is 3000 unit above ground, it will take a 1000 damage hit that ignores all armor upon being dropped.Right attack can collect eggs.
+* C: Roar, 25 base damage, causes Intimidated effect. If Arambourgiania has the Wind Master effect, its base damage becomes 100, and stuns creatures with less than 600 drag weight for 5 seconds while clearing the momentum gauge. It also has its cooldown increased to 15 seconds.
+* X (land): Sit down/stand up; while sitting recover 0.5% health per second, cannot attack, consumes food with 2.5x speed.
+* X (air): Enable/Disable Airflow Change. Arambourgiania’s movement speed value increases to 9000, drains 100 torpor every second, its momentum gauge stops draining, but stamina begins to be consumed again. If its stamina drops to below 25%, the momentum gauge begins to drain again. If airflow change is enabled, a large wind aura is generated around arambourgiania when it sprint-flies. Non flying creatures within the aura take 15 base damage per 0.1 second. Flyers and thatch/wooden/greenhouse buildings in the area take 45 base damage per 0.1 second and trees are instantly destroyed. Even if the Airflow Charnge is turned on, the aura is not generated if arambourgiania does not sprint. This ability can only be used with the Wind Master effect, and if the effect disappears the ability is disabled.
+* Spacebar: Take off/Landing.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. When sprint-flying, arambourgiania flaps its wings to move. Each flap fills its momentum gauge by the half of current wind speed. At 100%, arambourgiania receives the Wind Master effect. In this state, arambourgiania no longer flaps its wings, no longer consumes stamina when moving, has its speed value increased to 6000, its turning radius is reduced by 70%, and gains 50% damage resistance to elemental attacks (like wyvern breaths, manticore barbs, mana breath and fire barbs). Upon “Wind master” being acquired, the momentum gauge begins to drain, and the effect is removed once it is empty.
+2. Arambourgiania recovers 10% stamina per seconds while hovering.
+3. Arambourgiania can turn in place while hovering.
+4. Arambourgiania has 20% damage resistence to flying dinos.
+5. Momentum gauge will be automatically cleared if arambourgiania land.
+————————————————————————————————————————
+6-Inostrancevia 
+  
+
+📋Base info:
+* Name: Inostrancevia
+* Temperament: Aggressive
+* Diet: Carnivore
+* Drops: Raw meat, hide
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 700, +140, +5.4%
+* Stamina: 500, +50, +10%
+* Oxygen: 150, +15, +10%
+* Food: 3000, +300, +10%
+* Weight: 450, +9, +4%
+* Damage: 100%/175%, +5%, +1.7%
+* Speed: 100%/125%, +0, +2.5%
+* Wild speed values: 350, 700(land) / 300(water)
+* Tamed speed values: 350, 1400(land) / 300(water)
+* Torpor: 1400, +84, +0%
+* Other: Cannot be ridden without a saddle, 250 drag weight, can enter all boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: Grassland, Mountain
+* Scorched Earth: SE_Mountain
+* Extinction: Ext_DesertMountain
+* Lost Colony: Dark_Mountain
+* The Center: Grassland, Mountain
+* Ragnarok: Grassland, Mountain, SE_Mountain
+* Valguero: Grassland, Mountain
+* Genesis1(X): Gen1_Arctic_Forest
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Inostrancevia can be KO tamed. 
+* It takes superior kibble and standard carnivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Inostrancevia saddle is unlocked at level 54 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+* Killing wild Inostrancevia has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Inostrancevia can be bred, and lay eggs that can be made into superior kibble.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left click: Bite, 50% armor pierce, 45 base damage. There is a 25% chance to do 1.5x more damage. Inostrancevia can gain 20s Rapid Regeneration effect while attacking corpses, recover 20 health and 10 stamina per second.
+* Right click: Scratch, 35 base damage, cause 4s stunned effect to creatures under 300 drag weight(Including 300) .
+* O: Turn on/off predator vision.
+* C: Double bite, 50% armor pierce, Each bite deal 50 base damage with a 25% chance to do 1.5x more damage. C attack causes 10s Bleeding effect, target who get this effect will take 30 base damage per second and reduce 30% speed. Inostrancevia can gain Rapid Regeneration effect as well by C and C attack has 10s CD.
+* X: Roar, consumes 200 stamina, causing a 20 seconds of Fear effect, only for creatures under 300 drag weight(Including 300) with 10 seconds of fear protection. X attack has 5s CD.
+* Spacebar: Jump.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. Inostrancevia causes 1.2x damage to creatures under 75% health and 1.5x damage to creatures under 50% health.
+2. After killing creatures under 400 drag weight（Including 400）, Inostrancevia gains 30 seconds of Permian Sword effect , which provides 30% more damage, 15% more speed, 30% steering efficiency, and 50% chance of critical hits with left click and C attack.
+3. After killing a creature under 400 drag weight with a fear effect, the Inostrancevia immediately restores a certain amount of health, calculated as (2% * its own max health * the level of the target killed /100).
+4. Inostrancevia gains a Speed Up effect when there are creatures that get Fear effect around.
+5. Inostrancevia has 90% weight reduction for hide and fur , 50% weight reduction for raw meat and raw prime meat, can harvest hide and fur effectively.
+————————————————————————————————————————
+7-Arganodus
+  
+
+📋Base info:
+* Name: Arganodus
+* Temperament: Neutral
+* Diet: Carnivore
+* Drops: Raw fish meat
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 450, +90, +5.4%
+* Stamina: 400, +40, +10%
+* Oxygen: N/A, +0, +0% 
+* Food: 2000, +200, +10%
+* Weight: 500, +10, +4%
+* Melee damage: 100%/175%, +0, +1%
+* Speed: 100%/100%, +0, +1%
+* Wild speed values: 140, 350 (land)/450, 900(water)
+* Tamed speed values: 200, 500 (land)/450, 1800(water)
+* Torpor: 450, +27, +0%
+* Other: Cannot be ridden without a saddle, 180 drag weight, can enter all boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: Inlandwater, Deepwater
+* Scorched Earth: SE_Water
+* The Center: InlandWater_Generic, Ocean_Generic
+* Ragnarok: InlandWater_Generic, Ragnarok_Ocean
+* Valguero: InlandWater_Generic
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Arganodus is a passive tame unlocked at level 39. 
+* It takes regular kibble and standard carnivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Arganodus's saddle is unlocked at level 39 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+* Killing wild Arganodus has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Arganodus can be bred, and lay eggs.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left click: Bite, 50% armor pierce, 35 base damage, causes 10s Armor Reduction debuff, harvests meats and stones.
+* Right click（land）: Crunch and convert the corresponding raw materials in the inventory into other resources, resource consumption and conversion amount are affected by damage stat. When the damage stat is more than 600%, the consumption and conversion amount will no longer change. The conversion list is as follows:
+* Sand: Consuming stone which amount is ‘10x damage stat’, and gaining sand which amount is ‘50x damage stat’
+* Gunpowder: Consuming Sparkpowder which amount is ‘20x damage stat’, charcoal which amount is ‘20x damage stat’, and gaining gunpowder which amount is ‘20x damage stat’
+* Cementing Paste: Consuming chitin which amount is ‘20x damage stat’, stone which amount is ‘40x damage stat’, and gaining cementing paste which amount is ‘20x damage stat’
+* Right click（Water): Double Bite, costs 100 stamina, 75% armor pierce, 35x2 base damage, causes 10s Armor Reduction debuff, harvests meats, stones and matels, has 3s CD.
+* C（Land): Switching resource type that Aragnodus crunchs.
+* C（Water): Descend rapidly.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. Arganodus  can deal  3x damage to creatures under 35 drag weight and get 500 more experience from killing them.
+2. Arganodus has 20% damage resistance and is resistant to knockback. It is immune to vanilla bleed debuffs as well as electrocution damage and debuffs from eels and jellyfish.
+3. Arganodus has a 2x harvest bonus for stone and oil, and has 90% weight reduction for stone, metal, sand, clay, sparkpowder, gunpowder, charcoal, obsidian, and oil.
+4. During the patrol mode, arganodus will automatically harvest rocks until its weight is more than 80%.
+5. Arganodus can be set to sleep in the radial wheel, recovers 25 health per second while sleeping, but cant move and attack.
+6. The sand in arganodus’ inventory will be converted to clay when touching water.
+7. Riders' oxygen consumption rate is reduced by 75% When riding arganodus.
+————————————————————————————————————————
+8-Ichthyostega
+  
+
+📋Base info:
+* Name: Ichthyostega
+* Temperament: Neutral
+* Diet: Carnivore
+* Drops: Raw meat, hide
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 400, +80, +5.4%
+* Stamina: 300, +30, +10%
+* Oxygen: N/A, +0, +0% 
+* Food: 2000, +200, +10%
+* Weight: 400, +8, +4%
+* Damage: 100%/175%, +5%, +1.7%
+* Speed: 100%/100%, +0, +1%
+* Wild speed values: 200, 300 (land)/400, 800(water)
+* Tamed speed values: 200, 400 (land)/400, 1600(water)
+* Torpor: 400, +24, +0%
+* Other: Cannot be ridden without a saddle,160 drag weight, can enter all boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: InlandWater, Swamp
+* Scorched Earth：SE_Water
+* Extinction: ParkWater2
+* The Center: InlandWater_Generic, Swamp_Generic 
+* Ragnarok: InlandWater_Generic, Swamp_Generic, Ragnarok_CenterWater 
+* Valguero：InlandWater_Generic, Swamp_Generic 
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Ichthyostega is a passive tame unlocked at level 27. 
+* It takes Simple kibble and standard carnivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Ichthyostega saddle is unlocked at level 27 in player's inventory, It supports rider weaponry and has 25 armor at base.
+* Killing wild Ichthyostega has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Ichthyostega can be bred, and lay eggs.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left Click: Bite, 25 base damage, harvests meat effectively. If it harvests a coel, salmon or piranha corpse, it harvests oil equal to 1/2 the amount of fish meat procured. If it harvests any insect, scorpion, spider or arthropleura corpose, it harvests organic polymer equal to 1/2 the amount of chitin procured
+* Right Click(Land): Slime Shot, costs 50 stamina, 20 base damage, inflicts torpor equal to 3x damage inflicted on hit targets, and applies a 10s Slowed effect.
+* Right Click(Water): Bitetwice , costs 50 stamina, 30x2 base damage, has 3s CD.
+* R(Wheel): Turn on/off turning in place.
+* C: Headbutt, 20 base damage, deals more damage to creatures whose Torpor above 0. When the torpor of target reaches the 100%, the damage increases to 2x, the maximum limit.
+* X: Belly Flop, costs 100 stamina, 35 base damage, deals more damage to creatures whose Torpor above 0. When the torpor of target reaches the 100%, the damage increases to 2x, the maximum limit.
+* Spacebar: Rest, recover 20 health and reduce 20 torpor per seconds. During the rest period, ichthyostega will scratch itself and gets a 60s Cozy effect, which provides 15% more speed, halves the stamina consumption rate and doubles the health recovery efficiency.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. Ichthyostega is immune to webbed debuff of araneo, the rage debuff of ammonite and the shocks of eel and cnidaria. It provides 200 insulation to the rider and gives 80% reduced water drain.
+2. Ichthyostega can deal 3x damage to coelacanths, salmon, piranha, insects, araneo, dung beetle, achatina, pulmonoscorpius， arthropluera and mantis, has 75% damage resistance against them and is immune to salmon bleed. When attacking an insect, araneo, pulmonoscorpius, arthropluera and mantis, Ichthyostega can gain a special Insect Killer effect, which gives it 150% more damage, 75% damage resistance and 25% more speed.
+3. Ichthyostega can gain the Hydration effect when touching water and recovers 10 health when eating 1 raw fish or prime fish meat.
+4. Ichthyostega has a 75% weight reduction on raw fish meat, raw prime fish meat, chitin, organic poly and oil and a 2x harvest bonus for those resources.
+5. Ichthyostega on land can give a Strange Smell effect to wild creatures in a 15 meters radius, which decreases 3 food per second. Creatures with food below 50% will not receive this effect.
+6. Ichthyostega can turn in place.
+————————————————————————————————————————
+9-Archelon
+  
+
+📋Base info:
+* Name: Archelon
+* Temperament: Neutral
+* Diet: Carnivore
+* Drops: A lot raw meat, hide and a few raw prime meat, keratin
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 1000, +200, +5.4%
+* Stamina: 750, +750, +10%
+* Oxygen: N/A, +0, +0% 
+* Food: 4500, +450, +10%
+* Weight: 1000, +20, +4%
+* Melee damage: 100%/175%, +5%, +1.7%
+* Movement sped: 100%/100%, +0, +0%/+1%
+* Wild speed values: 100, 200(land)/ 750, 1500(water)
+* Tamed speed values: 100,200(land)/ 750, 3000(water)
+* Torpor: 1000, +60, +0%
+* Other: Cannot be ridden without a saddle,525 drag weight, can enter all boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: Beach, Ocean
+* The Center: Beach_Generic, Ocean, Ocean_Generic
+* Ragnarok: Beach_Generic, Ragnarok_Ocean
+* Valguero：Beach_Generic, Ocean
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Archelon is a passive tame unlocked at level 63. 
+* It takes superior kibble, ammonite bile, bio toxin and standard carnivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Archelon saddle is unlocked at level 63 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+* Killing wild Archelon has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Archelon can be bred, and lay eggs that can be made into superior kibble.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left Click: Bite, 55 base damage, harvests meat, bio toxin, ammonite bile effectively.
+* Right Click: Headbutt, consumes 100 stamina, 70 base damage, consumes 100 stamina, stuns creatures smaller than megalodon for 10 seconds, inflicts torpor equal to 3x the damage dealt and has a 5s CD. 
+* Right Click(Hold): Finslap, consumes 100 stamina, 60x2 base damage, inflicts torpor equal to 1.5x the damage dealt and has a 3s CD.
+* R1(Wheel): Activates the diving function of saddle, providing rider with clear vision and oxygen supply, this function consumes gasoline.
+* R2(Wheel): Turn on/off turning in place.
+* C: Descend rapidly.
+* X: Gorge, consumes 150 ammonite bile or bio toxin to aquire a regeneration effect for 15 seconds, gaining 25% damage increase and regenerating 100 health, 50 stamina every second. X prioritizes comsuing ammonite bile  and has a 15s CD.
+* Spacebar: Ascends rapidly.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. Archelon is immune to tusoteuthis grab and ink, ammonite rage and eel and cnidaria shocks.
+2. Archelon has 20% damage resistance, can turn in place.
+3. While around non-allied creatures, archelon receives the Archelon Resistance effect, granting a 25% damage bonus and 25% bite speed bonus.
+4. Archelon deals 2.5x damage to tusoteuthis, 5x damage to ammonites and   cnidaria, and get 50% damage from above creatures.
+5. Archelon has a 5x harvest bonus for bio toxin and 10x harvest bonus for ammonite bile, and has a 16x spoiling timer extension on both items.
+————————————————————————————————————————
+10-Mawsonia
+  
+
+📋Base info:
+* Name: Mawsonia
+* Temperament: Neutral in groups of less than two, aggressive in larger groups. Wild mawsonia will not attack tamed ones.
+* Diet: Carnivore
+* Drops: A lot raw fish meat and a few raw prime fish meat
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+* Health: 800, +160, +5.4％
+* Stamina: 400, +40, +10％
+* Oxygen: N/A, +0, +0%
+* Food: 4500, +450, +10％
+* Weight: 800, +16, +4%
+* Damage: 100%/175%, +5%, +1.7%
+* Movement speed: 100%/100%, +0, +1%
+* Wild speed values: 800, 1200
+* Tamed speed values: 800, 2400
+* Torpor: 800, +48, +0%
+* Other: Needs a saddle to be ridden, 500 drag weight, can enter a part of boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+* The Island: Deepwater
+* The Center: Ocean, Ocean_Generic
+* Ragnarok: Ragnarok_Ocean
+* Valguero：Ocean
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+* Mawsonia is a passive tame unlocked at level 58. 
+* It takes superior kibble and standard carnivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+* GSC Mawsonia saddle is unlocked at level 58 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+* Killing wild Mawsonia has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Mawsonia can be bred and lay cubs.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+* Left click: Bite, 50 base damage. Every use fills a HeavyBite gauge by 10% and a full gauge unlocks the Heavy bite ability.
+* Left click (hold) : Heavybite, 150 base damage, stuns creatures under 500 drag weight(Including 500) for 4 seconds. Heavybite needs a full HeavyBite gauge to use and clears gauge after using.
+* Right click: Swallow, gulps down creatures with a smaller hitbox than an anglerfish. Mawsonia can hold up to 4 creatures and gains 7.5% damage resistance for each held creature.
+* C: Release swallowed creatures.
+* X: Spits out a swallowed creature with force, 100* Special coefficient base damage, causes stunned effect akin to the heavybite and gains rapid regeneration effect. Special coefficient is the square of spat creature's size coefficient and its range is from 0.5 to 16. If the spat creature has no size coefficient, the special coefficient will default to 2. X attack has 10s CD.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+1. Mawsonia has a gang bonus mechanic. Every stack of gang bonus grants 15% more damage and 7.5% resistance, stacking up to 8x.
+2. Mawsonia has 20% damage resistance and is immune to vanilla bleed debuffs as well as electrocution damage and debuffs from eels and jellyfish.
+3. When mawsonia has one or more gang boost stacks, all allies within a 6000 unit radius area receive the Giant’s Court effect, which has the following effects:
+-Immunity to ammonite bile and rage effects based on rare flowers
+-Creatures with less than a fluctuating drag weight will not be aggressive
+-The drag weight in question is calculated with (Effect stack no. x 125), capping out at 1000.
+4. When mawsonia harvests a corpse, it fills a “Satiety gauge” by (harvested meat/50) units, with a limit of 100. Every point of the gauge grants 0.4 health regeneration and 0.5 food regeneration per second. The gauge drains by one point every 20 seconds and is cleared if the mawsonia is cryopodded.
+5. Mawsonia deals 100x damage to coelacanth, piranha, salmon, trilobites and eurypterids.
+6. Mawsonia has a 50% weight reduction on all items in its inventory.
+————————————————————————————————————————
+11-Oxalaia
+  
+
+📋Base info:
+   * Name: Oxalaia
+   * Temperament: Neutral
+   * Diet: Carnivore
+   * Drops: A lot raw meat, hide and a few raw prime meat 
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+   * Health: 1300, +260, +5.4%
+   * Stamina: 600, +60, +10%
+   * Oxygen: 900, +90, +10%
+   * Food: 4500, +450, +10%
+   * Weight: 900, +18, +4%
+   * Melee damage: 100%/175%, +5%, +1.7%
+   * Movement sped: 100%/100%, +0, +0%/+1%
+   * Wild speed values: 325, 975(land)/ 700, 2100(water)
+   * Tamed speed values: 325,1300(land)/ 700, 2100(water)
+   * Torpor: 1300, +78, +0%
+   * Other: Cannot be ridden without a saddle, 555 drag weight, can enter all boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+   * The Island: Beach, InlandWater
+   * Scorched Earth: SE_Water
+   * Extinction: Ext_DesertOasis, Wasteland_Sulfur
+   * Lost Colony: Water_LC
+   * The Center: Beach_Generic, InlandWater_Generic
+   * Ragnarok: Beach_Generic, InlandWater_Generic
+   * Valguero: Beach_Generic, InlandWater_Generic
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+   * Oxalaia is a passive tame unlocked at level 86. When oxalaia sits down to rest, players whose level above 86 are allowed to feed it. 
+   * It takes exceptional kibble and standard carnivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+   * GSC Oxalaia saddle is unlocked at level 86 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+   * Killing wild Oxalaia has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Oxalaia can be bred, and lay eggs that can be made into exceptional kibble.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+   * Left Click: Bite, 50 base damage.
+   * Right Click: Claws, 55x2 base damage, causes 10s Armor Reduction debuff.
+   * R1(Wheel): Sit Down/Stand Up. Oxalaia can recover 0.5% health per second when sitting and stop recovering when health exceeds 50%.
+   * R2(Wheel): Turn on/off turning in place.
+   * C: Pounce, costs 200 stamina, 75% armor pierce, 115 base damage, causes 15 seconds of bleeding effect, target who get this effect will reduce 10% health. C attack has 15s CD.
+   * X: Tailwhip, costs 100 stamina, 85 base damage, has 3s CD.
+   * Spacebar: Temp Roar, costs 200 stamina. If the hot temp value is 100% when using temp roar, oxalaia will enter the Extremely Hot state for 90s, the temperature bonus for damage increase will be doubled (max.50% and min.25%), recovers 0.25% health per second (max. 150 health) and is immune to the torpid state. If the cold temp value is 100% when using temp roar, oxalaia will enter the Extremely Cold state for 90s, the temperature bonus for damage resistence will be doubled (max.50% and min.25%) and oxalaia is immune to almost debuff.The two different temp roar have same 95s CD.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+   1. Oxalaia has a Temperature gauge on its UI(max.100%).
+When the environmental temperature is more than 30℃, the hot temp value increases by 5% per second. When oxalaia is affected by the Enflamed debuff, the hot temp value increases by 20% per second. During the increasing process of the hot temp value, the spine of oxalaia will gradually change from not emitting light to emitting red light.
+When the environmental temperature is less than 0℃, the cold temp value increases by 5% per second. When oxalaia is affected by the Freezing debuff, the cold temp value increases by 20% per second. During the increasing process of the cold temp value, the spine of oxalaia will gradually change from not emitting light to emitting blue light.
+The increasing of hot temp value takes precedence over the increasing of cold temp value. The increasing of temp value influnced by buff takes precedence over that of environmental temperature.
+   2. Oxalaia can provide 200 insulation for the rider and environment. Oxalaia can gain temp boost, which means that X% damage increase and resistence, X = the absolute value of the world temperature (max.25%).
+   3. Oxalaia can deal 2x damage to creatures dropping raw fish meat and under 200 drag weight. When killing such creatures, Oxalaia can gain a Rapid Regeneration effect, recover 30 health and 15 stamina per second, the effect can be stacked for up to 180 seconds.
+   4. Oxalaia can gain the Hydration effect when touching water.
+   5. Oxalaia can turn in place and is resistant to knockback.
+————————————————————————————————————————
+12-Chinlea
+  
+
+📋Base info:
+   * Name: Chinlea
+   * Temperament: Neutral
+   * Diet: Carnivore
+   * Drops: Raw fish meat and a few raw prime fish meat
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+   * Health: 350, +70, +5.4%
+   * Stamina: 300, +30, +10%
+   * Oxygen: N/A, +0, +0%
+   * Food: 2000, +200, +10%
+   * Weight: 350, +7, +4%
+   * Melee damage: 100%/175%, +0, +1%
+   * Speed: 100%/100%, +0, +1%
+   * Wild speed values: 400/1200
+   * Tamed speed values: 400/2000
+   * Torpor: 350, +21, +0%
+   * Other: Cannot be ridden without a saddle,160 drag weight, can enter a part of boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+   * The Island:Inlandwater, Deepwater
+   * The Center: InlandWater_Generic, Ocean, Ocean_Generic
+   * Ragnarok:InlandWater_Generic, Ragnarok_CenterWater, Ragnarok_Ocean
+   * Valguero：InlandWater_Generic, Ocean
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+   * Chinlea is a passive tame unlocked at level 15. 
+   * It takes basic kibble and standard carnivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+   * GSC Chinlea saddle is unlocked at level 15 in player's inventory, It supports rider weaponry and has 25 armor at base. 
+   * Killing wild Chinlea has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Chinlea can be bred and lay cubs.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+   * Left click: Bite, 20 base damage , harvests meat and hide, grants 4-6 silica pearls or black pearls (50% chance for each) while killing coelacanth, salmon and piranha. Harvesting their corpses also grants 10 seconds of a regeneration effect that heals 10 health and 10 stamina per second, which can stack up to 4 times.
+   * Right click: Tailwhip, costs 50 stamina, 30x2 base damage.
+   * C:Turn on/off predator vision.
+   * Spacebar: Taunt, gains a 30s Taunt effect which provides 25% damage bonus, has 30s CD.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+   1. Chinlea can give its rider a Refreshing Oxygen effect that make him to recover health and oxygen slowly.
+   2. Chinlea can deal 5x damage to coelacanth, salmon and piranha, and get more experience while killing them.
+   3. Chinlea has 80% weight reduction for raw fish meat, raw prime fish meat, silica pearl and black pearl. If chinlea's damage stat is at 600% or more, its bite does harvest 2x preal from three little fishes.
+   4. Chinlea can give a Tempting Fish effect to carnivores in a 5 meters radius, which decreases 3 food per second.
+   5. Chinlea can be set to sleep in the radial wheel, recovers 25 health per second while sleeping, but drains food 5x faster.
+————————————————————————————————————————
+13-Charonosaurus
+  
+
+📋Base info:
+   * Name: Charonosaurus
+   * Temperament: Neutral
+   * Diet: Herbivore
+   * Drops: A lot raw meat, hide and a few raw prime meat, keratin
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+   * Health: 1000, +200, +5.4%
+   * Stamina: 500, +50, +10%
+   * Oxygen: 300, +30, +10%\
+   * Food: 4500, +450, +10%
+   * Weight: 750, +15, +4%
+   * Melee Damage: 100%/175%, +5%, +1.7%
+   * Movement Speed: 100%/100%, +0, +1%
+   * Wild speed values: 325, 1300(land)/600, 600(water)
+   * Tamed speed values: 325, 1625(land)/600, 600(water)
+   * Torpor: 1000, +60, +0%
+   * Other: Cannot be ridden without a saddle,525 drag weight, can enter all boss arenas.
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+   * The Island: Mountain, Grassland
+   * Scorched Earth: SE_GreenDesert
+   * Extinction: CityCenter
+   * Lost Colony: TW_Forest_Open
+   * The Center: Mountain_Generic, Grassland_Generic
+   * Ragnarok: Mountain_Generic, Grassland_Generic
+   * Valguero: Mountain_Generic, Tundra
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+   * Charonosaurus is a passive tame unlocked at level 83. When players sit on the wardrum and strikes it, the surrounding charonosaurus will actively approach and follow. Sound of Striking the wardrum(by left or right click) can increase the satisfaction level of charonosaurus. Each strike increases the satisfaction by 2%. Once the satisfaction reaches 100%, the charonosaurus will roar, then players whose level above 83 are allowed to feed. 
+   * It takes exceptional kibble and standard herbivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+   * GSC Charonosaurus saddle is unlocked at level 83 and craftable in the GSC smithy under the GSC folder, It supports rider weaponry and has 25 armor at base.
+   * Killing wild Charonosaurus has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🍲Product:
+  
+
+【Medical Brew】：be made from a crafting option in the inventory of Charonosaurus, consume 20 tintoberry.
+  
+
+【Energy Brew】：be made from a crafting option in the inventory of Charonosaurus, consume 20 azulberry.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Charonosaurus can be bred, and lay eggs that can be made into exceptional kibble.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+   * Left click: Headbutt, 50 base damage, harvests berries and woods.
+   * Left click(Hold): Ram, costs 100 stamina, 75 base damage, incflicts torpor equal to 2.5x the damage dealt and a crippling effect, has a 5s CD.
+   * Right click: Kick, costing 50 stamina, 45x2 base damage.
+   * R1(Wheel): Turn on/off roar bosst mode.
+   * R2(Wheel): Turn on/off turning in place.
+   * R3(Wheel): Sit Down/Stand Up. Charonosaurus can recover 0.5% health per second when sitting and stop recovering when health exceeds 50%.
+   * C: Roar, costs 250 stamina, gains a Speed Up effect and causes different effects depending on the gender;
+The male has an inspiring roar, granting the Inspiring Bugle effect to nearby allies and itself for 30s. This effect reduces 25 torpor per second, grants 10% more damage and 10% damage resistance(For herbivores, the buff are 20% more damage and 20% damage resistance), has 3s CD;
+The female has a healing roar, granting the Healing Song effect to nearby allies and itself for 30s. This effect heals 0.375% of the recipient’s max health with a cap of 375（For herbivores, the buff heals 0.5% max health per second with a cap of 500), has 3s CD. Charonosaurus will consume food as 10% of the healed heath when healing. If the food is less than 5%, it cant use the healing roar;
+When the male turns on the roar boost mode, each roar will consume 5% bellicose energy. The bonus of the Inspiring Bugle effect is increased to 20% more damage and 20% damage resistance (For herbivores, it is increased to 40% more damage and 40% damage resistance);
+When the female turns on the roar boost mode, each roar will consume 5% tender energy. The healing value of the Healing song effect is increased to 0.75% of the recipient’s max health per second with an cap of 750 (For herbivores, it is increased to 1% max health per second with a cap of 500).
+      * X: Tailwhip, costs 100 stamina, 65 base damage, cause 4s stunned effect to creatures under 300 drag weight(Including 300).
+      * Spacebar: Toggle standing mode. While standing, the ram and tailwhip abilities are unavailable, but the roar gets doubled range.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+      1. Male charonosaurus have a Bellicose Energy bar which can be filled with azulberries, filling it for 0.25% per berry. Female charonosaurus have a Tender Energy bar which can be filled with tintoberries, filling it for 0.25% per berry. Charonosaurus will actively eat berries to recover its energy value when without rider.
+      2. For every allied herbivore over 450 drag weight in a 30 meters radius, male charonosaurus gains 7.5% more damage and 7.5% damage resistance with a cap of 30% each. The boost cant trigger from itself or other male charonosaurus.
+      3. While sitting down, female charonosaurus can take care of and give a comfortable effect to juvenile creatures that are of egg-laying herbivores, granting increased growth speed and reducing food drain.
+      4. Charonosaurus has a 4x harvest bonus for thatch, tintoberries and azulberries and a 90% weight reduction on those resources.
+      5. The mate boost of Charonosaurus is 50% more damage and 50% damage resistance.
+      6. Charonosaurus can turn in place. 
+————————————————————————————————————————
+14-Diploceraspis
+  
+
+📋Base info:
+      * Name: Diploceraspis
+      * Temperament: Coward when alone, neutral when in a group
+      * Diet: Carnivore
+      * Drops: Raw meat, hide
+-------------------------------------------------------------------------------------------------------------------------------
+❤️Base stats & growth:
+      * Health: 250, +50, +5.4%
+      * Stamina: 250, +25, +10%
+      * Oxygen: N/A, +0, +0%
+      * Food: 1500, +150, +10%
+      * Weight: 200, +4, +4%
+      * Melee damage: 100%/175%, +5%, +1.7%
+      * Speed: 100%/100%, +0, +1%
+      * Speed values-wild: 75,150 (land)/ 250, 750(water)
+      * Speed values-tamed: 75, 300 (land)/ 250, 1500(water)
+      * Torpor: 250, +15, +0%
+      * Other: Cannot be ridden without a saddle,120 drag weight, can enter all boss arenas
+-------------------------------------------------------------------------------------------------------------------------------
+🗺️Spawn locations:
+      * The Island: InlandWater, Swamp
+      * Extinction: ParkWater2
+      * The Center: InlandWater_Generic, Swamp_Generic
+      * Ragnarok: InlandWater_Generic, Swamp_Generic
+      * Valguero: InlandWater_Generic, Swamp_Generic
+-------------------------------------------------------------------------------------------------------------------------------
+🔫Taming:
+      * Diploceraspis is a passive tame unlocked at level 21. 
+      * It takes simple kibble and standard carnivore food.
+-------------------------------------------------------------------------------------------------------------------------------
+🛡️Saddle:
+      * GSC Diploceraspis saddle is unlocked at level 21 in player's inventory, It supports rider weaponry and has 25 armor at base. 
+      * Killing wild Diploceraspis has a 20% chance to drop high quality saddle or blueprint.
+-------------------------------------------------------------------------------------------------------------------------------
+🍲Product:
+  
+
+【Diploceraspis Poison】：be produced in the inventory of diploceraspis at a rate of 1 unit every 2 minutes, and the maximum storage capacity is 30. Player will lose 500 health when eating it.
+  
+
+【Leech Blood】：be made in the inventory of a diploceraspis with a saddle, consume 10 Chitin and 10 Raw Meat.
+  
+
+【Poison Arrow】：be made in the inventory of a diploceraspis with a saddle, consume 1 Diploceraspis Poison and 1 Stone Arrow, can be equipped on bow, crossbow and compound bow. When hitting the target, it will respectively cause 80, 120 and 108 base damage, and inflict the Lepospondyli Toxin debuff.
+   
+【Advanced Antidote】：be made in the inventory of a diploceraspis with a saddle, consume 1 Diploceraspis Poison, 20 Leech Blood, 10 Rare Flower and 10 Rare Mushroom. After using the antidote, all red debuffs are immediately removed and players will obtain a 600s Advanced Antidote effect. This effect provides 15% damage reduction, 30% movement speed and increase temperature insulation by 200. It also reduces 10 torpor  per second and grants immunity to Lepospondyli Toxin, Acidic Blood, Venom, Swamp Fever, Mega Rabies and Bleeding debuffs. Advanced Antidote has a 600s cooldown on use.
+-------------------------------------------------------------------------------------------------------------------------------
+🪺Breeding:
+Diploceraspis can be bred, and lay eggs.
+-------------------------------------------------------------------------------------------------------------------------------
+⚔️Attacks:
+      * Left click: Bite, 10 base damage.
+      * Right click（land）: Tailwhip, 15 base damage.
+      * Right click（Water): Dash, costs 50 stamina, 25 base damage, has 3s CD.
+      * R(Wheel): Turn on/off turning in place.
+      * C: Lunge, costs 50 stamina, 25 base damage, has 3s CD.
+      * X（Water): Turn on/off oxygen supply, gives itself and rider a 15s Adequate Oxygen effect. The effect provides 25% underwater movement speed and the player recover 5 oxygen per second.
+      * Spacebar: Bury In/Out. While buried,it can move at high speed and its health regeneration increases to 25 health per second when resting. While ridden, its stamina cannot regenerate and the rider will continuously consume oxygen. Both the Diploceraspis and the rider are invulnerable but cannot attack while buried. Spacebar has a 5s CD.
+-------------------------------------------------------------------------------------------------------------------------------
+💪Passive abilities:
+      1. When diploceraspis is attacked by melee attack, it reflects a portion of the damage which is calculated as "20 x (120/drag weight of the attacker) ²", the reflected damage scales with the damage stat of the diploceraspis and ignores 100% armor.        
+      2. When Diploceraspis is attacked by melee attack, it reflects a 15s Lepospondyli Toxin debuff which can be applied to all creatures except BOSS, affected targets will be halved movement.The debuff can stack up to 10 times, with each stack reducing the target's damage by 5%. It also deals a certain amount of damage depending on the situation.
+①If the health of the target is 50,000 or less, the debuff deals 50 flat damage that ignores 100% armor;
+②If the health of the target is more than 50,000, the debuff deals damage equal to 0.1% of the target's max health that ignoring 100% armor.
+      3. Tailwhip, dash and lunge can cause up to 1 stack of the Lepospondyli Toxin debuff.
+      4. Diploceraspis deals 5x damage to trilobite and leech, has a 75% weight reduction on raw meat, chitin and leech blood and a 2x harvest bonus for chitin and a 10x harvest bonus for leech blood.
+      5. Diploceraspis can gain the Hydration effect when touching water.
+      6. Diploceraspis can manually bury in/out by the wheel menu.
+      7. Diploceraspis can turn in place.
+————————————————————————————————————————
