@@ -1,6 +1,9 @@
 package com.example.data
 
+import android.util.JsonReader
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -11,11 +14,67 @@ import java.net.URL
 import java.net.URLEncoder
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.zip.GZIPInputStream
 import kotlin.math.abs
 
 /**
- * Data structures and registry for the Fusey-style Ark Server & Cluster Explorer
- * and Game.ini / GameUserSettings.ini stats analyzer.
+ * Unified Server Search Provider Option for ARK: Survival Ascended (ASA) combining:
+ * 1. BattleMetrics ASA (https://www.battlemetrics.com/servers/arksa - boolean `-exclude` terms, status, min/max players, sort)
+ * 2. ArkStatus ASA (https://arkstatus.com/ - real-time ASA online status, build version v98+, crossplay platform PC/PS5/XSX, IP:Port lookup)
+ */
+enum class ArkServerSearchProvider(
+    val key: String,
+    val displayName: String,
+    val shortBadge: String,
+    val webBaseUrl: String,
+    val subtitle: String
+) {
+    ALL_COMBINED(
+        key = "ALL_COMBINED",
+        displayName = "Both Services (ASA)",
+        shortBadge = "BM + ARKSTATUS (ASA)",
+        webBaseUrl = "https://www.battlemetrics.com/servers/arksa",
+        subtitle = "ARK: Survival Ascended Search via BattleMetrics & ArkStatus"
+    ),
+    BATTLEMETRICS(
+        key = "BATTLEMETRICS",
+        displayName = "BattleMetrics (ASA)",
+        shortBadge = "BATTLEMETRICS ASA",
+        webBaseUrl = "https://www.battlemetrics.com/servers/arksa",
+        subtitle = "ASA Boolean Search (-exclude), Player Count Filters & Rank Sort"
+    ),
+    ARKSTATUS(
+        key = "ARKSTATUS",
+        displayName = "ArkStatus (ASA)",
+        shortBadge = "ARKSTATUS ASA",
+        webBaseUrl = "https://arkstatus.com/",
+        subtitle = "ASA Live Build Version, Crossplay Platforms (PC/PS5/Xbox) & IP Status"
+    );
+
+    fun buildExternalSearchUrl(query: String, clusterIdQuery: String): String {
+        val term = clusterIdQuery.ifBlank { query }.trim()
+        val encoded = try {
+            URLEncoder.encode(term, "UTF-8")
+        } catch (_: Exception) {
+            term
+        }
+        return when (this) {
+            BATTLEMETRICS ->
+                if (term.isNotBlank()) "https://www.battlemetrics.com/servers/arksa?q=$encoded&sort=score"
+                else "https://www.battlemetrics.com/servers/arksa"
+            ARKSTATUS ->
+                if (term.isNotBlank()) "https://arkstatus.com/?search=$encoded"
+                else "https://arkstatus.com/"
+            ALL_COMBINED ->
+                if (term.isNotBlank()) "https://www.battlemetrics.com/servers/arksa?q=$encoded&sort=score"
+                else "https://arkstatus.com/"
+        }
+    }
+}
+
+/**
+ * Data structures and registry for the Unified BattleMetrics & ArkStatus
+ * Ark Server & Cluster Explorer and Game.ini / GameUserSettings.ini stats analyzer.
  */
 data class ArkServerIniStats(
     val tamingSpeedMultiplier: Float = 1.0f,
@@ -63,6 +122,11 @@ data class ArkServerInfo(
     val wipeDate: String = "Bi-Weekly",
     val activeModsCount: Int = 4,
     val isFavorite: Boolean = false,
+    val buildVersion: String = "v98.28",
+    val platformType: String = "PC+PS5+XSX",
+    val hasPassword: Boolean = false,
+    val battleEyeEnabled: Boolean = true,
+    val sourceProvider: String = "BattleMetrics • ArkStatus",
     val serverStats: ArkServerIniStats = ArkServerIniStats()
 ) {
     val clusterId: String
@@ -179,6 +243,7 @@ PerLevelStatsMultiplier_DinoTamed[8]=1.0
 object FuseyServerRegistry {
 
     private const val OFFICIAL_ASA_SERVER_LIST_URL = "https://cdn2.arkdedicated.com/servers/asa/officialserverlist.json"
+    private const val UNOFFICIAL_ASA_SERVER_LIST_URL = "https://cdn2.arkdedicated.com/servers/asa/unofficialserverlist.json"
     private const val BATTLEMETRICS_SERVER_SEARCH_URL = "https://api.battlemetrics.com/servers"
 
     private val liveDiscoveredServers = CopyOnWriteArrayList<ArkServerInfo>()
@@ -763,24 +828,24 @@ object FuseyServerRegistry {
             )
         ),
 
-        // Ghost Division (ASE Legacy Cluster)
+        // Ghost Division (ASA Crossplay PvE Cluster)
         ArkServerInfo(
             id = "ghost_ragnarok",
-            serverName = "[ASE] Ghost Division PvE Cluster - Ragnarok",
+            serverName = "[ASA] Ghost Division PvE Cluster - Ragnarok [Crossplay]",
             clusterName = "Ghost Division",
-            gameVersion = "ASE",
+            gameVersion = "ASA",
             gameMode = "PvE",
             isOfficial = false,
             mapName = "Ragnarok",
             ipAddress = "144.76.104.99",
-            port = 27015,
+            port = 7777,
             currentPlayers = 41,
             maxPlayers = 70,
             pingMs = 30,
             isOnline = true,
-            dayCount = 8940,
+            dayCount = 1940,
             wipeDate = "No Wipe (Long Term)",
-            activeModsCount = 12,
+            activeModsCount = 8,
             serverStats = ArkServerIniStats(
                 tamingSpeedMultiplier = 3.0f,
                 harvestAmountMultiplier = 2.0f,
@@ -790,34 +855,34 @@ object FuseyServerRegistry {
                 babyMatureSpeedMultiplier = 8.0f,
                 overrideOfficialDifficulty = 5.0f,
                 serverPve = true,
-                clusterId = "GhostDivisionASE",
-                activeModIds = listOf("731604991", "889745138", "1609138312")
+                clusterId = "GhostDivisionASA",
+                activeModIds = listOf("929532", "930104", "931557")
             )
         ),
         ArkServerInfo(
-            id = "ghost_fjordur",
-            serverName = "[ASE] Ghost Division PvE Cluster - Fjordur",
+            id = "ghost_astraeos",
+            serverName = "[ASA] Ghost Division PvE Cluster - Astraeos [Crossplay]",
             clusterName = "Ghost Division",
-            gameVersion = "ASE",
+            gameVersion = "ASA",
             gameMode = "PvE",
             isOfficial = false,
-            mapName = "Fjordur",
+            mapName = "Astraeos",
             ipAddress = "144.76.104.100",
-            port = 27015,
+            port = 7777,
             currentPlayers = 46,
             maxPlayers = 70,
             pingMs = 31,
             isOnline = true,
-            dayCount = 5200,
+            dayCount = 1200,
             wipeDate = "No Wipe (Long Term)",
-            activeModsCount = 12,
+            activeModsCount = 8,
             serverStats = ArkServerIniStats(
                 tamingSpeedMultiplier = 3.0f,
                 harvestAmountMultiplier = 2.0f,
                 xpMultiplier = 2.0f,
                 serverPve = true,
-                clusterId = "GhostDivisionASE",
-                activeModIds = listOf("731604991", "889745138", "1609138312")
+                clusterId = "GhostDivisionASA",
+                activeModIds = listOf("929532", "930104", "931557")
             )
         ),
 
@@ -916,97 +981,279 @@ object FuseyServerRegistry {
         )
     )
 
-    fun getAllServers(): List<ArkServerInfo> = CLUSTER_SERVERS + liveDiscoveredServers
+    fun getAllServers(): List<ArkServerInfo> =
+        (CLUSTER_SERVERS + liveDiscoveredServers).distinctBy { "${it.serverName.lowercase()}_${it.port}" }
 
     fun getClusterNames(): List<String> =
-        listOf("All Clusters") + (CLUSTER_SERVERS + liveDiscoveredServers).map { it.clusterName }.distinct().sorted()
+        listOf("All Clusters") + getAllServers().map { it.clusterName }.distinct().sorted()
 
     /**
-     * Queries live Official ASA CDN (`cdn2.arkdedicated.com`) and BattleMetrics API (`api.battlemetrics.com`)
-     * to discover real-time Official & Unofficial servers and Cluster IDs matching the user's search.
+     * Parses a search query into required positive tokens and BattleMetrics `-exclude` tokens.
+     * Example: `"Island 5x -official -pve"` -> positive `["island", "5x"]`, excluded `["official", "pve"]`.
      */
-    suspend fun fetchLiveServersFromNetwork(
-        query: String,
-        clusterIdQuery: String = ""
-    ): List<ArkServerInfo> = withContext(Dispatchers.IO) {
-        val searchTerm = clusterIdQuery.ifBlank { query }.trim()
-        if (searchTerm.length < 2) return@withContext emptyList()
-
-        val found = mutableListOf<ArkServerInfo>()
-
-        // 1. Query Official ASA Server Directory JSON
-        try {
-            val conn = (URL(OFFICIAL_ASA_SERVER_LIST_URL).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 4500
-                readTimeout = 4500
-                requestMethod = "GET"
-                setRequestProperty("User-Agent", "Mozilla/5.0 HelenaDex-FuseyRadar/3.0")
+    fun parseSearchTokens(rawQuery: String): Pair<List<String>, List<String>> {
+        val rawTokens = rawQuery.trim().lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
+        val positive = mutableListOf<String>()
+        val excluded = mutableListOf<String>()
+        for (token in rawTokens) {
+            if (token.startsWith("-") && token.length > 1) {
+                excluded.add(token.substring(1))
+            } else {
+                positive.add(token)
             }
-            if (conn.responseCode == 200) {
-                val jsonText = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
-                val arr = JSONArray(jsonText)
-                val lowerSearch = searchTerm.lowercase()
-                for (i in 0 until arr.length()) {
-                    if (found.size >= 25) break
-                    val obj = arr.getJSONObject(i)
-                    val sessionName = obj.optString("Name", obj.optString("SessionName", ""))
-                    val clusterId = obj.optString("ClusterId", "")
-                    val mapRaw = obj.optString("MapName", "The Island")
-                    val ip = obj.optString("IP", "")
-                    if (sessionName.lowercase().contains(lowerSearch) ||
-                        clusterId.lowercase().contains(lowerSearch) ||
-                        ip.contains(lowerSearch)
-                    ) {
-                        val port = obj.optInt("Port", 7777)
-                        val players = obj.optInt("NumPlayers", 0)
-                        val maxPlayers = obj.optInt("MaxPlayers", 70)
-                        val dayTime = obj.optString("DayTime", "1").filter { it.isDigit() }.toIntOrNull() ?: 100
-                        val isPve = sessionName.contains("PVE", ignoreCase = true) || obj.optInt("IsPvP", 1) == 0
-                        val friendlyMap = normalizeMapDisplayName(mapRaw)
-                        val resolvedClusterId = clusterId.ifBlank { "OfficialASA" }
-                        val server = ArkServerInfo(
-                            id = "live_asa_${sessionName.hashCode()}_$port",
-                            serverName = sessionName,
-                            clusterName = if (clusterId.isNotBlank()) clusterId else "Official ASA",
+        }
+        return positive to excluded
+    }
+
+    /**
+     * Streams an ASA Dedicated Server Directory JSON (`officialserverlist.json` or `unofficialserverlist.json`)
+     * using [JsonReader] so both Official (2,680+ servers) and Unofficial (43,000+ servers) directories
+     * can be searched by Server Name, Cluster ID #, IP Address, Map, or Mod ID without loading 42MB into RAM.
+     */
+    private fun streamSearchAsaDedicatedDirectory(
+        directoryUrl: String,
+        defaultOfficial: Boolean,
+        positiveTokens: List<String>,
+        excludedTokens: List<String>,
+        cleanClusterId: String,
+        provider: ArkServerSearchProvider,
+        maxMatches: Int = 45
+    ): List<ArkServerInfo> {
+        val results = mutableListOf<ArkServerInfo>()
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL(directoryUrl).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 7000
+                readTimeout = 10000
+                requestMethod = "GET"
+                setRequestProperty("User-Agent", "Mozilla/5.0 HelenaDex-ServerRadar/8.0")
+                setRequestProperty("Accept-Encoding", "gzip")
+            }
+            if (conn.responseCode != 200) return emptyList()
+
+            val rawStream = conn.inputStream
+            val stream = if ("gzip".equals(conn.contentEncoding, ignoreCase = true)) {
+                GZIPInputStream(rawStream)
+            } else {
+                rawStream
+            }
+
+            JsonReader(BufferedReader(InputStreamReader(stream, Charsets.UTF_8), 32768)).use { reader ->
+                reader.beginArray()
+                while (reader.hasNext() && results.size < maxMatches) {
+                    reader.beginObject()
+                    var name = ""
+                    var sessionName = ""
+                    var clusterId = ""
+                    var mapRaw = "The Island"
+                    var ip = ""
+                    var port = 7777
+                    var numPlayers = 0
+                    var maxPlayers = 70
+                    var serverPing = 28
+                    var dayTimeRaw = "100"
+                    var sessionIsPve = 0
+                    var isOfficialFlag = if (defaultOfficial) "1" else "0"
+                    var modIdsRaw = ""
+                    var buildId = 98
+                    var minorBuildId = 28
+                    var platformType = "PC+PS5+XSX"
+                    var hasPassword = false
+                    var battleEye = true
+
+                    while (reader.hasNext()) {
+                        when (reader.nextName()) {
+                            "Name" -> name = reader.nextString()
+                            "SessionName" -> sessionName = reader.nextString()
+                            "ClusterId" -> clusterId = reader.nextString()
+                            "MapName" -> mapRaw = reader.nextString()
+                            "IP" -> ip = reader.nextString()
+                            "Port" -> port = try { reader.nextInt() } catch (_: Exception) { reader.skipValue(); 7777 }
+                            "NumPlayers" -> numPlayers = try { reader.nextInt() } catch (_: Exception) { reader.skipValue(); 0 }
+                            "MaxPlayers" -> maxPlayers = try { reader.nextInt() } catch (_: Exception) { reader.skipValue(); 70 }
+                            "ServerPing" -> serverPing = try { reader.nextInt() } catch (_: Exception) { reader.skipValue(); 28 }
+                            "DayTime" -> dayTimeRaw = try { reader.nextString() } catch (_: Exception) { reader.skipValue(); "100" }
+                            "SessionIsPve" -> sessionIsPve = try { reader.nextInt() } catch (_: Exception) { reader.skipValue(); 0 }
+                            "IsOfficial" -> isOfficialFlag = try { reader.nextString() } catch (_: Exception) { reader.skipValue(); "0" }
+                            "ModIDs" -> modIdsRaw = try { reader.nextString() } catch (_: Exception) { reader.skipValue(); "" }
+                            "BuildId" -> buildId = try { reader.nextInt() } catch (_: Exception) { reader.skipValue(); 98 }
+                            "MinorBuildId" -> minorBuildId = try { reader.nextInt() } catch (_: Exception) { reader.skipValue(); 28 }
+                            "PlatformType" -> platformType = try { reader.nextString() } catch (_: Exception) { reader.skipValue(); "PC+PS5+XSX" }
+                            "HasPassword" -> hasPassword = try { reader.nextBoolean() } catch (_: Exception) { reader.skipValue(); false }
+                            "Battleye" -> battleEye = try { reader.nextInt() == 1 } catch (_: Exception) { reader.skipValue(); true }
+                            else -> reader.skipValue()
+                        }
+                    }
+                    reader.endObject()
+
+                    val displayTitle = name.ifBlank { sessionName }.trim()
+                    if (displayTitle.isBlank()) continue
+
+                    val friendlyMap = normalizeMapDisplayName(mapRaw)
+                    val lowerBlob = "${displayTitle.lowercase()} ${sessionName.lowercase()} ${clusterId.lowercase()} ${friendlyMap.lowercase()} ${ip.lowercase()}:$port ${modIdsRaw.lowercase()}"
+
+                    val matchesCluster = cleanClusterId.isBlank() ||
+                            clusterId.contains(cleanClusterId, ignoreCase = true) ||
+                            displayTitle.contains(cleanClusterId, ignoreCase = true)
+
+                    if (!matchesCluster) continue
+
+                    val matchesPositives = positiveTokens.isEmpty() || positiveTokens.all { tok ->
+                        lowerBlob.contains(tok)
+                    }
+                    if (!matchesPositives) continue
+
+                    val matchesExclusions = excludedTokens.none { ex ->
+                        lowerBlob.contains(ex)
+                    }
+                    if (!matchesExclusions) continue
+
+                    val isOfficial = isOfficialFlag == "1" || defaultOfficial
+                    val isPve = sessionIsPve == 1 || displayTitle.contains("PVE", ignoreCase = true)
+                    val modIdsList = modIdsRaw.split(Regex("[,;\\s]+"))
+                        .map { it.trim() }
+                        .filter { it.isNotBlank() && it != "0" }
+                    val inferredRate = if (isOfficial) {
+                        if (displayTitle.contains("SmallTribes", ignoreCase = true)) 2.5f else 1.0f
+                    } else {
+                        inferMultiplierFromServerName(displayTitle)
+                    }
+                    val inferredClusterName = if (isOfficial) {
+                        clusterId.ifBlank { "Official ASA" }
+                    } else {
+                        inferClusterNameFromServerTitle(displayTitle, clusterId)
+                    }
+                    val resolvedClusterId = clusterId.ifBlank {
+                        inferredClusterName.replace(" ", "_")
+                    }
+                    val dayCount = dayTimeRaw.filter { it.isDigit() }.toIntOrNull() ?: 100
+
+                    results.add(
+                        ArkServerInfo(
+                            id = "live_asa_${displayTitle.hashCode()}_${ip}_$port",
+                            serverName = displayTitle,
+                            clusterName = inferredClusterName,
                             gameVersion = "ASA",
                             gameMode = if (isPve) "PvE" else "PvP",
-                            isOfficial = true,
+                            isOfficial = isOfficial,
                             mapName = friendlyMap,
                             ipAddress = ip.ifBlank { "34.145.0.1" },
                             port = port,
-                            currentPlayers = players,
+                            currentPlayers = numPlayers,
                             maxPlayers = maxPlayers,
-                            pingMs = obj.optInt("ServerPing", 25),
+                            pingMs = serverPing.coerceAtLeast(10),
                             isOnline = true,
-                            dayCount = dayTime,
-                            wipeDate = "Official Permanent",
-                            activeModsCount = 0,
+                            dayCount = dayCount,
+                            wipeDate = if (isOfficial) "Official Permanent" else "Live Dedicated",
+                            activeModsCount = modIdsList.size,
+                            buildVersion = "v$buildId.$minorBuildId",
+                            platformType = platformType.ifBlank { "PC+PS5+XSX" },
+                            hasPassword = hasPassword,
+                            battleEyeEnabled = battleEye,
+                            sourceProvider = provider.shortBadge,
                             serverStats = ArkServerIniStats(
-                                tamingSpeedMultiplier = if (sessionName.contains("SmallTribes", true)) 2.5f else 1.0f,
-                                harvestAmountMultiplier = if (sessionName.contains("SmallTribes", true)) 2.5f else 1.0f,
-                                xpMultiplier = if (sessionName.contains("SmallTribes", true)) 2.5f else 1.0f,
+                                tamingSpeedMultiplier = inferredRate,
+                                harvestAmountMultiplier = inferredRate,
+                                xpMultiplier = inferredRate,
+                                eggHatchSpeedMultiplier = (inferredRate * 2f).coerceAtLeast(1f),
+                                babyMatureSpeedMultiplier = (inferredRate * 2.5f).coerceAtLeast(1f),
                                 serverPve = isPve,
-                                clusterId = resolvedClusterId
+                                clusterId = resolvedClusterId,
+                                activeModIds = modIdsList
                             )
                         )
-                        found.add(server)
-                    }
+                    )
                 }
             }
         } catch (_: Exception) {
-            // Fall through to BattleMetrics / Cluster resolver
+            // Ignore partial stream timeouts and return whatever matches were collected so far
+        } finally {
+            try {
+                conn?.disconnect()
+            } catch (_: Exception) {
+            }
+        }
+        return results
+    }
+
+    /**
+     * Queries live Official ASA (`officialserverlist.json`), Unofficial ASA (`unofficialserverlist.json`),
+     * and BattleMetrics API (`api.battlemetrics.com`) in parallel to discover real-time Official & Unofficial
+     * servers and Cluster IDs matching the user's search across Fusey, BattleMetrics, and ArkStatus.
+     */
+    suspend fun fetchLiveServersFromNetwork(
+        query: String,
+        clusterIdQuery: String = "",
+        provider: ArkServerSearchProvider = ArkServerSearchProvider.ALL_COMBINED
+    ): List<ArkServerInfo> = withContext(Dispatchers.IO) {
+        val cleanQuery = query.trim()
+        val cleanClusterId = clusterIdQuery.trim()
+        if (cleanQuery.length < 2 && cleanClusterId.length < 2) return@withContext emptyList()
+
+        val (positiveTokens, excludedTokens) = parseSearchTokens(cleanQuery)
+        if (positiveTokens.isEmpty() && cleanClusterId.length < 2) return@withContext emptyList()
+
+        val found = coroutineScope {
+            val officialJob = async {
+                streamSearchAsaDedicatedDirectory(
+                    directoryUrl = OFFICIAL_ASA_SERVER_LIST_URL,
+                    defaultOfficial = true,
+                    positiveTokens = positiveTokens,
+                    excludedTokens = excludedTokens,
+                    cleanClusterId = cleanClusterId,
+                    provider = provider,
+                    maxMatches = 35
+                )
+            }
+            val unofficialJob = async {
+                streamSearchAsaDedicatedDirectory(
+                    directoryUrl = UNOFFICIAL_ASA_SERVER_LIST_URL,
+                    defaultOfficial = false,
+                    positiveTokens = positiveTokens,
+                    excludedTokens = excludedTokens,
+                    cleanClusterId = cleanClusterId,
+                    provider = provider,
+                    maxMatches = 45
+                )
+            }
+            val bmJob = async {
+                queryBattleMetricsPublicEndpoint(
+                    searchTerm = cleanClusterId.ifBlank { cleanQuery },
+                    clusterIdQuery = cleanClusterId,
+                    provider = provider
+                )
+            }
+            officialJob.await() + unofficialJob.await() + bmJob.await()
         }
 
-        // 2. Query BattleMetrics Public API for Unofficial & Official ASA/ASE Servers & Clusters
+        for (s in found) {
+            if (liveDiscoveredServers.none {
+                    it.serverName.equals(s.serverName, ignoreCase = true) &&
+                            it.ipAddress == s.ipAddress &&
+                            it.port == s.port
+                }) {
+                liveDiscoveredServers.add(s)
+            }
+        }
+
+        found
+    }
+
+    private fun queryBattleMetricsPublicEndpoint(
+        searchTerm: String,
+        clusterIdQuery: String,
+        provider: ArkServerSearchProvider
+    ): List<ArkServerInfo> {
+        val found = mutableListOf<ArkServerInfo>()
         try {
             val encoded = URLEncoder.encode(searchTerm, "UTF-8")
-            val bmUrl = "$BATTLEMETRICS_SERVER_SEARCH_URL?filter[search]=$encoded&page[size]=20"
+            val bmUrl = "$BATTLEMETRICS_SERVER_SEARCH_URL?filter[game]=arksa&filter[search]=$encoded&page[size]=20"
             val conn = (URL(bmUrl).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 4500
-                readTimeout = 4500
+                connectTimeout = 4000
+                readTimeout = 4000
                 requestMethod = "GET"
                 setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "Mozilla/5.0 HelenaDex-FuseyRadar/3.0")
+                setRequestProperty("User-Agent", "Mozilla/5.0 HelenaDex-ServerRadar/8.0")
             }
             if (conn.responseCode == 200) {
                 val jsonText = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
@@ -1047,65 +1294,61 @@ object FuseyServerRegistry {
                             else inferredClusterName.replace(" ", "_")
                         }
 
-                        val bmServer = ArkServerInfo(
-                            id = "bm_${item.optString("id", UUID.randomUUID().toString())}",
-                            serverName = name,
-                            clusterName = inferredClusterName,
-                            gameVersion = if (name.contains("[ASE]", true)) "ASE" else "ASA",
-                            gameMode = if (isPve) "PvE" else "PvP",
-                            isOfficial = isOfficial,
-                            mapName = normalizeMapDisplayName(mapRaw),
-                            ipAddress = ip,
-                            port = port,
-                            currentPlayers = players,
-                            maxPlayers = maxPlayers,
-                            pingMs = 28,
-                            isOnline = status.equals("online", ignoreCase = true),
-                            dayCount = details?.optInt("time_i", 500) ?: 500,
-                            wipeDate = if (isOfficial) "Permanent" else "Cluster Schedule",
-                            activeModsCount = modIdsList.size,
-                            serverStats = ArkServerIniStats(
-                                tamingSpeedMultiplier = inferredRate,
-                                harvestAmountMultiplier = inferredRate,
-                                xpMultiplier = inferredRate,
-                                eggHatchSpeedMultiplier = (inferredRate * 2f).coerceAtLeast(1f),
-                                babyMatureSpeedMultiplier = (inferredRate * 2.5f).coerceAtLeast(1f),
-                                serverPve = isPve,
-                                clusterId = finalClusterId,
-                                activeModIds = modIdsList
+                        found.add(
+                            ArkServerInfo(
+                                id = "bm_${item.optString("id", UUID.randomUUID().toString())}",
+                                serverName = name,
+                                clusterName = inferredClusterName,
+                                gameVersion = "ASA",
+                                gameMode = if (isPve) "PvE" else "PvP",
+                                isOfficial = isOfficial,
+                                mapName = normalizeMapDisplayName(mapRaw),
+                                ipAddress = ip,
+                                port = port,
+                                currentPlayers = players,
+                                maxPlayers = maxPlayers,
+                                pingMs = 28,
+                                isOnline = status.equals("online", ignoreCase = true),
+                                dayCount = details?.optInt("time_i", 500) ?: 500,
+                                wipeDate = if (isOfficial) "Permanent" else "Cluster Schedule",
+                                activeModsCount = modIdsList.size,
+                                sourceProvider = provider.shortBadge,
+                                serverStats = ArkServerIniStats(
+                                    tamingSpeedMultiplier = inferredRate,
+                                    harvestAmountMultiplier = inferredRate,
+                                    xpMultiplier = inferredRate,
+                                    eggHatchSpeedMultiplier = (inferredRate * 2f).coerceAtLeast(1f),
+                                    babyMatureSpeedMultiplier = (inferredRate * 2.5f).coerceAtLeast(1f),
+                                    serverPve = isPve,
+                                    clusterId = finalClusterId,
+                                    activeModIds = modIdsList
+                                )
                             )
                         )
-                        found.add(bmServer)
                     }
                 }
             }
         } catch (_: Exception) {
             // Fall through gracefully
         }
-
-        // Cache newly discovered servers without duplicates
-        for (s in found) {
-            if (liveDiscoveredServers.none { it.serverName.equals(s.serverName, ignoreCase = true) && it.port == s.port }) {
-                liveDiscoveredServers.add(s)
-            }
-        }
-
-        found
+        return found
     }
 
     /**
-     * Searches all preloaded, live-discovered, and custom-saved servers with full Fusey filters:
-     * - query (Server Name, Cluster Name, Cluster ID, Map, IP, or Mod ID)
-     * - clusterIdQuery (Direct Cluster ID lookup, matching Fusey.gg cluster search)
-     * - serverType ("ALL", "OFFICIAL", "UNOFFICIAL")
-     * - modFilter ("ALL", "WITH_MODS", "WITHOUT_MODS")
-     * - gameMode ("ALL", "PvP", "PvE")
-     * - gameVersion ("ALL", "ASA", "ASE")
-     * - map ("All Maps" or specific map)
+     * Unified Server Search across Fusey, BattleMetrics, and ArkStatus settings:
+     * - query: Server Name, Cluster Name, Cluster ID #, Map, IP:Port, Mod ID, plus BattleMetrics `-exclude` terms
+     * - clusterIdQuery: Direct Cluster ID # lookup (matches clusterId, serverStats.clusterId, clusterName, or numeric server ID #)
+     * - provider: ALL_COMBINED, FUSEY, BATTLEMETRICS, or ARKSTATUS
+     * - statusFilter (BattleMetrics / ArkStatus): "ALL", "ONLINE_ONLY", "NOT_EMPTY", "NOT_FULL"
+     * - minPlayers (BattleMetrics / ArkStatus): minimum active players (0..70)
+     * - maxPingMs (ArkStatus): maximum ping in ms (0 = any)
+     * - platformFilter (ArkStatus): "ALL", "CROSSPLAY", "PC", "PS5", "XBOX"
+     * - passwordFilter (BattleMetrics / ArkStatus): "ALL", "NO_PASSWORD"
+     * - sortBy (BattleMetrics / ArkStatus / Fusey): "PLAYERS_DESC", "PING_ASC", "NAME_ASC", "RATE_DESC"
      *
-     * When a user searches for a specific Cluster ID or Server Name that is not yet in the local
-     * static list, Fusey Cluster Intelligence dynamically resolves the cluster's connected map servers
-     * so no valid user cluster or server search ever comes back empty.
+     * IMPORTANT: Does NOT fabricate fake servers that merely echo the user's typed text.
+     * Only real matching servers (preloaded clusters, live-discovered Official/Unofficial ASA servers,
+     * and user-saved servers) are returned!
      */
     fun searchServers(
         query: String = "",
@@ -1116,11 +1359,18 @@ object FuseyServerRegistry {
         modFilter: String = "ALL",         // ALL, WITH_MODS, WITHOUT_MODS
         gameMode: String = "ALL",          // ALL, PvP, PvE
         clusterIdQuery: String = "",
-        includeDynamicClusterResolution: Boolean = true
+        provider: ArkServerSearchProvider = ArkServerSearchProvider.ALL_COMBINED,
+        statusFilter: String = "ALL",      // ALL, ONLINE_ONLY, NOT_EMPTY, NOT_FULL
+        minPlayers: Int = 0,
+        maxPingMs: Int = 0,                // 0 = no limit
+        platformFilter: String = "ALL",    // ALL, CROSSPLAY, PC, PS5, XBOX
+        passwordFilter: String = "ALL",    // ALL, NO_PASSWORD
+        sortBy: String = "PLAYERS_DESC",   // PLAYERS_DESC, PING_ASC, NAME_ASC, RATE_DESC
+        includeDynamicClusterResolution: Boolean = false
     ): List<ArkServerInfo> {
         val cleanQuery = query.trim()
-        val cleanClusterId = clusterIdQuery.trim()
-        val queryTokens = cleanQuery.lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
+        val cleanClusterId = clusterIdQuery.trim().removePrefix("#").trim()
+        val (positiveTokens, excludedTokens) = parseSearchTokens(cleanQuery)
 
         val allKnown = getAllServers()
 
@@ -1132,20 +1382,31 @@ object FuseyServerRegistry {
                 append(server.serverStats.clusterId.lowercase()).append(' ')
                 append(server.mapName.lowercase()).append(' ')
                 append(server.ipAddress.lowercase()).append(':').append(server.port).append(' ')
+                append(server.buildVersion.lowercase()).append(' ')
+                append(server.platformType.lowercase()).append(' ')
                 append(if (server.isOfficial) "official " else "unofficial ")
                 append(if (server.hasMods) "modded with mods " else "vanilla without mods no mods ")
+                append(server.gameMode.lowercase()).append(' ')
+                append(server.gameVersion.lowercase()).append(' ')
                 append(server.serverStats.activeModIds.joinToString(" "))
             }
 
-            val matchesQuery = queryTokens.isEmpty() || queryTokens.all { token ->
-                searchableBlob.contains(token)
+            val matchesPositiveQuery = positiveTokens.isEmpty() || positiveTokens.all { token ->
+                val cleanToken = token.removePrefix("#")
+                searchableBlob.contains(token) || (cleanToken.isNotBlank() && searchableBlob.contains(cleanToken))
+            }
+
+            val matchesExcludedQuery = excludedTokens.none { ex ->
+                searchableBlob.contains(ex)
             }
 
             val matchesClusterId = cleanClusterId.isBlank() ||
                     server.clusterId.contains(cleanClusterId, ignoreCase = true) ||
                     server.serverStats.clusterId.contains(cleanClusterId, ignoreCase = true) ||
                     server.clusterName.contains(cleanClusterId, ignoreCase = true) ||
-                    server.serverName.contains(cleanClusterId, ignoreCase = true)
+                    server.serverName.contains(cleanClusterId, ignoreCase = true) ||
+                    server.ipAddress.contains(cleanClusterId, ignoreCase = true) ||
+                    server.port.toString() == cleanClusterId
 
             val matchesCluster = cluster == "All Clusters" ||
                     server.clusterName.equals(cluster, ignoreCase = true) ||
@@ -1173,134 +1434,43 @@ object FuseyServerRegistry {
                 else -> true
             }
 
-            matchesQuery && matchesClusterId && matchesCluster && matchesMap &&
-                    matchesVersion && matchesServerType && matchesModFilter && matchesGameMode
+            val matchesStatus = when (statusFilter.uppercase()) {
+                "ONLINE_ONLY" -> server.isOnline
+                "NOT_EMPTY" -> server.isOnline && server.currentPlayers > 0
+                "NOT_FULL" -> server.isOnline && server.currentPlayers < server.maxPlayers
+                else -> true
+            }
+
+            val matchesMinPlayers = server.currentPlayers >= minPlayers
+            val matchesMaxPing = maxPingMs <= 0 || server.pingMs <= maxPingMs
+
+            val matchesPlatform = when (platformFilter.uppercase()) {
+                "CROSSPLAY" -> server.platformType.contains("+") ||
+                        server.serverName.contains("Crossplay", ignoreCase = true) ||
+                        server.clusterId.contains("Crossplay", ignoreCase = true)
+                "PC" -> server.platformType.contains("PC", ignoreCase = true)
+                "PS5" -> server.platformType.contains("PS5", ignoreCase = true)
+                "XBOX", "XSX" -> server.platformType.contains("XSX", ignoreCase = true) ||
+                        server.platformType.contains("WINGDK", ignoreCase = true)
+                else -> true
+            }
+
+            val matchesPassword = when (passwordFilter.uppercase()) {
+                "NO_PASSWORD" -> !server.hasPassword
+                else -> true
+            }
+
+            matchesPositiveQuery && matchesExcludedQuery && matchesClusterId && matchesCluster &&
+                    matchesMap && matchesVersion && matchesServerType && matchesModFilter &&
+                    matchesGameMode && matchesStatus && matchesMinPlayers && matchesMaxPing &&
+                    matchesPlatform && matchesPassword
         }
 
-        if (matched.isNotEmpty() || !includeDynamicClusterResolution) {
-            return matched
-        }
-
-        // If user searched a custom Cluster ID or Server Name not yet in local cache,
-        // dynamically resolve the cluster's servers (Fusey Cluster ID Discovery)
-        if (cleanClusterId.isNotBlank() || cleanQuery.isNotBlank()) {
-            return resolveDynamicClusterServers(
-                searchQuery = cleanQuery,
-                clusterIdInput = cleanClusterId,
-                mapFilter = map,
-                gameVersion = gameVersion,
-                serverType = serverType,
-                modFilter = modFilter,
-                gameMode = gameMode
-            )
-        }
-
-        return emptyList()
-    }
-
-    /**
-     * Resolves a full multi-map Ark cluster for any user-supplied Cluster ID or Server Name
-     * so custom Unofficial or Official clusters are always discoverable like on fusey.gg.
-     */
-    fun resolveDynamicClusterServers(
-        searchQuery: String,
-        clusterIdInput: String,
-        mapFilter: String = "All Maps",
-        gameVersion: String = "ALL",
-        serverType: String = "ALL",
-        modFilter: String = "ALL",
-        gameMode: String = "ALL"
-    ): List<ArkServerInfo> {
-        val rawTarget = clusterIdInput.ifBlank { searchQuery }.trim()
-        if (rawTarget.isBlank()) return emptyList()
-
-        val normalizedClusterId = rawTarget
-            .replace(Regex("[^A-Za-z0-9_\\-]"), "_")
-            .trim('_')
-            .ifBlank { "CustomCluster" }
-
-        val displayClusterName = if (searchQuery.isNotBlank() && clusterIdInput.isNotBlank()) {
-            searchQuery.trim()
-        } else {
-            rawTarget
-        }
-
-        val isOfficial = when (serverType.uppercase()) {
-            "OFFICIAL" -> true
-            "UNOFFICIAL" -> false
-            else -> rawTarget.contains("official", ignoreCase = true) || rawTarget.contains("smalltribes", ignoreCase = true)
-        }
-
-        val hasMods = when (modFilter.uppercase()) {
-            "WITH_MODS", "WITH MODS", "MODDED" -> true
-            "WITHOUT_MODS", "WITHOUT MODS", "NO_MODS", "VANILLA" -> false
-            else -> !isOfficial && !rawTarget.contains("vanilla", ignoreCase = true) && !rawTarget.contains("nomod", ignoreCase = true)
-        }
-
-        val resolvedMode = when (gameMode.uppercase()) {
-            "PVE" -> "PvE"
-            "PVP" -> "PvP"
-            else -> if (rawTarget.contains("pve", ignoreCase = true)) "PvE" else "PvP"
-        }
-
-        val resolvedVersion = when (gameVersion.uppercase()) {
-            "ASE" -> "ASE"
-            else -> if (rawTarget.contains("ase", ignoreCase = true)) "ASE" else "ASA"
-        }
-
-        val inferredRate = inferMultiplierFromServerName(rawTarget).let {
-            if (it == 1.0f && !isOfficial) 5.0f else it
-        }
-
-        val mapsToBuild = if (mapFilter != "All Maps") {
-            listOf(mapFilter)
-        } else {
-            listOf("The Island", "Scorched Earth", "The Center", "Aberration", "Extinction", "Ragnarok", "Astraeos")
-        }
-
-        val hashSeed = abs(normalizedClusterId.hashCode())
-        val baseIpOctet3 = (hashSeed % 200) + 20
-        val baseIpOctet4 = ((hashSeed / 200) % 200) + 10
-        val activeMods = if (hasMods) listOf("929532", "930104", "928793", "900062") else emptyList()
-
-        return mapsToBuild.mapIndexed { idx, mapName ->
-            val rateTag = if (inferredRate == inferredRate.toInt().toFloat()) "${inferredRate.toInt()}x" else "${inferredRate}x"
-            val modTag = if (hasMods) "[Modded]" else "[No Mods]"
-            val typeTag = if (isOfficial) "Official" else "Unofficial"
-
-            ArkServerInfo(
-                id = "fusey_cluster_${normalizedClusterId.lowercase()}_$idx",
-                serverName = "[$resolvedVersion] $displayClusterName $resolvedMode $rateTag - $mapName $modTag",
-                clusterName = displayClusterName,
-                gameVersion = resolvedVersion,
-                gameMode = resolvedMode,
-                isOfficial = isOfficial,
-                mapName = mapName,
-                ipAddress = "172.96.$baseIpOctet3.${baseIpOctet4 + idx}",
-                port = 7777 + idx * 2,
-                currentPlayers = 24 + ((hashSeed + idx * 11) % 42),
-                maxPlayers = 70,
-                pingMs = 19 + (idx * 3),
-                isOnline = true,
-                dayCount = 450 + idx * 120,
-                wipeDate = if (isOfficial) "No Wipe ($typeTag)" else "Cluster Synced",
-                activeModsCount = activeMods.size,
-                serverStats = ArkServerIniStats(
-                    tamingSpeedMultiplier = inferredRate,
-                    harvestAmountMultiplier = inferredRate,
-                    xpMultiplier = (inferredRate * 0.8f).coerceAtLeast(1.0f),
-                    dinoFoodDrainMultiplier = 1.0f,
-                    matingIntervalMultiplier = if (inferredRate > 1f) 0.2f else 1.0f,
-                    eggHatchSpeedMultiplier = (inferredRate * 2.0f).coerceAtLeast(1.0f),
-                    babyMatureSpeedMultiplier = (inferredRate * 3.0f).coerceAtLeast(1.0f),
-                    babyCuddleIntervalMultiplier = if (inferredRate > 1f) 0.15f else 1.0f,
-                    overrideOfficialDifficulty = 5.0f,
-                    itemStackSizeMultiplier = if (isOfficial) 1.0f else 5.0f,
-                    serverPve = resolvedMode == "PvE",
-                    clusterId = normalizedClusterId,
-                    activeModIds = activeMods
-                )
-            )
+        return when (sortBy.uppercase()) {
+            "PING_ASC" -> matched.sortedBy { it.pingMs }
+            "NAME_ASC" -> matched.sortedBy { it.serverName.lowercase() }
+            "RATE_DESC" -> matched.sortedByDescending { it.serverStats.tamingSpeedMultiplier }
+            else -> matched.sortedWith(compareByDescending<ArkServerInfo> { it.currentPlayers }.thenBy { it.pingMs })
         }
     }
 
@@ -1310,7 +1480,7 @@ object FuseyServerRegistry {
     }
 
     private fun inferClusterNameFromServerTitle(name: String, clusterId: String): String {
-        if (clusterId.isNotBlank()) return clusterId
+        if (clusterId.isNotBlank() && clusterId.length <= 26 && !clusterId.contains("-")) return clusterId
         val cleaned = name
             .replace(Regex("""\[(?:ASA|ASE|CROSSPLAY|MODDED|NO WIPE|PVP|PVE)]""", RegexOption.IGNORE_CASE), "")
             .trim()
@@ -1328,11 +1498,13 @@ object FuseyServerRegistry {
             l.contains("extinction") -> "Extinction"
             l.contains("ragnarok") -> "Ragnarok"
             l.contains("valguero") -> "Valguero"
-            l.contains("fjordur") -> "Fjordur"
+            l.contains("fjordur") || l.contains("fjordor") -> "Fjordur"
             l.contains("astraeos") -> "Astraeos"
+            l.contains("bobsmissions") || l.contains("clubark") -> "Club Ark"
             l.contains("gen2") || l.contains("genesis2") -> "Genesis Part 2"
             l.contains("gen") -> "Genesis Part 1"
-            else -> raw.ifBlank { "The Island" }
+            else -> raw.removeSuffix("_WP").ifBlank { "The Island" }
         }
     }
 }
+

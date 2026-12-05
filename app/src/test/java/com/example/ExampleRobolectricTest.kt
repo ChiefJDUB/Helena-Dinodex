@@ -1337,17 +1337,35 @@ class ExampleRobolectricTest {
         assertTrue("Without Mods filter must return vanilla servers", withoutMods.isNotEmpty())
         assertTrue("All Without Mods results must have 0 mods", withoutMods.all { !it.hasMods })
 
-        // Search by Cluster ID (both preloaded and custom user Cluster ID like fusey.gg)
+        // Search by Cluster ID # (with or without leading '#')
         val mtsByClusterId = com.example.data.FuseyServerRegistry.searchServers(clusterIdQuery = "MTS_MAIN")
         assertTrue("Cluster ID MTS_MAIN must find MTS servers", mtsByClusterId.size >= 4)
 
-        val customCluster = com.example.data.FuseyServerRegistry.searchServers(
-            clusterIdQuery = "ChiefJDUB_CustomCluster_01",
-            serverType = "UNOFFICIAL",
-            modFilter = "WITH_MODS"
+        val mtsByHashClusterId = com.example.data.FuseyServerRegistry.searchServers(clusterIdQuery = "#MTS_MAIN")
+        assertEquals("Cluster ID with '#' prefix must match exact same servers", mtsByClusterId.size, mtsByHashClusterId.size)
+
+        // Ensure unmatched queries NEVER fabricate fake servers echoing the typed text
+        val unmatchedQuery = com.example.data.FuseyServerRegistry.searchServers(
+            query = "NonExistentGibberishServer99999XYZ",
+            clusterIdQuery = "NonExistentCluster99999XYZ"
         )
-        assertTrue("Custom Cluster ID must dynamically resolve cluster map servers like fusey.gg", customCluster.isNotEmpty())
-        assertTrue("Custom cluster servers must carry the searched Cluster ID", customCluster.all { it.clusterId.contains("ChiefJDUB_CustomCluster_01", ignoreCase = true) })
+        assertTrue("Unmatched search must never fabricate fake servers echoing typed text", unmatchedQuery.isEmpty())
+
+        // Verify BattleMetrics boolean exclusion query support (-exclude)
+        val mtsWithoutScorched = com.example.data.FuseyServerRegistry.searchServers(
+            query = "MTS -Scorched"
+        )
+        assertTrue("MTS -Scorched must still return non-Scorched MTS servers", mtsWithoutScorched.isNotEmpty())
+        assertTrue("MTS -Scorched must exclude Scorched Earth servers", mtsWithoutScorched.none { it.mapName.contains("Scorched", ignoreCase = true) })
+
+        // Verify unified ASA search providers (BattleMetrics ASA, ArkStatus ASA, Both Services) with Fusey removed
+        val providers = com.example.data.ArkServerSearchProvider.entries
+        assertEquals(3, providers.size)
+        assertTrue("All servers in registry must be ARK: Survival Ascended (ASA)", allServers.all { it.gameVersion == "ASA" })
+        val bmUrl = com.example.data.ArkServerSearchProvider.BATTLEMETRICS.buildExternalSearchUrl("MTS", "MTS_MAIN")
+        assertTrue("BattleMetrics search URL must target ARK: Survival Ascended (battlemetrics.com/servers/arksa)", bmUrl.startsWith("https://www.battlemetrics.com/servers/arksa"))
+        val arkStatusUrl = com.example.data.ArkServerSearchProvider.ARKSTATUS.buildExternalSearchUrl("Official", "")
+        assertTrue("ArkStatus search URL must target arkstatus.com", arkStatusUrl.startsWith("https://arkstatus.com/"))
     }
 
     @Test

@@ -611,7 +611,7 @@ fun JournalTopAppBar(
                     Box(contentAlignment = Alignment.TopEnd) {
                         Icon(
                             imageVector = Icons.Default.Radar,
-                            contentDescription = "Fusey Ark Server & Cluster Radar",
+                            contentDescription = "ARK: Survival Ascended Server & Cluster Radar",
                             tint = if (activeServerName != null) TekCyan else ParchmentTan,
                             modifier = Modifier.size(19.dp)
                         )

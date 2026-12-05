@@ -3,7 +3,14 @@ package com.example.ui.components
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,6 +40,11 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
@@ -77,6 +89,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.ArkServerInfo
 import com.example.data.ArkServerIniStats
+import com.example.data.ArkServerSearchProvider
 import com.example.data.FuseyIniParser
 import com.example.data.FuseyServerRegistry
 import com.example.ui.theme.ArkAmber
@@ -106,7 +119,14 @@ fun FuseyServerClusterExplorerDialog(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    // Search and filter state (Fusey.gg style)
+    // Unified Search Service Provider Option (Both Services, BattleMetrics, ArkStatus)
+    var selectedProvider by remember { mutableStateOf(ArkServerSearchProvider.ALL_COMBINED) }
+
+    // Collapsible states for the Search Service Selector Menu and Search Filters Menu
+    var isSearchServiceMenuExpanded by remember { mutableStateOf(false) }
+    var isSearchFiltersMenuExpanded by remember { mutableStateOf(false) }
+
+    // Search and filter state across BattleMetrics and ArkStatus
     var searchQuery by remember { mutableStateOf("") }
     var clusterIdQuery by remember { mutableStateOf("") }
     var selectedServerType by remember { mutableStateOf("ALL") } // ALL, OFFICIAL, UNOFFICIAL
@@ -115,6 +135,14 @@ fun FuseyServerClusterExplorerDialog(
     var selectedCluster by remember { mutableStateOf("All Clusters") }
     var selectedMap by remember { mutableStateOf("All Maps") }
     var selectedVersion by remember { mutableStateOf("ALL") }   // ALL, ASA, ASE
+
+    // BattleMetrics & ArkStatus specific settings
+    var selectedStatusFilter by remember { mutableStateOf("ALL") }     // ALL, ONLINE_ONLY, NOT_EMPTY, NOT_FULL
+    var selectedMinPlayers by remember { mutableIntStateOf(0) }        // 0, 1, 10, 25, 40
+    var selectedMaxPingMs by remember { mutableIntStateOf(0) }         // 0 (Any), 50, 100
+    var selectedPlatformFilter by remember { mutableStateOf("ALL") }   // ALL, CROSSPLAY, PC, PS5, XBOX
+    var selectedPasswordFilter by remember { mutableStateOf("ALL") }   // ALL, NO_PASSWORD
+    var selectedSortBy by remember { mutableStateOf("PLAYERS_DESC") }  // PLAYERS_DESC, PING_ASC, NAME_ASC, RATE_DESC
 
     // Live network query state
     var isScanningNetwork by remember { mutableStateOf(false) }
@@ -140,12 +168,16 @@ fun FuseyServerClusterExplorerDialog(
     var customHasMods by remember { mutableStateOf(true) }
     var customSavedServers by remember { mutableStateOf(listOf<ArkServerInfo>()) }
 
-    // Automatically query Official ASA CDN & BattleMetrics when user searches a Server Name or Cluster ID
-    LaunchedEffect(searchQuery, clusterIdQuery) {
+    // Automatically query Official ASA CDN, Unofficial ASA CDN & BattleMetrics when user searches a Server Name or Cluster ID #
+    LaunchedEffect(searchQuery, clusterIdQuery, selectedProvider) {
         if (searchQuery.trim().length >= 2 || clusterIdQuery.trim().length >= 2) {
             delay(300)
             isScanningNetwork = true
-            FuseyServerRegistry.fetchLiveServersFromNetwork(searchQuery, clusterIdQuery)
+            FuseyServerRegistry.fetchLiveServersFromNetwork(
+                query = searchQuery,
+                clusterIdQuery = clusterIdQuery,
+                provider = selectedProvider
+            )
             networkRefreshTick++
             isScanningNetwork = false
         }
@@ -165,31 +197,43 @@ fun FuseyServerClusterExplorerDialog(
             "Ragnarok",
             "Valguero",
             "Fjordur",
-            "Astraeos"
+            "Astraeos",
+            "Club Ark"
         )
     }
 
     val filteredServers = remember(
         searchQuery,
         clusterIdQuery,
+        selectedProvider,
         selectedServerType,
         selectedModFilter,
         selectedGameMode,
         selectedCluster,
         selectedMap,
         selectedVersion,
+        selectedStatusFilter,
+        selectedMinPlayers,
+        selectedMaxPingMs,
+        selectedPlatformFilter,
+        selectedPasswordFilter,
+        selectedSortBy,
         customSavedServers,
         networkRefreshTick
     ) {
+        val (positiveTokens, excludedTokens) = FuseyServerRegistry.parseSearchTokens(searchQuery)
+        val cleanClusterId = clusterIdQuery.trim().removePrefix("#").trim()
+
         val matchingCustom = customSavedServers.filter { server ->
-            val matchesQ = searchQuery.isBlank() ||
-                    server.serverName.contains(searchQuery, ignoreCase = true) ||
-                    server.clusterName.contains(searchQuery, ignoreCase = true) ||
-                    server.clusterId.contains(searchQuery, ignoreCase = true) ||
-                    server.ipAddress.contains(searchQuery, ignoreCase = true)
-            val matchesCid = clusterIdQuery.isBlank() ||
-                    server.clusterId.contains(clusterIdQuery, ignoreCase = true) ||
-                    server.clusterName.contains(clusterIdQuery, ignoreCase = true)
+            val searchableBlob = "${server.serverName.lowercase()} ${server.clusterName.lowercase()} ${server.clusterId.lowercase()} ${server.mapName.lowercase()} ${server.ipAddress.lowercase()}:${server.port}"
+            val matchesPos = positiveTokens.isEmpty() || positiveTokens.all { tok ->
+                searchableBlob.contains(tok) || searchableBlob.contains(tok.removePrefix("#"))
+            }
+            val matchesEx = excludedTokens.none { ex -> searchableBlob.contains(ex) }
+            val matchesCid = cleanClusterId.isBlank() ||
+                    server.clusterId.contains(cleanClusterId, ignoreCase = true) ||
+                    server.clusterName.contains(cleanClusterId, ignoreCase = true) ||
+                    server.serverName.contains(cleanClusterId, ignoreCase = true)
             val matchesType = when (selectedServerType) {
                 "OFFICIAL" -> server.isOfficial
                 "UNOFFICIAL" -> !server.isOfficial
@@ -203,7 +247,7 @@ fun FuseyServerClusterExplorerDialog(
             val matchesMode = selectedGameMode == "ALL" || server.gameMode.equals(selectedGameMode, ignoreCase = true)
             val matchesMap = selectedMap == "All Maps" || server.mapName.equals(selectedMap, ignoreCase = true)
             val matchesVer = selectedVersion == "ALL" || server.gameVersion.equals(selectedVersion, ignoreCase = true)
-            matchesQ && matchesCid && matchesType && matchesMods && matchesMode && matchesMap && matchesVer
+            matchesPos && matchesEx && matchesCid && matchesType && matchesMods && matchesMode && matchesMap && matchesVer
         }
 
         val baseResults = FuseyServerRegistry.searchServers(
@@ -215,9 +259,16 @@ fun FuseyServerClusterExplorerDialog(
             serverType = selectedServerType,
             modFilter = selectedModFilter,
             gameMode = selectedGameMode,
-            includeDynamicClusterResolution = matchingCustom.isEmpty()
+            provider = selectedProvider,
+            statusFilter = selectedStatusFilter,
+            minPlayers = selectedMinPlayers,
+            maxPingMs = selectedMaxPingMs,
+            platformFilter = selectedPlatformFilter,
+            passwordFilter = selectedPasswordFilter,
+            sortBy = selectedSortBy,
+            includeDynamicClusterResolution = false
         )
-        matchingCustom + baseResults
+        (matchingCustom + baseResults).distinctBy { "${it.serverName.lowercase()}_${it.ipAddress}_${it.port}" }
     }
 
     ModalBottomSheet(
@@ -239,7 +290,7 @@ fun FuseyServerClusterExplorerDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     Box(
                         modifier = Modifier
                             .size(36.dp)
@@ -249,7 +300,7 @@ fun FuseyServerClusterExplorerDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Radar,
-                            contentDescription = "Fusey Radar",
+                            contentDescription = "Server Radar",
                             tint = TekCyan,
                             modifier = Modifier.size(20.dp)
                         )
@@ -258,12 +309,12 @@ fun FuseyServerClusterExplorerDialog(
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "FUSEY SERVER & CLUSTER RADAR",
+                                text = "ARK SERVER & CLUSTER FINDER",
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Black,
-                                fontSize = 15.sp,
+                                fontSize = 14.5.sp,
                                 color = ArkAmber,
-                                letterSpacing = 0.8.sp
+                                letterSpacing = 0.6.sp
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Box(
@@ -273,8 +324,8 @@ fun FuseyServerClusterExplorerDialog(
                                     .padding(horizontal = 4.dp, vertical = 1.dp)
                             ) {
                                 Text(
-                                    text = if (isScanningNetwork) "SCANNING..." else "FUSEY LIVE",
-                                    fontSize = 8.sp,
+                                    text = if (isScanningNetwork) "SCANNING..." else selectedProvider.shortBadge,
+                                    fontSize = 7.5.sp,
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
                                     color = TekCyan
@@ -282,10 +333,12 @@ fun FuseyServerClusterExplorerDialog(
                             }
                         }
                         Text(
-                            text = "Official & Unoffical • With/Without Mods • Cluster ID Lookup",
-                            fontSize = 10.5.sp,
+                            text = selectedProvider.subtitle,
+                            fontSize = 10.sp,
                             fontFamily = FontFamily.Monospace,
-                            color = InkFaded
+                            color = InkFaded,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -354,13 +407,280 @@ fun FuseyServerClusterExplorerDialog(
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             when (selectedTab) {
                 0 -> {
-                    // TAB 0: SERVER & CLUSTER FINDER
+                    // TAB 0: UNIFIED SERVER & CLUSTER FINDER (BattleMetrics + ArkStatus)
                     Column(modifier = Modifier.fillMaxSize()) {
-                        // Row 1: Main Server Search + Dedicated Cluster ID Input
+
+                        // Collapsible Search Service Menu Bar + Collapsible Filters Toggle Bar
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // 1. Collapsible Search Service Option Button (BattleMetrics / ArkStatus / Both)
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .background(JournalLeatherDark, RoundedCornerShape(8.dp))
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (isSearchServiceMenuExpanded) TekCyan else ArkAmber.copy(alpha = 0.65f),
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
+                                    .clickable { isSearchServiceMenuExpanded = !isSearchServiceMenuExpanded }
+                                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                                    .testTag("server_search_service_collapsible_toggle"),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                    Icon(
+                                        imageVector = Icons.Default.Public,
+                                        contentDescription = "Search Service Menu",
+                                        tint = when (selectedProvider) {
+                                            ArkServerSearchProvider.ALL_COMBINED -> ArkAmber
+                                            ArkServerSearchProvider.BATTLEMETRICS -> Color(0xFFFF7043)
+                                            ArkServerSearchProvider.ARKSTATUS -> StampHerbivore
+                                        },
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Column {
+                                        Text(
+                                            text = "SEARCH VIA: ${selectedProvider.displayName.uppercase()}",
+                                            fontSize = 9.5.sp,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = ParchmentLight,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = if (isSearchServiceMenuExpanded) "Tap to collapse service menu" else "Tap to choose BattleMetrics or ArkStatus",
+                                            fontSize = 8.sp,
+                                            fontFamily = FontFamily.Monospace,
+                                            color = InkFaded,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                                Icon(
+                                    imageVector = if (isSearchServiceMenuExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                    contentDescription = if (isSearchServiceMenuExpanded) "Collapse Search Service Menu" else "Open Search Service Menu",
+                                    tint = TekCyan,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+
+                            // 2. Collapsible Search Filters & Settings Toggle Button
+                            val activeFilterCount = listOf(
+                                selectedServerType != "ALL",
+                                selectedModFilter != "ALL",
+                                selectedGameMode != "ALL",
+                                selectedCluster != "All Clusters",
+                                selectedMap != "All Maps",
+                                selectedVersion != "ALL",
+                                selectedStatusFilter != "ALL",
+                                selectedMinPlayers != 0,
+                                selectedPlatformFilter != "ALL",
+                                selectedPasswordFilter != "ALL"
+                            ).count { it }
+
+                            Row(
+                                modifier = Modifier
+                                    .background(JournalLeatherDark, RoundedCornerShape(8.dp))
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (isSearchFiltersMenuExpanded || activeFilterCount > 0) TekCyan else InkBrown.copy(alpha = 0.6f),
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
+                                    .clickable { isSearchFiltersMenuExpanded = !isSearchFiltersMenuExpanded }
+                                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                                    .testTag("server_filters_collapsible_toggle"),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Tune,
+                                    contentDescription = "Toggle Filters",
+                                    tint = if (activeFilterCount > 0) TekCyan else ArkAmber,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Column {
+                                    Text(
+                                        text = if (activeFilterCount > 0) "FILTERS ($activeFilterCount)" else "FILTERS",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (activeFilterCount > 0) TekCyan else ParchmentTan
+                                    )
+                                    Text(
+                                        text = if (isSearchFiltersMenuExpanded) "Collapse" else "Expand",
+                                        fontSize = 8.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = InkFaded
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(3.dp))
+                                Icon(
+                                    imageVector = if (isSearchFiltersMenuExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                    contentDescription = if (isSearchFiltersMenuExpanded) "Collapse Filters" else "Expand Filters",
+                                    tint = ArkAmber,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                        }
+
+                        // Collapsible Search Service Selection Panel (BattleMetrics & ArkStatus)
+                        AnimatedVisibility(
+                            visible = isSearchServiceMenuExpanded,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut()
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 6.dp)
+                                    .background(JournalLeatherDark.copy(alpha = 0.92f), RoundedCornerShape(8.dp))
+                                    .border(1.dp, TekCyan.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                                    .padding(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState())
+                                        .testTag("server_search_provider_selector_row"),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "SERVICE:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = ArkAmber
+                                    )
+                                    ArkServerSearchProvider.entries.forEach { providerOption ->
+                                        val isSelected = selectedProvider == providerOption
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = {
+                                                selectedProvider = providerOption
+                                                isSearchServiceMenuExpanded = false
+                                            },
+                                            label = {
+                                                Text(
+                                                    text = providerOption.displayName,
+                                                    fontSize = 9.5.sp,
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium
+                                                )
+                                            },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = when (providerOption) {
+                                                    ArkServerSearchProvider.ALL_COMBINED -> ArkAmber
+                                                    ArkServerSearchProvider.BATTLEMETRICS -> Color(0xFFFF7043)
+                                                    ArkServerSearchProvider.ARKSTATUS -> StampHerbivore
+                                                },
+                                                selectedLabelColor = InkBlack,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier
+                                                .height(28.dp)
+                                                .testTag("server_provider_chip_${providerOption.key.lowercase()}")
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(6.dp))
+
+                                // Quick External Web Launch Buttons for BattleMetrics and ArkStatus
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .background(Color(0xFFFF7043).copy(alpha = 0.14f), RoundedCornerShape(6.dp))
+                                            .border(0.8.dp, Color(0xFFFF7043).copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+                                            .clickable {
+                                                val url = ArkServerSearchProvider.BATTLEMETRICS.buildExternalSearchUrl(searchQuery, clusterIdQuery)
+                                                try {
+                                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                                } catch (_: Exception) {
+                                                    Toast.makeText(context, "URL: $url", Toast.LENGTH_SHORT).show()
+                                                }
+                                            }
+                                            .padding(horizontal = 8.dp, vertical = 5.dp)
+                                            .testTag("open_external_battlemetrics_url_button"),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                imageVector = Icons.Default.OpenInNew,
+                                                contentDescription = "Open BattleMetrics",
+                                                tint = Color(0xFFFF7043),
+                                                modifier = Modifier.size(11.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(
+                                                text = "OPEN BATTLEMETRICS.COM",
+                                                fontSize = 8.5.sp,
+                                                fontFamily = FontFamily.Monospace,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFFFF7043)
+                                            )
+                                        }
+                                    }
+
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .background(StampHerbivore.copy(alpha = 0.14f), RoundedCornerShape(6.dp))
+                                            .border(0.8.dp, StampHerbivore.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+                                            .clickable {
+                                                val url = ArkServerSearchProvider.ARKSTATUS.buildExternalSearchUrl(searchQuery, clusterIdQuery)
+                                                try {
+                                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                                } catch (_: Exception) {
+                                                    Toast.makeText(context, "URL: $url", Toast.LENGTH_SHORT).show()
+                                                }
+                                            }
+                                            .padding(horizontal = 8.dp, vertical = 5.dp)
+                                            .testTag("open_external_arkstatus_url_button"),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                imageVector = Icons.Default.OpenInNew,
+                                                contentDescription = "Open ArkStatus",
+                                                tint = StampHerbivore,
+                                                modifier = Modifier.size(11.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(
+                                                text = "OPEN ARKSTATUS.COM",
+                                                fontSize = 8.5.sp,
+                                                fontFamily = FontFamily.Monospace,
+                                                fontWeight = FontWeight.Bold,
+                                                color = StampHerbivore
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        // Row 1: Main Server Search (Supports BattleMetrics -exclude) + Dedicated Cluster ID # Input
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -371,8 +691,12 @@ fun FuseyServerClusterExplorerDialog(
                                 onValueChange = { searchQuery = it },
                                 placeholder = {
                                     Text(
-                                        text = "Search server name, IP, map...",
-                                        fontSize = 11.sp,
+                                        text = when (selectedProvider) {
+                                            ArkServerSearchProvider.BATTLEMETRICS -> "Server name, IP, or -exclude (e.g. 5x -pve)..."
+                                            ArkServerSearchProvider.ARKSTATUS -> "Server name, IP:Port, or build (e.g. v98)..."
+                                            else -> "Search Server Name, IP, Map, or -exclude..."
+                                        },
+                                        fontSize = 10.5.sp,
                                         color = InkFaded
                                     )
                                 },
@@ -415,15 +739,15 @@ fun FuseyServerClusterExplorerDialog(
                                 onValueChange = { clusterIdQuery = it },
                                 placeholder = {
                                     Text(
-                                        text = "Cluster ID (e.g. MTS_MAIN)",
-                                        fontSize = 11.sp,
+                                        text = "Cluster ID # (e.g. MTS_MAIN, #5313)",
+                                        fontSize = 10.5.sp,
                                         color = InkFaded
                                     )
                                 },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Default.Hub,
-                                        contentDescription = "Cluster ID",
+                                        contentDescription = "Cluster ID #",
                                         tint = ArkAmber,
                                         modifier = Modifier.size(17.dp)
                                     )
@@ -455,227 +779,384 @@ fun FuseyServerClusterExplorerDialog(
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        // Row 2: OFFICIAL vs UNOFFICIAL + WITH MODS vs WITHOUT MODS + PVP/PVE
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        // Collapsible Search Filters & Settings Panel (BattleMetrics & ArkStatus ASA Settings)
+                        AnimatedVisibility(
+                            visible = isSearchFiltersMenuExpanded,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut()
                         ) {
-                            Text(
-                                text = "TYPE:",
-                                fontSize = 9.5.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = InkFaded
-                            )
-                            listOf(
-                                "ALL" to "All Servers",
-                                "OFFICIAL" to "Official",
-                                "UNOFFICIAL" to "Unofficial"
-                            ).forEach { (key, label) ->
-                                val isSelected = selectedServerType == key
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = {
-                                        selectedServerType = if (isSelected && key != "ALL") "ALL" else key
-                                    },
-                                    label = {
-                                        Text(
-                                            text = label,
-                                            fontSize = 10.sp,
-                                            fontFamily = FontFamily.Monospace,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                        )
-                                    },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = if (key == "OFFICIAL") TekCyan else ArkAmber,
-                                        selectedLabelColor = InkBlack,
-                                        containerColor = JournalLeatherDark,
-                                        labelColor = ParchmentTan
-                                    ),
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 5.dp)
+                                    .background(JournalLeatherDark.copy(alpha = 0.88f), RoundedCornerShape(8.dp))
+                                    .border(1.dp, InkBrown.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                                    .padding(8.dp)
+                            ) {
+                                // Row 2: OFFICIAL vs UNOFFICIAL + WITH MODS vs WITHOUT MODS + PVP/PVE
+                                Row(
                                     modifier = Modifier
-                                        .height(28.dp)
-                                        .testTag("fusey_filter_type_${key.lowercase()}")
-                                )
-                            }
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "TYPE:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkFaded
+                                    )
+                                    listOf(
+                                        "ALL" to "All ASA Servers",
+                                        "OFFICIAL" to "Official",
+                                        "UNOFFICIAL" to "Unofficial"
+                                    ).forEach { (key, label) ->
+                                        val isSelected = selectedServerType == key
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = {
+                                                selectedServerType = if (isSelected && key != "ALL") "ALL" else key
+                                            },
+                                            label = {
+                                                Text(
+                                                    text = label,
+                                                    fontSize = 10.sp,
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                                )
+                                            },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = if (key == "OFFICIAL") TekCyan else ArkAmber,
+                                                selectedLabelColor = InkBlack,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier
+                                                .height(26.dp)
+                                                .testTag("fusey_filter_type_${key.lowercase()}")
+                                        )
+                                    }
 
-                            Spacer(modifier = Modifier.width(4.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
 
-                            Text(
-                                text = "MODS:",
-                                fontSize = 9.5.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = InkFaded
-                            )
-                            listOf(
-                                "ALL" to "All Mods",
-                                "WITH_MODS" to "With Mods",
-                                "WITHOUT_MODS" to "Without Mods"
-                            ).forEach { (key, label) ->
-                                val isSelected = selectedModFilter == key
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = {
-                                        selectedModFilter = if (isSelected && key != "ALL") "ALL" else key
-                                    },
-                                    label = {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            if (key == "WITH_MODS") {
+                                    Text(
+                                        text = "MODS:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkFaded
+                                    )
+                                    listOf(
+                                        "ALL" to "All Mods",
+                                        "WITH_MODS" to "With Mods",
+                                        "WITHOUT_MODS" to "Without Mods"
+                                    ).forEach { (key, label) ->
+                                        val isSelected = selectedModFilter == key
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = {
+                                                selectedModFilter = if (isSelected && key != "ALL") "ALL" else key
+                                            },
+                                            label = {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    if (key == "WITH_MODS") {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Extension,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(11.dp)
+                                                        )
+                                                        Spacer(modifier = Modifier.width(3.dp))
+                                                    }
+                                                    Text(
+                                                        text = label,
+                                                        fontSize = 10.sp,
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                                    )
+                                                }
+                                            },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = when (key) {
+                                                    "WITH_MODS" -> StampModded
+                                                    "WITHOUT_MODS" -> StampHerbivore
+                                                    else -> ArkAmber
+                                                },
+                                                selectedLabelColor = if (key == "WITHOUT_MODS") Color.White else InkBlack,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier
+                                                .height(26.dp)
+                                                .testTag("fusey_filter_mods_${key.lowercase()}")
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(4.dp))
+
+                                    Text(
+                                        text = "MODE:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkFaded
+                                    )
+                                    listOf("ALL", "PvP", "PvE").forEach { mode ->
+                                        val isSelected = selectedGameMode == mode
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = {
+                                                selectedGameMode = if (isSelected && mode != "ALL") "ALL" else mode
+                                            },
+                                            label = {
+                                                Text(
+                                                    text = if (mode == "ALL") "All Modes" else mode,
+                                                    fontSize = 10.sp,
+                                                    fontFamily = FontFamily.Monospace
+                                                )
+                                            },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = if (mode == "PvP") StampCarnivore else StampHerbivore,
+                                                selectedLabelColor = Color.White,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier
+                                                .height(26.dp)
+                                                .testTag("fusey_filter_mode_${mode.lowercase()}")
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(4.dp))
+
+                                // Row 3: BattleMetrics & ArkStatus Settings (Status, Min Players, Crossplay Platform, Password, Sort)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "STATUS:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkFaded
+                                    )
+                                    listOf(
+                                        "ALL" to "Any Status",
+                                        "ONLINE_ONLY" to "Online",
+                                        "NOT_EMPTY" to "Not Empty",
+                                        "NOT_FULL" to "Not Full"
+                                    ).forEach { (key, label) ->
+                                        val isSelected = selectedStatusFilter == key
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = {
+                                                selectedStatusFilter = if (isSelected && key != "ALL") "ALL" else key
+                                            },
+                                            label = { Text(label, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = StampHerbivore,
+                                                selectedLabelColor = Color.White,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier
+                                                .height(25.dp)
+                                                .testTag("server_filter_status_${key.lowercase()}")
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(4.dp))
+
+                                    Text(
+                                        text = "PLAYERS:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkFaded
+                                    )
+                                    listOf(0 to "Any", 10 to "10+", 25 to "25+", 45 to "45+").forEach { (minP, label) ->
+                                        val isSelected = selectedMinPlayers == minP
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = {
+                                                selectedMinPlayers = if (isSelected && minP != 0) 0 else minP
+                                            },
+                                            label = { Text(label, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = Color(0xFFFF7043),
+                                                selectedLabelColor = InkBlack,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier
+                                                .height(25.dp)
+                                                .testTag("server_filter_min_players_$minP")
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(4.dp))
+
+                                    Text(
+                                        text = "PLATFORM:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkFaded
+                                    )
+                                    listOf(
+                                        "ALL" to "All Platforms",
+                                        "CROSSPLAY" to "Crossplay",
+                                        "PC" to "PC",
+                                        "PS5" to "PS5",
+                                        "XBOX" to "Xbox"
+                                    ).forEach { (pKey, pLabel) ->
+                                        val isSelected = selectedPlatformFilter == pKey
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = {
+                                                selectedPlatformFilter = if (isSelected && pKey != "ALL") "ALL" else pKey
+                                            },
+                                            label = { Text(pLabel, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = TekCyan,
+                                                selectedLabelColor = InkBlack,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier
+                                                .height(25.dp)
+                                                .testTag("server_filter_platform_${pKey.lowercase()}")
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(4.dp))
+
+                                    FilterChip(
+                                        selected = selectedPasswordFilter == "NO_PASSWORD",
+                                        onClick = {
+                                            selectedPasswordFilter = if (selectedPasswordFilter == "NO_PASSWORD") "ALL" else "NO_PASSWORD"
+                                        },
+                                        label = {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Icon(
-                                                    imageVector = Icons.Default.Extension,
+                                                    imageVector = Icons.Default.LockOpen,
                                                     contentDescription = null,
                                                     modifier = Modifier.size(11.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(3.dp))
+                                                Text("No Password", fontSize = 9.5.sp, fontFamily = FontFamily.Monospace)
                                             }
-                                            Text(
-                                                text = label,
-                                                fontSize = 10.sp,
-                                                fontFamily = FontFamily.Monospace,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                            )
-                                        }
-                                    },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = when (key) {
-                                            "WITH_MODS" -> StampModded
-                                            "WITHOUT_MODS" -> StampHerbivore
-                                            else -> ArkAmber
                                         },
-                                        selectedLabelColor = if (key == "WITHOUT_MODS") Color.White else InkBlack,
-                                        containerColor = JournalLeatherDark,
-                                        labelColor = ParchmentTan
-                                    ),
-                                    modifier = Modifier
-                                        .height(28.dp)
-                                        .testTag("fusey_filter_mods_${key.lowercase()}")
-                                )
-                            }
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = ArkAmber,
+                                            selectedLabelColor = InkBlack,
+                                            containerColor = JournalLeatherSurface,
+                                            labelColor = ParchmentTan
+                                        ),
+                                        modifier = Modifier
+                                            .height(25.dp)
+                                            .testTag("server_filter_no_password")
+                                    )
 
-                            Spacer(modifier = Modifier.width(4.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
 
-                            Text(
-                                text = "MODE:",
-                                fontSize = 9.5.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = InkFaded
-                            )
-                            listOf("ALL", "PvP", "PvE").forEach { mode ->
-                                val isSelected = selectedGameMode == mode
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = {
-                                        selectedGameMode = if (isSelected && mode != "ALL") "ALL" else mode
-                                    },
-                                    label = {
-                                        Text(
-                                            text = if (mode == "ALL") "All Modes" else mode,
-                                            fontSize = 10.sp,
-                                            fontFamily = FontFamily.Monospace
+                                    Text(
+                                        text = "SORT:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkFaded
+                                    )
+                                    listOf(
+                                        "PLAYERS_DESC" to "Most Players",
+                                        "PING_ASC" to "Lowest Ping",
+                                        "RATE_DESC" to "Highest Rates",
+                                        "NAME_ASC" to "Name A-Z"
+                                    ).forEach { (sKey, sLabel) ->
+                                        val isSelected = selectedSortBy == sKey
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = { selectedSortBy = sKey },
+                                            label = { Text(sLabel, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = ArkAmber,
+                                                selectedLabelColor = InkBlack,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier
+                                                .height(25.dp)
+                                                .testTag("server_sort_${sKey.lowercase()}")
                                         )
-                                    },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = if (mode == "PvP") StampCarnivore else StampHerbivore,
-                                        selectedLabelColor = Color.White,
-                                        containerColor = JournalLeatherDark,
-                                        labelColor = ParchmentTan
-                                    ),
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(4.dp))
+
+                                // Row 4: Cluster & Map Filter Chips (ARK: Survival Ascended)
+                                Row(
                                     modifier = Modifier
-                                        .height(28.dp)
-                                        .testTag("fusey_filter_mode_${mode.lowercase()}")
-                                )
-                            }
-                        }
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "CLUSTER:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkFaded
+                                    )
+                                    clustersList.forEach { clusterName ->
+                                        FilterChip(
+                                            selected = selectedCluster == clusterName,
+                                            onClick = {
+                                                selectedCluster = if (selectedCluster == clusterName && clusterName != "All Clusters") "All Clusters" else clusterName
+                                            },
+                                            label = { Text(clusterName, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = ArkAmber,
+                                                selectedLabelColor = InkBlack,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier.height(25.dp)
+                                        )
+                                    }
 
-                        Spacer(modifier = Modifier.height(5.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
 
-                        // Row 3: Cluster & Map & Version Filter Chips
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "CLUSTER:",
-                                fontSize = 9.5.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = InkFaded
-                            )
-                            clustersList.forEach { clusterName ->
-                                FilterChip(
-                                    selected = selectedCluster == clusterName,
-                                    onClick = {
-                                        selectedCluster = if (selectedCluster == clusterName && clusterName != "All Clusters") "All Clusters" else clusterName
-                                    },
-                                    label = { Text(clusterName, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = ArkAmber,
-                                        selectedLabelColor = InkBlack,
-                                        containerColor = JournalLeatherDark,
-                                        labelColor = ParchmentTan
-                                    ),
-                                    modifier = Modifier.height(26.dp)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(5.dp))
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "MAP:",
-                                fontSize = 9.5.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = InkFaded
-                            )
-                            mapsList.forEach { mapItem ->
-                                FilterChip(
-                                    selected = selectedMap == mapItem,
-                                    onClick = {
-                                        selectedMap = if (selectedMap == mapItem && mapItem != "All Maps") "All Maps" else mapItem
-                                    },
-                                    label = { Text(mapItem, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = TekCyan,
-                                        selectedLabelColor = InkBlack,
-                                        containerColor = JournalLeatherDark,
-                                        labelColor = ParchmentTan
-                                    ),
-                                    modifier = Modifier.height(26.dp)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(6.dp))
-
-                            listOf("ALL", "ASA", "ASE").forEach { v ->
-                                FilterChip(
-                                    selected = selectedVersion == v,
-                                    onClick = { selectedVersion = v },
-                                    label = { Text(v, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = Color(0xFFC4B07B),
-                                        selectedLabelColor = InkBlack,
-                                        containerColor = JournalLeatherDark,
-                                        labelColor = ParchmentTan
-                                    ),
-                                    modifier = Modifier.height(26.dp)
-                                )
+                                    Text(
+                                        text = "MAP:",
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InkFaded
+                                    )
+                                    mapsList.forEach { mapItem ->
+                                        FilterChip(
+                                            selected = selectedMap == mapItem,
+                                            onClick = {
+                                                selectedMap = if (selectedMap == mapItem && mapItem != "All Maps") "All Maps" else mapItem
+                                            },
+                                            label = { Text(mapItem, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = TekCyan,
+                                                selectedLabelColor = InkBlack,
+                                                containerColor = JournalLeatherSurface,
+                                                labelColor = ParchmentTan
+                                            ),
+                                            modifier = Modifier.height(25.dp)
+                                        )
+                                    }
+                                }
                             }
                         }
 
@@ -688,12 +1169,16 @@ fun FuseyServerClusterExplorerDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "FOUND ${filteredServers.size} SERVERS" +
-                                        if (clusterIdQuery.isNotBlank()) " FOR CLUSTER ID '${clusterIdQuery.uppercase()}'" else "",
+                                text = if (isScanningNetwork) {
+                                    "SCANNING ${selectedProvider.displayName.uppercase()} LIVE DIRECTORIES..."
+                                } else {
+                                    "FOUND ${filteredServers.size} VERIFIED ASA SERVERS" +
+                                            if (clusterIdQuery.isNotBlank()) " FOR CLUSTER ID '${clusterIdQuery.uppercase()}'" else ""
+                                },
                                 fontSize = 9.5.sp,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
-                                color = if (clusterIdQuery.isNotBlank()) TekCyan else InkFaded
+                                color = if (clusterIdQuery.isNotBlank() || isScanningNetwork) TekCyan else InkFaded
                             )
 
                             Row(
@@ -703,7 +1188,9 @@ fun FuseyServerClusterExplorerDialog(
                                 if (searchQuery.isNotBlank() || clusterIdQuery.isNotBlank() ||
                                     selectedServerType != "ALL" || selectedModFilter != "ALL" ||
                                     selectedGameMode != "ALL" || selectedCluster != "All Clusters" ||
-                                    selectedMap != "All Maps" || selectedVersion != "ALL"
+                                    selectedMap != "All Maps" || selectedVersion != "ALL" ||
+                                    selectedStatusFilter != "ALL" || selectedMinPlayers != 0 ||
+                                    selectedPlatformFilter != "ALL" || selectedPasswordFilter != "ALL"
                                 ) {
                                     Text(
                                         text = "RESET FILTERS",
@@ -721,13 +1208,19 @@ fun FuseyServerClusterExplorerDialog(
                                                 selectedCluster = "All Clusters"
                                                 selectedMap = "All Maps"
                                                 selectedVersion = "ALL"
+                                                selectedStatusFilter = "ALL"
+                                                selectedMinPlayers = 0
+                                                selectedMaxPingMs = 0
+                                                selectedPlatformFilter = "ALL"
+                                                selectedPasswordFilter = "ALL"
+                                                selectedSortBy = "PLAYERS_DESC"
                                             }
                                             .testTag("fusey_reset_filters_button")
                                     )
                                 }
 
                                 Text(
-                                    text = if (isScanningNetwork) "QUERYING FUSEY..." else "LIVE SCAN",
+                                    text = if (isScanningNetwork) "QUERYING LIVE..." else "LIVE SCAN",
                                     fontSize = 9.5.sp,
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
@@ -737,8 +1230,9 @@ fun FuseyServerClusterExplorerDialog(
                                             coroutineScope.launch {
                                                 isScanningNetwork = true
                                                 FuseyServerRegistry.fetchLiveServersFromNetwork(
-                                                    searchQuery.ifBlank { "ASA" },
-                                                    clusterIdQuery
+                                                    query = searchQuery.ifBlank { "Island" },
+                                                    clusterIdQuery = clusterIdQuery,
+                                                    provider = selectedProvider
                                                 )
                                                 networkRefreshTick++
                                                 isScanningNetwork = false
@@ -751,41 +1245,147 @@ fun FuseyServerClusterExplorerDialog(
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        // Server Cards List
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            items(filteredServers, key = { it.id }) { server ->
-                                FuseyServerCard(
-                                    server = server,
-                                    isActive = server.serverName == activeServerName,
-                                    onInspectIni = { inspectingServer = server },
-                                    onSelectClusterId = { clickedClusterId ->
-                                        clusterIdQuery = clickedClusterId
-                                        Toast.makeText(
-                                            context,
-                                            "Filtering by Cluster ID: $clickedClusterId",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    },
-                                    onApplyRates = {
-                                        onApplyServerRates(server.serverStats, server.serverName)
-                                        Toast.makeText(
-                                            context,
-                                            "Applied ${server.serverStats.tamingSpeedMultiplier}x taming & server rates from ${server.clusterName} to Dinodex!",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    },
-                                    onCopyConnect = {
-                                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        val clip = ClipData.newPlainText("Ark Server Connect", server.connectCommand)
-                                        clipboard.setPrimaryClip(clip)
-                                        Toast.makeText(context, "Copied join command: ${server.connectCommand}", Toast.LENGTH_SHORT).show()
+                        // Server Cards List OR Honest Empty State (Never shows fake typed text as a server!)
+                        if (filteredServers.isEmpty()) {
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp)
+                                    .border(1.dp, InkBrown.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                                    .testTag("fusey_no_servers_empty_state"),
+                                colors = CardDefaults.cardColors(containerColor = JournalLeatherDark)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(18.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Public,
+                                        contentDescription = null,
+                                        tint = TekCyan,
+                                        modifier = Modifier.size(30.dp)
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = if (isScanningNetwork) {
+                                            "SCANNING OFFICIAL & UNOFFICIAL ASA DIRECTORIES..."
+                                        } else {
+                                            "NO VERIFIED SERVERS MATCH YOUR CURRENT SEARCH"
+                                        },
+                                        fontSize = 12.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Black,
+                                        color = ArkAmber
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    val activeSearchTerm = clusterIdQuery.ifBlank { searchQuery }.trim()
+                                    Text(
+                                        text = if (isScanningNetwork) {
+                                            "Streaming live Official (2,680+) and Unofficial (43,000+) servers for '$activeSearchTerm'..."
+                                        } else {
+                                            "Only real matching servers are displayed. Tap LIVE SCAN to query live networks, open BattleMetrics / ArkStatus in browser, or register a private server under TRACK MY SERVER."
+                                        },
+                                        fontSize = 10.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = ParchmentTan
+                                    )
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Button(
+                                            onClick = {
+                                                coroutineScope.launch {
+                                                    isScanningNetwork = true
+                                                    FuseyServerRegistry.fetchLiveServersFromNetwork(
+                                                        query = searchQuery,
+                                                        clusterIdQuery = clusterIdQuery,
+                                                        provider = selectedProvider
+                                                    )
+                                                    networkRefreshTick++
+                                                    isScanningNetwork = false
+                                                }
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = TekCyan, contentColor = InkBlack),
+                                            modifier = Modifier.height(34.dp)
+                                        ) {
+                                            Text(
+                                                text = "LIVE SCAN NETWORKS",
+                                                fontSize = 9.5.sp,
+                                                fontFamily = FontFamily.Monospace,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+
+                                        OutlinedButton(
+                                            onClick = {
+                                                val bmUrl = ArkServerSearchProvider.BATTLEMETRICS.buildExternalSearchUrl(searchQuery, clusterIdQuery)
+                                                try {
+                                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(bmUrl)))
+                                                } catch (_: Exception) {
+                                                }
+                                            },
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF7043)),
+                                            modifier = Modifier.height(34.dp)
+                                        ) {
+                                            Text("BATTLEMETRICS", fontSize = 9.5.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                                        }
+
+                                        OutlinedButton(
+                                            onClick = {
+                                                val asUrl = ArkServerSearchProvider.ARKSTATUS.buildExternalSearchUrl(searchQuery, clusterIdQuery)
+                                                try {
+                                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(asUrl)))
+                                                } catch (_: Exception) {
+                                                }
+                                            },
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = StampHerbivore),
+                                            modifier = Modifier.height(34.dp)
+                                        ) {
+                                            Text("ARKSTATUS", fontSize = 9.5.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                                        }
                                     }
-                                )
+                                }
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(filteredServers, key = { it.id }) { server ->
+                                    FuseyServerCard(
+                                        server = server,
+                                        isActive = server.serverName == activeServerName,
+                                        onInspectIni = { inspectingServer = server },
+                                        onSelectClusterId = { clickedClusterId ->
+                                            clusterIdQuery = clickedClusterId
+                                            Toast.makeText(
+                                                context,
+                                                "Filtering by Cluster ID: $clickedClusterId",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        },
+                                        onApplyRates = {
+                                            onApplyServerRates(server.serverStats, server.serverName)
+                                            Toast.makeText(
+                                                context,
+                                                "Applied ${server.serverStats.tamingSpeedMultiplier}x taming & server rates from ${server.clusterName} to Dinodex!",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        },
+                                        onCopyConnect = {
+                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            val clip = ClipData.newPlainText("Ark Server Connect", server.connectCommand)
+                                            clipboard.setPrimaryClip(clip)
+                                            Toast.makeText(context, "Copied join command: ${server.connectCommand}", Toast.LENGTH_SHORT).show()
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -997,7 +1597,7 @@ fun FuseyServerClusterExplorerDialog(
                             OutlinedTextField(
                                 value = customClusterIdInput,
                                 onValueChange = { customClusterIdInput = it },
-                                label = { Text("Cluster ID (INI)", fontSize = 11.sp) },
+                                label = { Text("Cluster ID # (INI)", fontSize = 11.sp) },
                                 placeholder = { Text("e.g. TribeCluster01", fontSize = 11.sp) },
                                 modifier = Modifier.weight(1f),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -1244,6 +1844,7 @@ fun FuseyServerCard(
     onApplyRates: () -> Unit,
     onCopyConnect: () -> Unit
 ) {
+    val context = LocalContext.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -1258,7 +1859,7 @@ fun FuseyServerCard(
         shape = RoundedCornerShape(8.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            // Top Row: Official/Unofficial Badge, Cluster Tag, Mods Badge, Players & Ping
+            // Top Row: Official/Unofficial Badge, Cluster Tag, Mods Badge, Platform/Build (ArkStatus), Players & Ping
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1343,6 +1944,21 @@ fun FuseyServerCard(
                         )
                     }
 
+                    // ArkStatus Build & Crossplay Platform Badge
+                    Box(
+                        modifier = Modifier
+                            .background(TekCyan.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
+                            .border(0.6.dp, TekCyan.copy(alpha = 0.4f), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = "${server.buildVersion} • ${server.platformType}",
+                            fontSize = 8.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = TekCyan
+                        )
+                    }
+
                     Text(
                         text = "${server.gameVersion} • ${server.gameMode}",
                         fontSize = 8.5.sp,
@@ -1393,9 +2009,11 @@ fun FuseyServerCard(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Cluster Name & Clickable Cluster ID Row
+            // Cluster Name, Clickable Cluster ID # Row, & Direct IP:Port (ArkStatus / BattleMetrics)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -1414,13 +2032,19 @@ fun FuseyServerCard(
                         .padding(horizontal = 6.dp, vertical = 1.5.dp)
                 ) {
                     Text(
-                        text = "ClusterId: ${server.clusterId}",
+                        text = "ClusterId: ${server.clusterId.take(26)}",
                         fontSize = 9.sp,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         color = TekCyan
                     )
                 }
+                Text(
+                    text = "IP: ${server.ipAddress}:${server.port}",
+                    fontSize = 9.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = InkFaded
+                )
             }
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -1450,7 +2074,10 @@ fun FuseyServerCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
                     OutlinedButton(
                         onClick = onCopyConnect,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = ParchmentTan),
@@ -1458,10 +2085,8 @@ fun FuseyServerCard(
                     ) {
                         Icon(imageVector = Icons.Default.ContentCopy, contentDescription = "Copy IP", modifier = Modifier.size(13.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Connect IP", fontSize = 9.5.sp, fontFamily = FontFamily.Monospace)
+                        Text(text = "Connect IP", fontSize = 9.sp, fontFamily = FontFamily.Monospace)
                     }
-
-                    Spacer(modifier = Modifier.width(6.dp))
 
                     OutlinedButton(
                         onClick = onInspectIni,
@@ -1470,7 +2095,24 @@ fun FuseyServerCard(
                     ) {
                         Icon(imageVector = Icons.Default.Tune, contentDescription = "Inspect INI", modifier = Modifier.size(13.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "View INI", fontSize = 9.5.sp, fontFamily = FontFamily.Monospace)
+                        Text(text = "View INI", fontSize = 9.sp, fontFamily = FontFamily.Monospace)
+                    }
+
+                    // Quick Check on BattleMetrics / ArkStatus
+                    OutlinedButton(
+                        onClick = {
+                            val bmSearchUrl = ArkServerSearchProvider.BATTLEMETRICS.buildExternalSearchUrl(server.serverName, "")
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(bmSearchUrl)))
+                            } catch (_: Exception) {
+                            }
+                        },
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF7043)),
+                        modifier = Modifier.height(30.dp)
+                    ) {
+                        Icon(imageVector = Icons.Default.OpenInNew, contentDescription = "BattleMetrics", modifier = Modifier.size(12.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(text = "BM/Status", fontSize = 8.5.sp, fontFamily = FontFamily.Monospace)
                     }
                 }
 
