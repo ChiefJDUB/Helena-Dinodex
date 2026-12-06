@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +48,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -111,6 +113,8 @@ fun DinosaurCardGrid(
     modifier: Modifier = Modifier
 ) {
     var previewCreature by remember { mutableStateOf<CreatureEntity?>(null) }
+    var isSearchExpanded by remember { mutableStateOf(searchQuery.isNotBlank()) }
+    val showSearchInput = isSearchExpanded || searchQuery.isNotBlank()
 
     val currentPreview = previewCreature
     if (currentPreview != null) {
@@ -125,60 +129,113 @@ fun DinosaurCardGrid(
             .fillMaxSize()
             .background(JournalLeatherDark)
     ) {
-        // 1. TOP SEARCH BAR CONTAINER
+        // 1. TOP SEARCH BAR CONTAINER (Collapsed into a Search Button by default unless active query)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = onSearchQueryChange,
-                placeholder = {
-                    Text(
-                        text = "Search dinosaurs by name, species, diet, mod...",
-                        color = InkFaded,
-                        fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif
-                    )
-                },
-                leadingIcon = {
+            if (!showSearchInput) {
+                OutlinedButton(
+                    onClick = { isSearchExpanded = true },
+                    shape = RoundedCornerShape(8.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, ArkAmber.copy(alpha = 0.65f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = JournalLeatherCard,
+                        contentColor = ParchmentLight
+                    ),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("open_grid_search_button")
+                ) {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
+                        contentDescription = "Search dinosaurs",
                         tint = ArkAmber,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(
-                            onClick = { onSearchQueryChange("") },
-                            modifier = Modifier.testTag("clear_grid_search_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "Clear search",
-                                tint = ParchmentDark,
-                                modifier = Modifier.size(18.dp)
-                            )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "SEARCH DINOSAURS...",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        letterSpacing = 1.sp,
+                        color = ParchmentTan
+                    )
+                }
+            } else {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchQueryChange,
+                    placeholder = {
+                        Text(
+                            text = "Search dinosaurs by name, species, diet, mod...",
+                            color = InkFaded,
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.SansSerif
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Search",
+                            tint = ArkAmber,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
+                    trailingIcon = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(
+                                    onClick = { onSearchQueryChange("") },
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .testTag("clear_grid_search_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Clear search",
+                                        tint = ParchmentDark,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                            IconButton(
+                                onClick = {
+                                    onSearchQueryChange("")
+                                    isSearchExpanded = false
+                                },
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .testTag("close_grid_search_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Close search bar",
+                                    tint = ArkAmber,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("grid_search_input"),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = ParchmentLight,
-                    unfocusedTextColor = ParchmentLight,
-                    focusedBorderColor = ArkAmber,
-                    unfocusedBorderColor = InkBrown.copy(alpha = 0.6f),
-                    focusedContainerColor = JournalLeatherCard,
-                    unfocusedContainerColor = JournalLeatherCard
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("grid_search_input"),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = ParchmentLight,
+                        unfocusedTextColor = ParchmentLight,
+                        focusedBorderColor = ArkAmber,
+                        unfocusedBorderColor = InkBrown.copy(alpha = 0.6f),
+                        focusedContainerColor = JournalLeatherCard,
+                        unfocusedContainerColor = JournalLeatherCard
+                    )
                 )
-            )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -665,9 +722,9 @@ fun DinosaurJournalCard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Common Name
+                // Common Name (leave mod name out before clicking into dossier)
                 Text(
-                    text = creature.name.uppercase(),
+                    text = creature.listDisplayName().uppercase(),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Black,
                     color = InkBlack,
@@ -676,9 +733,11 @@ fun DinosaurJournalCard(
                     letterSpacing = 0.3.sp
                 )
 
-                // Latin Scientific Name
+                val isBlank = creature.isBlankDossier()
+
+                // Latin Scientific Name / Blank Subtitle
                 Text(
-                    text = creature.speciesName,
+                    text = if (isBlank) "Blank Dossier • TBD" else creature.listDisplaySpecies(),
                     fontSize = 10.sp,
                     fontStyle = FontStyle.Italic,
                     color = InkBrown,
@@ -688,107 +747,160 @@ fun DinosaurJournalCard(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Ink Stamp Badges Row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Diet Stamp
-                    Box(
-                        modifier = Modifier
-                            .rotate(-1.2f)
-                            .border(1.dp, dietColor.copy(alpha = 0.8f), RoundedCornerShape(2.dp))
-                            .background(dietColor.copy(alpha = 0.08f), RoundedCornerShape(2.dp))
-                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                if (isBlank) {
+                    // Blank Dossier Ink Stamp Badges Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = creature.diet.take(4).uppercase(),
-                            fontSize = 8.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontFamily = FontFamily.Monospace,
-                            color = dietColor
-                        )
+                        Box(
+                            modifier = Modifier
+                                .rotate(-1.2f)
+                                .border(1.dp, InkBrown.copy(alpha = 0.7f), RoundedCornerShape(2.dp))
+                                .background(InkBrown.copy(alpha = 0.08f), RoundedCornerShape(2.dp))
+                                .padding(horizontal = 4.dp, vertical = 1.dp)
+                        ) {
+                            Text(
+                                text = "BLANK DOSSIER",
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontFamily = FontFamily.Monospace,
+                                color = InkBrown
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .rotate(1.0f)
+                                .border(1.dp, ArkAmber.copy(alpha = 0.85f), RoundedCornerShape(2.dp))
+                                .background(ArkAmber.copy(alpha = 0.12f), RoundedCornerShape(2.dp))
+                                .padding(horizontal = 4.dp, vertical = 1.dp)
+                        ) {
+                            Text(
+                                text = "TBD",
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontFamily = FontFamily.Monospace,
+                                color = ArkAmber
+                            )
+                        }
                     }
 
-                    // Taming Stamp
-                    val isPassive = creature.tamingMethod.contains("Passive", ignoreCase = true)
-                    val tamingColor = if (isPassive) StampPassive else StampViolent
-                    Box(
-                        modifier = Modifier
-                            .rotate(1.0f)
-                            .border(1.dp, tamingColor.copy(alpha = 0.8f), RoundedCornerShape(2.dp))
-                            .background(tamingColor.copy(alpha = 0.08f), RoundedCornerShape(2.dp))
-                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = "Awaiting Doc / Create Dossier",
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = InkBrown,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                } else {
+                    // Ink Stamp Badges Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = if (isPassive) "PASSIVE" else "KNOCKOUT",
-                            fontSize = 8.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontFamily = FontFamily.Monospace,
-                            color = tamingColor
-                        )
-                    }
-                }
+                        // Diet Stamp
+                        Box(
+                            modifier = Modifier
+                                .rotate(-1.2f)
+                                .border(1.dp, dietColor.copy(alpha = 0.8f), RoundedCornerShape(2.dp))
+                                .background(dietColor.copy(alpha = 0.08f), RoundedCornerShape(2.dp))
+                                .padding(horizontal = 4.dp, vertical = 1.dp)
+                        ) {
+                            Text(
+                                text = creature.diet.take(4).uppercase(),
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontFamily = FontFamily.Monospace,
+                                color = dietColor
+                            )
+                        }
 
-                Spacer(modifier = Modifier.height(6.dp))
-
-                // Quick Attribute Pills: HP, Torpor & Saddle Lvl
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Favorite,
-                            contentDescription = null,
-                            tint = HealthColor,
-                            modifier = Modifier.size(10.dp)
-                        )
-                        Spacer(modifier = Modifier.width(2.dp))
-                        Text(
-                            text = "${creature.baseHealth}",
-                            fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            color = InkBlack
-                        )
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Shield,
-                            contentDescription = null,
-                            tint = TorporColor,
-                            modifier = Modifier.size(10.dp)
-                        )
-                        Spacer(modifier = Modifier.width(2.dp))
-                        Text(
-                            text = "${creature.baseTorpor}",
-                            fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            color = InkBlack
-                        )
+                        // Taming Stamp
+                        val isPassive = creature.tamingMethod.contains("Passive", ignoreCase = true)
+                        val tamingColor = if (isPassive) StampPassive else StampViolent
+                        Box(
+                            modifier = Modifier
+                                .rotate(1.0f)
+                                .border(1.dp, tamingColor.copy(alpha = 0.8f), RoundedCornerShape(2.dp))
+                                .background(tamingColor.copy(alpha = 0.08f), RoundedCornerShape(2.dp))
+                                .padding(horizontal = 4.dp, vertical = 1.dp)
+                        ) {
+                            Text(
+                                text = if (isPassive) "PASSIVE" else "KNOCKOUT",
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontFamily = FontFamily.Monospace,
+                                color = tamingColor
+                            )
+                        }
                     }
 
-                    if (creature.saddleLevel > 0) {
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    // Quick Attribute Pills: HP, Torpor & Saddle Lvl
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Default.Build,
+                                imageVector = Icons.Default.Favorite,
                                 contentDescription = null,
-                                tint = ArkAmber,
+                                tint = HealthColor,
                                 modifier = Modifier.size(10.dp)
                             )
                             Spacer(modifier = Modifier.width(2.dp))
                             Text(
-                                text = "L${creature.saddleLevel}",
+                                text = "${creature.baseHealth}",
                                 fontSize = 10.sp,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
-                                color = ArkAmber
+                                color = InkBlack
                             )
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Shield,
+                                contentDescription = null,
+                                tint = TorporColor,
+                                modifier = Modifier.size(10.dp)
+                            )
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text(
+                                text = "${creature.baseTorpor}",
+                                fontSize = 10.sp,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                color = InkBlack
+                            )
+                        }
+
+                        if (creature.saddleLevel > 0) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Build,
+                                    contentDescription = null,
+                                    tint = ArkAmber,
+                                    modifier = Modifier.size(10.dp)
+                                )
+                                Spacer(modifier = Modifier.width(2.dp))
+                                Text(
+                                    text = "L${creature.saddleLevel}",
+                                    fontSize = 10.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ArkAmber
+                                )
+                            }
                         }
                     }
                 }

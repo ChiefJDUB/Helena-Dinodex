@@ -640,10 +640,10 @@ object BeaconModRegistry {
                 name = GuishanAndKamiModsData.GUISHAN_MOD_NAME,
                 author = GuishanAndKamiModsData.GUISHAN_AUTHOR,
                 gameEdition = "ASA & ASE",
-                description = "Adds 15 paleo-accurate creatures with custom mechanics, GSC Smithy saddles, and inventory products: Deinocheirus, Prenocephale, Probactrosaurus, Tarchia, Arambourgiania, Inostrancevia, Arganodus, Ichthyostega, Archelon, Mawsonia, Oxalaia, Chinlea, Charonosaurus, Diploceraspis, and upcoming Gorgosaurus (Gorgasaurus).",
+                description = "Adds 16 documented paleo-accurate creatures with custom mechanics, GSC Smithy saddles, and authentic Helena Walker field dossiers (including Segnosaurus & Sinosauropteryx) plus 13 upcoming TBD blank-dossier entries awaiting documentation.",
                 version = "v2.5.0",
                 creatures = guishanCreatures,
-                saddles = guishanCreatures.map { "GSC ${it.name} Saddle" }
+                saddles = guishanCreatures.filter { !it.isBlankDossier() && it.saddleLevel > 0 }.map { "GSC ${it.name} Saddle" }
             )
         )
 
@@ -669,13 +669,14 @@ object BeaconModRegistry {
             BeaconModDefinition(
                 id = BirdwatcherSparkyDrakyrosWildArkData.BIRDWATCHER_MOD_ID,
                 curseForgeId = BirdwatcherSparkyDrakyrosWildArkData.BIRDWATCHER_MOD_ID,
+                steamWorkshopId = "3571540181",
                 name = BirdwatcherSparkyDrakyrosWildArkData.BIRDWATCHER_MOD_NAME,
                 author = BirdwatcherSparkyDrakyrosWildArkData.BIRDWATCHER_AUTHOR,
                 gameEdition = "ASA & ASE",
-                description = "EliteDodo's Birdwatcher's Collection featuring 11 optimized prehistoric creatures and apex variants: Giant Spino, Torvosaurus, Shonisaurus, Birdwatcher Saurophaganax, Birdwatcher Austroraptor, Maip, Birdwatcher Dilophosaurus, Tupandactylus, Mapusaurus, Birdwatcher Argentinosaurus, and Birdwatcher Ceratosaurus.",
+                description = "EliteDodo's Birdwatcher's Collection featuring 7 released prehistoric creatures (Giant Spino, Torvosaurus, Shonisaurus, Saurophaganax, Austroraptor, Maip, Dilophosaurus) plus 7 upcoming TBD blank-dossier species (Kronosaurus, Chalawan, Apatosaurus, Lucanus, Epanterias, Atlanticopristis, Skorpiovenator).",
                 version = "v1.4.0",
                 creatures = birdwatcherCreatures,
-                saddles = birdwatcherCreatures.map { "${it.name} Saddle" }
+                saddles = birdwatcherCreatures.filter { !it.isBlankDossier() }.map { "${it.name} Saddle" }
             )
         )
 

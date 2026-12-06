@@ -13,13 +13,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,6 +43,7 @@ import com.example.ui.theme.ArkAmber
 import com.example.ui.theme.InkBlack
 import com.example.ui.theme.InkBrown
 import com.example.ui.theme.InkFaded
+import com.example.ui.theme.JournalLeatherDark
 import com.example.ui.theme.ParchmentLight
 import com.example.ui.theme.ParchmentTan
 import com.example.ui.theme.TekCyan
@@ -47,6 +51,7 @@ import com.example.ui.theme.TekCyan
 @Composable
 fun DossierServerCommandCard(
     creature: CreatureEntity,
+    onOpenCreateDossier: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -147,52 +152,107 @@ fun DossierServerCommandCard(
                 color = InkBrown
             )
             Spacer(modifier = Modifier.height(4.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(InkBlack, RoundedCornerShape(6.dp))
-                    .border(1.dp, TekCyan.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
-                    .padding(10.dp)
-            ) {
-                Column {
-                    Text(
-                        text = creature.spawnCommand,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
-                        color = TekCyan,
-                        lineHeight = 16.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    FilledTonalButton(
-                        onClick = {
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            val clip = ClipData.newPlainText("Ark Spawn Command", creature.spawnCommand)
-                            clipboard.setPrimaryClip(clip)
-                            Toast.makeText(context, "Spawn command copied!", Toast.LENGTH_SHORT).show()
-                        },
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = TekCyan.copy(alpha = 0.25f),
-                            contentColor = TekCyan
-                        ),
-                        shape = RoundedCornerShape(4.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("copy_spawn_command_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = "Copy command",
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
+            if (creature.spawnCommand.isBlank()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ParchmentLight.copy(alpha = 0.90f), RoundedCornerShape(6.dp))
+                        .border(1.dp, ArkAmber.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                        .padding(12.dp)
+                        .testTag("server_blank_blueprint_notice")
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "COPY COMMAND TO CLIPBOARD",
-                            fontSize = 11.sp,
+                            text = "SPAWN BLUEPRINT NOT YET ADDED",
                             fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            color = InkBlack
                         )
+                        Text(
+                            text = "Official blueprint IDs for ${creature.listDisplayName()} will appear once released, or you can enter a custom spawn command now.",
+                            fontSize = 11.sp,
+                            color = InkBrown,
+                            lineHeight = 16.sp
+                        )
+                        if (onOpenCreateDossier != null) {
+                            Button(
+                                onClick = onOpenCreateDossier,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ArkAmber,
+                                    contentColor = JournalLeatherDark
+                                ),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("server_create_dossier_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = "Create or Add Blueprint",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "CREATE / ADD BLUEPRINT",
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(InkBlack, RoundedCornerShape(6.dp))
+                        .border(1.dp, TekCyan.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                        .padding(10.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = creature.spawnCommand,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 12.sp,
+                            color = TekCyan,
+                            lineHeight = 16.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        FilledTonalButton(
+                            onClick = {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                val clip = ClipData.newPlainText("Ark Spawn Command", creature.spawnCommand)
+                                clipboard.setPrimaryClip(clip)
+                                Toast.makeText(context, "Spawn command copied!", Toast.LENGTH_SHORT).show()
+                            },
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = TekCyan.copy(alpha = 0.25f),
+                                contentColor = TekCyan
+                            ),
+                            shape = RoundedCornerShape(4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("copy_spawn_command_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ContentCopy,
+                                contentDescription = "Copy command",
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "COPY COMMAND TO CLIPBOARD",
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }

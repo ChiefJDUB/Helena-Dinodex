@@ -87,7 +87,17 @@ fun DinosaurDossierIllustration(
     isThumbnail: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val isBlank = creature.isBlankDossier()
     val localUri = creature.localImageUri
+    if (isBlank && localUri.isNullOrBlank()) {
+        BlankDossierParchmentCanvas(
+            creature = creature,
+            isThumbnail = isThumbnail,
+            modifier = modifier
+        )
+        return
+    }
+
     val customModDrawable = remember(creature.id, creature.name, creature.dossierUrl) {
         getCustomModDossierDrawable(creature)
     }
@@ -110,6 +120,7 @@ fun DinosaurDossierIllustration(
 
     val resolvedUrl = when {
         !localUri.isNullOrBlank() -> localUri
+        isBlank -> null
         customModDrawable != null -> null
         isPrehistoricBeast && !pbUrl.isNullOrBlank() -> pbUrl
         !officialDossierUrl.isNullOrBlank() -> officialDossierUrl
@@ -130,17 +141,17 @@ fun DinosaurDossierIllustration(
             .background(ParchmentLight),
         contentAlignment = Alignment.Center
     ) {
-        if (!isThumbnail) {
-            Image(
-                painter = painterResource(id = R.drawable.bg_dossier_parchment),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-                alpha = 0.55f
-            )
-        }
+        // Always layer artwork on top of the authentic Ark blank dossier parchment
+        Image(
+            painter = painterResource(id = R.drawable.bg_dossier_parchment),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+            alpha = if (isThumbnail) 0.40f else 0.65f
+        )
         if (!localUri.isNullOrBlank()) {
-            // High priority: Local URI path stored in Room database from Photo Picker
+            // High priority: Local URI path stored in Room database from Photo Picker or Creator Upload
+            // Layered directly over the Ark blank dossier parchment with authentic full-color fidelity
             SubcomposeAsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(localUri)
@@ -148,7 +159,6 @@ fun DinosaurDossierIllustration(
                     .build(),
                 contentDescription = "Helena Walker dossier sketch from local storage for ${creature.name}",
                 contentScale = scaleMode,
-                colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.0f) }),
                 loading = {
                     HelenaDossierLoadingPlaceholder(
                         creature = creature,
@@ -165,6 +175,24 @@ fun DinosaurDossierIllustration(
                 },
                 modifier = Modifier.fillMaxSize()
             )
+            if (!isThumbnail && creature.iconKey == "creator_verified_dossier") {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .background(InkBrown.copy(alpha = 0.85f), RoundedCornerShape(4.dp))
+                        .border(1.dp, ArkAmber, RoundedCornerShape(4.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "OFFICIAL CREATOR DOSSIER",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 9.sp,
+                        color = ArkAmber
+                    )
+                }
+            }
         } else if (customModDrawable != null) {
             // Dedicated 1:1 custom Helena Walker field dossier drawable for custom expansion/mod creatures
             Image(
@@ -415,7 +443,7 @@ fun HelenaAuthenticDossierDesign(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = creature.name.uppercase(),
+                            text = (if (isThumbnail) creature.listDisplayName() else creature.name).uppercase(),
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Black,
                             fontSize = 17.sp,
@@ -424,7 +452,7 @@ fun HelenaAuthenticDossierDesign(
                         )
 
                         Text(
-                            text = creature.speciesName,
+                            text = if (isThumbnail) creature.listDisplaySpecies() else creature.speciesName,
                             fontSize = 12.sp,
                             fontStyle = FontStyle.Italic,
                             fontWeight = FontWeight.Medium,
@@ -554,6 +582,76 @@ fun HelenaDossierLoadingPlaceholder(
     }
 }
 
+@Composable
+fun BlankDossierParchmentCanvas(
+    creature: CreatureEntity,
+    isThumbnail: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(6.dp))
+            .background(ParchmentLight)
+            .border(1.dp, InkBrown.copy(alpha = 0.4f), RoundedCornerShape(6.dp))
+            .testTag("blank_dossier_canvas_${creature.id}"),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.bg_dossier_parchment),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+            alpha = 0.45f
+        )
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(if (isThumbnail) 8.dp else 16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Description,
+                contentDescription = "Blank dossier for ${creature.listDisplayName()}",
+                tint = InkBrown.copy(alpha = 0.65f),
+                modifier = Modifier.size(if (isThumbnail) 24.dp else 36.dp)
+            )
+            Spacer(modifier = Modifier.height(if (isThumbnail) 4.dp else 8.dp))
+            Text(
+                text = creature.listDisplayName().uppercase(),
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Black,
+                fontSize = if (isThumbnail) 11.sp else 16.sp,
+                color = InkBlack
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Box(
+                modifier = Modifier
+                    .background(InkBrown.copy(alpha = 0.1f), RoundedCornerShape(3.dp))
+                    .border(1.dp, InkBrown.copy(alpha = 0.35f), RoundedCornerShape(3.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = "BLANK DOSSIER • TBD",
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (isThumbnail) 8.sp else 10.sp,
+                    color = InkBrown
+                )
+            }
+            if (!isThumbnail) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Awaiting Mod Documentation • Photo/Info: Wikipedia (TBD)",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.sp,
+                    color = InkFaded
+                )
+            }
+        }
+    }
+}
+
 /**
  * Species-specific parchment emblem shown only if offline and no local drawable is bundled,
  * ensuring another dinosaur's named dossier is never displayed over a different species.
@@ -576,20 +674,20 @@ fun SpeciesIdentityParchmentThumbnail(
         ) {
             Icon(
                 imageVector = Icons.Default.Pets,
-                contentDescription = creature.name,
+                contentDescription = creature.listDisplayName(),
                 tint = InkBrown.copy(alpha = 0.7f),
                 modifier = Modifier.size(28.dp)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = creature.name.uppercase(),
+                text = creature.listDisplayName().uppercase(),
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
                 fontSize = 11.sp,
                 color = InkBlack
             )
             Text(
-                text = creature.speciesName,
+                text = creature.listDisplaySpecies(),
                 fontStyle = FontStyle.Italic,
                 fontSize = 9.sp,
                 color = InkBrown
@@ -618,6 +716,7 @@ fun DinosaurAnatomicalSketch(
  * Resolves direct 1:1 exact bundled high-resolution dossier illustrations from res/drawable.
  */
 fun getExactDossierSketchDrawable(creature: CreatureEntity): Int? {
+    if (creature.isBlankDossier()) return null
     val id = creature.id.lowercase().trim()
     val name = creature.name.lowercase().trim()
 
@@ -691,6 +790,12 @@ fun getExactDossierSketchDrawable(creature: CreatureEntity): Int? {
         id == "pb_haast_eagle" || name == "haast's eagle" || name == "haast eagle" ->
             R.drawable.img_dossier_haast
 
+        id == "gsc_segnosaurus" || name == "segnosaurus" ->
+            R.drawable.img_dossier_segnosaurus
+
+        id == "gsc_sinosauropteryx" || name == "sinosauropteryx" ->
+            R.drawable.img_dossier_sinosauropteryx
+
         else -> null
     }
 }
@@ -700,11 +805,16 @@ fun getExactDossierSketchDrawable(creature: CreatureEntity): Int? {
  * so they never display another mod's creature (e.g. ARKOLOGY or Sunken World).
  */
 fun getCustomModDossierDrawable(creature: CreatureEntity): Int? {
+    if (creature.isBlankDossier()) return null
     val id = creature.id.lowercase().trim()
     val name = creature.name.lowercase().trim()
     val url = creature.dossierUrl.orEmpty().lowercase().trim()
 
     return when {
+        id == "gsc_segnosaurus" || name == "segnosaurus" || url == "drawable://img_dossier_segnosaurus" ->
+            R.drawable.img_dossier_segnosaurus
+        id == "gsc_sinosauropteryx" || name == "sinosauropteryx" || url == "drawable://img_dossier_sinosauropteryx" ->
+            R.drawable.img_dossier_sinosauropteryx
         id == "pb_haast_eagle" || name == "haast's eagle" || name == "haast eagle" || url == "drawable://img_dossier_haast" ->
             R.drawable.img_dossier_haast
         id == "aquaria_abyssal_leviathan" || name == "abyssal leviathan" || url == "drawable://img_dossier_abyssal_leviathan" ->
@@ -717,6 +827,20 @@ fun getCustomModDossierDrawable(creature: CreatureEntity): Int? {
             R.drawable.img_dossier_sea_serpent
         id == "moro_supercephalosornis" || id == "mod_moro_supercephalosornis" || name == "supercephalosornis" || name == "super" || url.startsWith("drawable://img_dossier_supercephalosornis") ->
             R.drawable.img_dossier_supercephalosornis_1794895599270
+        id == "bw_giant_spino" || name == "giant spino" || name == "giant spinosaurus" ->
+            R.drawable.img_bw_giant_spino
+        id == "bw_torvosaurus" || name == "torvosaurus" ->
+            R.drawable.img_bw_torvosaurus
+        id == "bw_shonisaurus" || (name == "shonisaurus" && creature.modId == com.example.data.BirdwatcherSparkyDrakyrosWildArkData.BIRDWATCHER_MOD_ID) ->
+            R.drawable.img_bw_shonisaurus
+        id == "bw_saurophaganax" || name == "birdwatcher saurophaganax" ->
+            R.drawable.img_bw_saurophaganax
+        id == "bw_austroraptor" || name == "birdwatcher austroraptor" ->
+            R.drawable.img_bw_austroraptor
+        id == "bw_maip" || name == "maip" ->
+            R.drawable.img_bw_maip
+        id == "bw_dilophosaurus" || name == "birdwatcher dilophosaurus" ->
+            R.drawable.img_bw_dilophosaurus
         else -> null
     }
 }
@@ -959,6 +1083,7 @@ private fun legacyUnusedFamilySketch(creature: CreatureEntity): Int? {
  * when no Helena Walker handwritten dossier exists for that creature.
  */
 fun getWikiCreatureRenderUrl(creature: CreatureEntity): String? {
+    if (creature.isBlankDossier()) return null
     // 1. Prehistoric Beasts Steam UGC direct image
     val pbUrl = com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
     if (!pbUrl.isNullOrBlank()) return pbUrl
@@ -977,6 +1102,7 @@ fun getWikiCreatureRenderUrl(creature: CreatureEntity): String? {
  * the dinosaur's authentic identity.
  */
 fun getOfficialDossierUrl(creature: CreatureEntity): String? {
+    if (creature.isBlankDossier()) return null
     val name = creature.name.lowercase().trim()
     val id = creature.id.lowercase().trim()
 

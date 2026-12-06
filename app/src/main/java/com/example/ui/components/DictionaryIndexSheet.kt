@@ -164,7 +164,7 @@ fun DictionaryIndexSheet(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            text = creature.name,
+                                            text = creature.listDisplayName(),
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (isSelected) ArkAmber else ParchmentLight
@@ -180,7 +180,7 @@ fun DictionaryIndexSheet(
                                         }
                                     }
                                     Text(
-                                        text = creature.speciesName,
+                                        text = creature.listDisplaySpecies(),
                                         fontSize = 11.sp,
                                         fontStyle = FontStyle.Italic,
                                         color = ParchmentDark.copy(alpha = 0.8f)
@@ -231,7 +231,7 @@ fun DictionaryIndexSheet(
                     verticalArrangement = Arrangement.SpaceEvenly
                 ) {
                     ('A'..'Z').forEach { letter ->
-                        val hasEntry = creatures.any { it.name.startsWith(letter, ignoreCase = true) }
+                        val hasEntry = creatures.any { it.listDisplayName().startsWith(letter, ignoreCase = true) }
                         Text(
                             text = letter.toString(),
                             fontSize = 9.sp,

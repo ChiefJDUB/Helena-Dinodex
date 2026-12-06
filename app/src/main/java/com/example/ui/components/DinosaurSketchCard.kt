@@ -117,8 +117,13 @@ fun DinosaurSketchCard(
         }
     }
 
-    val callouts = getAnatomicalCallouts(creature)
-    val scaleInfo = getScaleComparison(creature)
+    val isBlank = creature.isBlankDossier()
+    val callouts = remember(creature.id, isBlank) {
+        if (isBlank) emptyList() else getAnatomicalCallouts(creature)
+    }
+    val scaleInfo = remember(creature.id, isBlank) {
+        if (isBlank) "" else getScaleComparison(creature)
+    }
 
     if (showFullscreenViewer) {
         DossierFullscreenViewerDialog(
@@ -480,12 +485,21 @@ fun DinosaurSketchCard(
                             fontSize = 11.sp,
                             color = InkBlack
                         )
-                        Text(
-                            text = creature.speciesName,
-                            fontSize = 9.sp,
-                            fontStyle = FontStyle.Italic,
-                            color = InkBrown
-                        )
+                        if (creature.speciesName.isNotBlank()) {
+                            Text(
+                                text = creature.speciesName,
+                                fontSize = 9.sp,
+                                fontStyle = FontStyle.Italic,
+                                color = InkBrown
+                            )
+                        } else if (isBlank) {
+                            Text(
+                                text = "Blank Dossier • TBD",
+                                fontSize = 9.sp,
+                                fontFamily = FontFamily.Monospace,
+                                color = InkFaded
+                            )
+                        }
                     }
                 }
 
@@ -518,47 +532,49 @@ fun DinosaurSketchCard(
                     }
                 }
 
-                // Bottom Overlay: Track Footprint & Diet Stamp
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .fillMaxWidth()
-                        .padding(8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    Box(
+                // Bottom Overlay: Track Footprint & Diet Stamp (omitted on blank dossiers)
+                if (!isBlank) {
+                    Row(
                         modifier = Modifier
-                            .background(InkBlack.copy(alpha = 0.65f), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                            .align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        Text(
-                            text = "🐾 Track: ${getTrackDescription(creature)}",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            color = Color.White
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                when (creature.diet.lowercase()) {
-                                    "carnivore" -> StampCarnivore
-                                    "herbivore" -> StampHerbivore
-                                    else -> ArkAmber
-                                }.copy(alpha = 0.85f),
-                                RoundedCornerShape(4.dp)
+                        Box(
+                            modifier = Modifier
+                                .background(InkBlack.copy(alpha = 0.65f), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 6.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = "🐾 Track: ${getTrackDescription(creature)}",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 9.sp,
+                                color = Color.White
                             )
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
-                    ) {
-                        Text(
-                            text = creature.diet.uppercase(),
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp,
-                            color = Color.White
-                        )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    when (creature.diet.lowercase()) {
+                                        "carnivore" -> StampCarnivore
+                                        "herbivore" -> StampHerbivore
+                                        else -> ArkAmber
+                                    }.copy(alpha = 0.85f),
+                                    RoundedCornerShape(4.dp)
+                                )
+                                .padding(horizontal = 6.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = creature.diet.uppercase(),
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 9.sp,
+                                color = Color.White
+                            )
+                        }
                     }
                 }
             }
@@ -647,92 +663,94 @@ fun DinosaurSketchCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            if (!isBlank) {
+                Spacer(modifier = Modifier.height(10.dp))
 
-            // Scale Comparison Bar (Human Survivor vs Dinosaur)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(ParchmentLight.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
-                    .border(1.dp, InkBrown.copy(alpha = 0.25f), RoundedCornerShape(6.dp))
-                    .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Straighten,
-                    contentDescription = null,
-                    tint = ArkAmber,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                // Scale Comparison Bar (Human Survivor vs Dinosaur)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ParchmentLight.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+                        .border(1.dp, InkBrown.copy(alpha = 0.25f), RoundedCornerShape(6.dp))
+                        .padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Straighten,
+                        contentDescription = null,
+                        tint = ArkAmber,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "FIELD SCALE COMPARISON (ESTIMATED)",
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 9.sp,
+                            color = InkBrown
+                        )
+                        Text(
+                            text = "🧍 Human Survivor: 1.8m  |  🦕 ${creature.name}: ${scaleInfo}",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            color = InkBlack
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Anatomical Callout Indicators
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showAnatomicalNotes = !showAnatomicalNotes },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = "FIELD SCALE COMPARISON (ESTIMATED)",
+                        text = "SPECIMEN ANATOMICAL OBSERVATIONS",
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        color = InkBlack
+                    )
+                    Text(
+                        text = if (showAnatomicalNotes) "Hide Notes ▲" else "Show Notes ▼",
+                        fontFamily = FontFamily.Monospace,
                         fontSize = 9.sp,
                         color = InkBrown
                     )
-                    Text(
-                        text = "🧍 Human Survivor: 1.8m  |  🦕 ${creature.name}: ${scaleInfo}",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
-                        color = InkBlack
-                    )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Anatomical Callout Indicators
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showAnatomicalNotes = !showAnatomicalNotes },
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "SPECIMEN ANATOMICAL OBSERVATIONS",
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                    color = InkBlack
-                )
-                Text(
-                    text = if (showAnatomicalNotes) "Hide Notes ▲" else "Show Notes ▼",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 9.sp,
-                    color = InkBrown
-                )
-            }
-
-            AnimatedVisibility(visible = showAnatomicalNotes) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    callouts.forEach { callout ->
-                        Row(
-                            verticalAlignment = Alignment.Top,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = "• ",
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = ArkAmber,
-                                fontSize = 12.sp
-                            )
-                            Text(
-                                text = callout,
-                                fontFamily = FontFamily.SansSerif,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp,
-                                color = InkBlack
-                            )
+                AnimatedVisibility(visible = showAnatomicalNotes) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        callouts.forEach { callout ->
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "• ",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ArkAmber,
+                                    fontSize = 12.sp
+                                )
+                                Text(
+                                    text = callout,
+                                    fontFamily = FontFamily.SansSerif,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    color = InkBlack
+                                )
+                            }
                         }
                     }
                 }

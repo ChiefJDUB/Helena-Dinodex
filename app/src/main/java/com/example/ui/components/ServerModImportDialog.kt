@@ -254,7 +254,7 @@ fun ServerModImportDialog(
                 3 -> CustomDinoEntryTab(
                     onSave = { creature ->
                         onAddCustomCreature(creature)
-                        Toast.makeText(context, "Added ${creature.name} to Journal!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Added ${creature.listDisplayName()} to Journal!", Toast.LENGTH_SHORT).show()
                         onDismiss()
                     }
                 )
@@ -802,11 +802,16 @@ fun CustomDinoEntryTab(
                     val hp = baseHealth.toIntOrNull() ?: 1100
                     val torpor = baseTorpor.toIntOrNull() ?: 1500
                     val saddle = saddleLevel.toIntOrNull() ?: 65
-                    val cleanSpecies = if (species.isNotBlank()) species else "$name sp."
+                    val cleanCreatureName = CreatureEntity.formatCreatureNameWithoutMod(name, modName, isModded = true)
+                    val cleanSpecies = if (species.isNotBlank()) {
+                        CreatureEntity.formatSpeciesWithoutMod(species, modName, isModded = true)
+                    } else {
+                        "$cleanCreatureName sp."
+                    }
 
                     val entity = CreatureEntity(
-                        id = "mod_${name.lowercase().replace(" ", "_")}_${UUID.randomUUID().toString().take(4)}",
-                        name = name,
+                        id = "mod_${cleanCreatureName.lowercase().replace(" ", "_")}_${UUID.randomUUID().toString().take(4)}",
+                        name = cleanCreatureName,
                         speciesName = cleanSpecies,
                         timePeriod = "Modded Server Specimen",
                         diet = diet,

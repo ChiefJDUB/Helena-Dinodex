@@ -1,0 +1,341 @@
+﻿Birdwatcher's Collection
+Giant Spino
+  
+
+
+
+Taming Method: KO
+Drag weight: 950
+
+
+🐣Spawn Locations:
+Ext_DinoSpawnEntries_Forest
+DinoSpawnEntries_InlandWater 
+AB_DinoSpawnEntries_ElementalChamber
+DinoSpawnEntries_InlandWater_Generic 
+DinoSpawnEntries_Water_Shallow_LC 
+
+
+
+
+🔪Attacks
+* Left button: Bite, base damage 360
+Looking backwards: Tail flick, base damage 240, causing strong knockback
+* Right button: Claw attack, causing two rounds of damage, with a total base damage of 480, and accompanied by 2 layers of Bleeding from the Frightened Claw Dragon. Cannot be used while running.
+
+
+Underwater: Claw attack, dealing damage once, with a base damage of 240, and inflicting 1 layer of Bleeding on the target
+
+
+This attack type of the right button can be switched by pressing Q.
+Right button (Hold): "Accumulate power and bite, with a base damage of 500-1500, accompanied by a 50% armor piercing effect and bleeding. Cooldown is 15 seconds.".
+
+
+* Key C: Roar, consuming stamina, removing the fear effect from friendly units, and increasing attack by 10%. Cooldown: 60 seconds
+* R key: Rest, unable to move during this period. When the health value drops below 50%, the Giant Spino will recover 0.5% of its health value per second.
+* Space Bar: Stomp, consumes stamina, deals 700 base damage, inflicts area damage, knockback, and lameness, with a cooldown of 15 seconds. The cooldowns for both legs are not shared;
+* Underwater: Thrust Bite, consuming stamina, with a base damage of 800. It thrusts forward a certain distance, causing high damage to enemies on the path, and increases the damage based on the dragged weight. The cooldown is 15 seconds. If the Thrust Bite kills the target, the cooldown is immediately reset
+* Q key: Switch right-click attack type
+* Left CTRL key: Switch scale type. The types are normal, red, green, and blue. Long press to switch in reverse direction
+
+
+Giant Spinosaurus has Alpha variant. Upon defeating them, you will receive the Giant Spino Quality Saddle, its blueprint, chibi pet, and Element.
+
+
+
+
+Abilities:
+* 1. Water affinity and gain: Amphibious creatures and creatures that can accelerate while swimming around the giant Spinosaurus will have a 10% increase.
+* The Giant Spino has natural armor, with an initial armor value of 5. It adds an additional value based on the points of its own health (wild points + mutation points) divided by 2, with an upper limit of 80
+* The Giant Spino had four distinct scale patterns
+* Hardening (Red): Immune to red negative buffs, with a 40% damage reduction. Stamina consumption speed is doubled, and endurance recovery speed is reduced to 50% of the original.
+* Thorn (Green): Grants a 25% damage reflection effect against melee attacks and increases your own damage by 25%. While in this state, you cannot recover health.
+* Regeneration (Cyan): When killing aquatic creatures, restore (1% of your maximum health * the opponent's size coefficient) of health. If there is no coefficient, it defaults to 1. The maximum is 1000 points.
+* Aberrant Variant: The melee damage increase in Thorn Mode has been reduced from 25% to 10%, and it now comes with a built-in Charge Light.
+
+
+Torvosaurus
+  
+
+
+
+Introduction: Relying on its sturdy skin, powerful body, and terrifying brute force, the Barbarian King tears apart prey and overcomes difficulties. 
+
+
+🐣Spawn Locations:
+* DinoSpawnEntriesMountain 
+* SE_DinoSpawnEntriesMountain 
+* DinoSpawnEntriesRedwoods
+* Ext_DinoSpawnEntries_DesertMountain 
+* DinoSpawnEntries_Dark_Mountain 
+
+
+Drag weight: 550
+ 
+🔪Skill:
+* 1. Left-click to bite, with a base damage of 90. Eating corpses can grant a quick regeneration buff
+* 2. Right-click to bite again, dealing a basic damage of 103. Inflict a wound buff on the enemy, reducing their armor by 50% for 8 seconds. During this period, the target will continuously bleed at a rate of 2% of their health. When the Torvosaurus attacks a creature with a wound buff, it has a 15% bloodsucking effect, with a cooldown of 12 seconds. The Torvosaurus itself is immune to the wound buff
+* 3. Button C (AI Special Attack): Roar, which provides a buff to both the user and nearby allies. This buff grants a 25% increase in damage and movement speed, as well as boosts knockback resistance. It lasts for 60 seconds and requires full combat readiness to use.
+* Acquisition of Combat Readiness Bar: After being attacked or attacking other creatures, the Torvosaurus will gradually increase its combat readiness. When the combat readiness is full, the UI will turn yellow, and at this time, it can unleash a roar. After using the roar, the Torvosaurus will directly gain a "Perseverance" effect for 30 seconds. When the roulette wheel activates the AI's special attack, it will use a howl.
+* 4. X Button: Stomp, base damage 98, knocks back creatures and causes a limp effect, 10-second cooldown, requires stamina to use.
+* 5. R key: Rest, which restores 0.5% of maximum health per second, up to a maximum of 50% of maximum health.
+* 6. Left Ctrl: Turn on/off the block mode. In block mode, the Torvosaurus will receive a 20% damage reduction and the ability to turn on the spot.
+* In Parry mode, pressing R will activate the Bash skill, dealing a base damage of 52 and capable of damaging metal structures. However, it requires stamina to execute.
+* In the block mode, you can also use other skills except for resting.
+* Disengaging the block mode will cause a strong knockback with a base damage of 35.
+* Passive Skill 1: Strong Confrontation: Inflicts 15% additional damage and reduces damage taken by 15% against elite creatures, boss creatures, and creatures with a drag weight of 700 or more.
+* 2. Indomitable: When the health of the Torvosaurus drops below 25%, the "Indomitable" effect will be forcibly triggered, clearing all red negative statuses from itself, fully restoring stamina, granting immunity to numbness, and gaining a 20% increase and decrease in damage for 90 seconds. This passive ability has a 210-second cooldown, during which the "Indomitable" effect cannot be obtained through roaring. The damage reduction effect of "Indomitable" is additive to the damage reduction in sidestep mode. When the Indomitable effect is triggered, the Torvosaurus will have a glowing special effect.
+* 3. Morrison's Top Flank: Torvosaurus have a 25% damage reduction against lame targets
+Shonisaurus
+  
+
+
+
+Introduction: Relying on its sturdy skin, powerful body, and terrifying brute force, the Barbarian King tears apart prey and overcomes difficulties. 
+
+
+🐣Refresh：
+*  1、DinoSpawnEntries_DarkWater_Mosa
+
+
+Drag weight: 1500
+* comes with both regular saddle and platform saddle.
+* - Neutral temperament; will aggressively attack creatures with Drag Weight ≥ 250. Will not attack tamed Shonisaurus.
+* Taming Method
+* - Level 84
+* - Peaceful taming with Exceptional Kibble (BC Kibble)
+🔪Skill:
+1- Left Click: Bite
+* Base Damage: 76. Attacks reduce enemy armor.
+* (Same armor‑penetration effect as Amargasaurus spines)
+2- Right Click: Tail Whip
+* Base Damage: 90. Applies Trike stun/leg injury effect to creatures with Drag Weight ≤ 550.
+* - C Key (AI Special): Roar
+* Cooldown: 30s.
+* Applies Internal Bleeding to enemies within 6000 range for 10s.
+* - Every 0.5s: 0.2% of max health (damage range 20–200)
+* - Fixed 6 damage to players
+* - Damage frequency increases to every 0.25s if victim is running.
+* Shonisaurus is immune to this buff.
+3- X Key: Crush
+* Base Damage: 150.
+* Extra damage multiplier based on target Drag Weight:
+* Multiplier = 1000 / Target Drag Weight (clamped between 1× and 5×)
+4- Left Ctrl: Fear
+* Cooldown: 180s.
+* Affects creatures with Drag Weight ≤ 550 within 3000 range.
+* AI only uses this when HP < 20%.
+
+
+* Passive Effects
+* 1. Immune to Cnidaria and Electrophorus stun, and Tusoteuthis ink debuff.
+* 2. 50% weight reduction for all resources.
+* 3. Deals 50% extra damage and takes 50% less damage against Tusoteuthis and Ammonite.
+* Killing them grants an Energized buff that provides ×1.5 damage.
+* 4. Will not eat its own kibble after taming.
+* Can be force-fed or fed via creature wheel to gain the Energized buff.
+* 5. When in deep water or near the sea floor, accelerated swimming costs no Stamina.
+* (Deep water判定 same as Basilosaurus)
+* 6. Will not be targeted by wild creatures from long distance (4500+ range).
+Saurophaganax
+  
+
+
+
+Spawn Locations
+* - Other Maps: DinoSpawnEntriesMountain_Generic
+* - The Island: DinoSpawnEntriesMountain, DinoSpawnEntriesGrassland
+* - Scorched Earth: SE_DinoSpawnEntriesMountain
+* - Extinction: DinoSpawnEntries_Wasteland_North
+* - Lost Island: DinoSpawnEntries_Dark_Mountain
+
+
+Taming Method: 
+Saurophaganax can only be tranquilized and tamed while in Weakened state after blood burning.
+
+
+Attack Infos:
+* Left Click: Bite, can damage stone buildings.
+Under Bloodburn state, it has a 50% chance to do a double bite, each dealing 80% of base damage.
+
+
+
+
+*  Right Click: Axe Bite. Applies Allosaurus Bleeding buff; grants self rapid regeneration, restoring 1% maximum HP every 3 seconds for 15 seconds.
+Do higher damage without moving. Under Bloodburn state, it becomes a double bite, each strike dealing 80% of the original damage.
+​
+* C Key: Roar. Increases ally damage by 17% and reduces non-ally damage by 19%, lasting 31 seconds.
+
+
+*  R Key: Headbutt. Deals knockback and inflicts the Saurophaganax Limp debuff.
+Under Bloodburn state, unleashes a 6-hit combo with base damage of 79.
+Delivers five large-scale trampling strikes, all applying Saurophaganax Limp to targets.
+
+
+* X Key: Claw Slash. Reduces target healing effect by 37%. Able to grab and drag creatures with drag weight ≤ 250 creatures.
+  While grabbing a creature, Left Click switches to an execution attack with 250 base damage, which ignores armor and restores HP equal to 15% of damage dealt.
+  Under Bloodburn state, turns into a 3-hit combo; stationary triple strikes deal 1.6× damage, and loses the ability to grab targets.
+
+
+* Spacebar (Radial Menu): Rest
+
+
+Abilities:
+* Saurophaganax gains 23% damage reduction against all non-carnivores. Against herbivores additionally: 29% damage reduction vs creatures with drag weight ≥ 550, and 19% damage reduction vs sauropods. All reductions are calculated additively. Effective target range is expanded.
+* Saurophaganax is immune to Limp and Heal Reduction debuffs.
+* Targets inflicted with Saurophaganax Limp take an additional 25% incoming damage.
+* Gang Buff: 3 stacks grant 5% Attack and Defense each stack.
+
+
+Bloodburning Mode
+* Loses 0.5% maximum HP per second while active. Gains 35% damage boost, 25% damage reduction, 20% attack speed increase. Stamina consumption rate reduced to 50%.
+* Healing effect and movement speed increased by 50%, with added knockback resistance.
+* Wild Saurophaganax can damage metal structures. 
+* Automatically ends Bloodburning mode when HP drops below 10%.
+* Weakened duration scales with remaining Bloodburn time. Players can manually end Bloodburning to reduce HP loss and shorten Weakened duration.
+* Killing enemies during Bloodburning mode can shorten Weakened duration.
+ 
+
+
+
+
+
+
+
+
+Austroraptor
+-Spawn Locations
+* DinoSpawnEntriesSwamp
+* DinoSpawnEntriesSwamp_Generic
+* DinoSpawnEntries_Hotsprings_G_LC
+* AB_DinoSpawnEntries_TwitchFertileLand
+
+
+-Taming Method: Passive
+-Drag Weight: 250
+
+
+-Abilities:
+* -Resource conversion can be performed in its inventory.
+* -Contact with water grants the Austroraptor Wet Buff. Provides a 25% damage increase and immunity to Fire Buffs.
+
+
+-Attacks:
+* Left-click: Bite.
+* Right-click: Kick, inflicting the Deinonychus bleed effect. Wild individuals have a chance to cause a torpor effect.
+* C key: Spray water, inflicting the Scald Buff. If the targets are friendly amphibious creatures, apply the Austroraptor Wet Buff to them.
+
+
+
+
+
+
+Maip
+-Spawn Locations
+* DinoSpawnEntriesSnow
+* DinoSpawnEntriesSnow_Generic
+* AB_DinoSpawnEntries_TwitchBioLand
+* DinoSpawnEntries_TW_Mountain
+* DinoSpawnEntriesSnow_Astraeos
+
+
+-Taming Method: KO
+-Drag Weight: 500
+
+
+-Abilities:
+* At night, it becomes more aggressive. Gains the "Night Feeder" Buff, and its Torpority depletion rate is greatly increased.
+* In low-temperature environments, its movement speed is increased by 20%, and it does not consume Stamina while running.
+* Provides the rider with temperature resistance and prevents the rider from being grabbed.
+* Deals 1.5x damage to creatures facing away from it.
+* At night or in Ambush mode, it has the same cloak effect as the Megaraptor.
+* Has a Bloodbath slot that gradually increases with attacks; each 1% provides 0.25 health regeneration per second.
+
+
+-Attacks:
+* Left-click: Bite; attacks have a 5% lifesteal effect.
+* Right-click: Claw strike with 90% armor penetration. Holding the button performs continuous attacks, and after a period of time it uses a double claw strike.
+* C key: Fear, identical to Yutyrannus. Fears creatures with a Drag Weight of 250 or lower (450 at night).
+* X key: Ambush mode; reduces the aggro range at which nearby creatures actively attack you. Using it again ends this mode and grants a hunting buff.
+* Spacebar (Hold): Bloodbath Roar; restores 50 health per second and grants immunity to Bleed and some other negative Buffs.
+
+
+
+
+
+
+Dilophosaurus
+-Spawn Locations
+The Island：DinoSpawnEntriesGrassland，DinoSpawnEntriesMountain
+Aberration：AB_DinoSpawnEntries_TwitchFertileLand
+Extinction：Ext_DinoSpawnEntries_Forest
+Genesis Part 1：Gen1_Bog_Plains_DinoSpawnEntries
+Lost Colony：DinoSpawnEntries_Dark_Mountain
+Other maps：DinoSpawnEntriesGrassland_Generic、DinoSpawnEntriesMountain_Generic
+
+
+-Taming Method：Knockout
+-Drag Weigh: 300
+
+
+-Abilities
+Dilophosaurus has Venom; max Venom = (base + mutation) damage points * 20. After using a skill, Venom starts regenerating after 10s (fully restores in about 200s). Each unit of Bio Toxin consumed restores 10 Venom. Self has 75% weight reduction for Bio Toxin and 5x extended spoil time.
+
+
+-Attacks
+* -LMB：Bite. Inflicts Deadly Venom debuff. Attacks extend its duration, up to 30s. Self-immune. Harvesting corpses grants Rapid Regeneration and extra Bio Toxin equal to 10% of Raw Meat harvested.
+·Deadly Venom: ramps over time; after 20s reaches max effect: (50 base HP * Melee Damage Multiplier) drain per second and -50% armor. Each Dilophosaurus hit on a target affected by max-effect Deadly Venom grants self Rapid Regeneration.
+
+
+* -RMB：Spits venom, costs 25 Dilo Venom.
+·Instantly inflicts Torpor equal to 200% of damage; over 5s, inflicts additional Torpor equal to 350% of damage.
+·Applies 10s Sense Loss debuff: -75% movement speed.
+·Hitting conscious creatures reduces their Food by 100.
+
+
+* C：Roar. Applies Parasaur Fear debuff to other-tribe creatures within radius 3000 with Drag Weight ≤300. Fear effect has a 45s CD; roar has no effect during CD.
+
+
+* -LeftCtrl (Hold): toggles Crouch mode; off by default.
+·When enabled: reduced enemy aggro toward self, -20% movement speed, knockback immunity. RMB venom spit becomes a double shot.
+
+
+* -X: Predator Vision
+* -O: Summon Illusion; costs 50 + 10% max Dilo Venom.
+
+
+·Dilophosaurus Illusion: inherits 50% of the original's stats; disappears after 60s.
+·Only uses a bite with no effects,
+·Against creatures affected by Deadly Venom: 1.5x damage bonus and 75% damage reduction.
+·Gang bonus: each stack grants +17.5% damage and +7.5% damage reduction; stacks up to 4.
+
+
+Code：
+Giant Spino：
+cheat spawndino "Blueprint'/BirdwatcherCollection/GiantSpino/GiantSpino_Character_BP_BC.GiantSpino_Character_BP_BC'" 200 0 0 150
+cheat spawndino "Blueprint'/BirdwatcherCollection/GiantSpino/GiantSpino_Character_BP_BC_Alpha.GiantSpino_Character_BP_BC_Alpha'" 200 0 0 150
+
+
+Torvosaurus：
+cheat spawndino "Blueprint'/BirdwatcherCollection/Torvosaurus/Torvosaurus_Character_BP_BC.Torvosaurus_Character_BP_BC'" 200 0 0 150
+cheat spawndino "Blueprint'/BirdwatcherCollection/Torvosaurus/Alpha/Torvosaurus_Character_BP_BC_Alpha.Torvosaurus_Character_BP_BC_Alpha'" 200 0 0 150
+
+
+Shonisaurus:
+cheat spawndino "Blueprint'/BirdwatcherCollection/Shonisaurus/Shonisaurus_Character_BP_BC.Shonisaurus_Character_BP_BC'" 200 0 0 150
+cheat spawndino "Blueprint'/BirdwatcherCollection/Shonisaurus/Alpha/Shonisaurus_Character_BP_BC_Alpha.Shonisaurus_Character_BP_BC_Alpha'" 200 0 0 150
+
+
+Maip:
+cheat spawndino "Blueprint'/BirdwatcherCollection/Maip/Maip_Character_BP_BC.Maip_Character_BP_BC'" 200 0 0 150
+cheat spawndino "Blueprint'/BirdwatcherCollection/Maip/Alpha/Maip_Character_BP_BC_Alpha.Maip_Character_BP_BC_Alpha'" 200 0 0 150
+
+
+Dilophosaurus:
+cheat spawndino "Blueprint'/BirdwatcherCollection/Dilophosaurus/Dilophosaurus_Character_BP_BC.Dilophosaurus_Character_BP_BC'" 200 0 0 150
+cheat spawndino "Blueprint'/BirdwatcherCollection/Dilophosaurus/Alpha/Dilophosaurus_Character_BP_BC_Alpha.Dilophosaurus_Character_BP_BC_Alpha'" 200 0 0 150
+
+
+Austroraptor:
+cheat spawndino "Blueprint'/BirdwatcherCollection/Austroraptor/Austroraptor_Character_BP_BC.Austroraptor_Character_BP_BC'" 200 0 0 150
+cheat spawndino "Blueprint'/BirdwatcherCollection/Austroraptor/Alpha/Austroraptor_Character_BP_BC_Alpha.Austroraptor_Character_BP_BC_Alpha'" 200 0 0 150

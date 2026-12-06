@@ -9,15 +9,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -27,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +42,7 @@ import com.example.ui.theme.HealthColor
 import com.example.ui.theme.InkBlack
 import com.example.ui.theme.InkBrown
 import com.example.ui.theme.InkFaded
+import com.example.ui.theme.JournalLeatherDark
 import com.example.ui.theme.MeleeColor
 import com.example.ui.theme.ParchmentLight
 import com.example.ui.theme.ParchmentTan
@@ -48,8 +54,11 @@ import com.example.ui.theme.WeightColor
 @Composable
 fun DossierStatsCard(
     creature: CreatureEntity,
+    onOpenCreateDossier: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val isBlank = creature.isBlankDossier()
+
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -73,7 +82,11 @@ fun DossierStatsCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "SPECIMEN BASE ATTRIBUTES (LVL 1)",
+                    text = if (isBlank) {
+                        "BASE ATTRIBUTES & SADDLE — BLANK DOSSIER"
+                    } else {
+                        "SPECIMEN BASE ATTRIBUTES (LVL 1)"
+                    },
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
@@ -83,18 +96,70 @@ fun DossierStatsCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Stat Bars
-            StatBarRow("HEALTH", creature.baseHealth, 2000, HealthColor)
-            Spacer(modifier = Modifier.height(6.dp))
-            StatBarRow("STAMINA", creature.baseStamina, 600, StaminaColor)
-            Spacer(modifier = Modifier.height(6.dp))
-            StatBarRow("WEIGHT", creature.baseWeight, 1000, WeightColor)
-            Spacer(modifier = Modifier.height(6.dp))
-            StatBarRow("MELEE BASE", creature.baseMelee, 100, MeleeColor)
-            Spacer(modifier = Modifier.height(6.dp))
-            StatBarRow("BASE TORPOR", creature.baseTorpor, 3000, TorporColor)
-            Spacer(modifier = Modifier.height(6.dp))
-            StatBarRow("FOOD", creature.baseFood, 5000, InkBrown)
+            if (isBlank) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ParchmentLight.copy(alpha = 0.90f), RoundedCornerShape(6.dp))
+                        .border(1.5.dp, ArkAmber.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
+                        .padding(12.dp)
+                        .testTag("stats_blank_dossier_notice")
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Base stats, saddle engram level, harvesting proficiency, and Dododex knockout targets have not been documented for ${creature.listDisplayName()} yet.",
+                            fontSize = 12.sp,
+                            color = InkBlack,
+                            lineHeight = 18.sp
+                        )
+                        Text(
+                            text = "Photo / Info Source: Wikipedia (Mod release & documentation TBD)",
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = InkBrown
+                        )
+                        if (onOpenCreateDossier != null) {
+                            Button(
+                                onClick = onOpenCreateDossier,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ArkAmber,
+                                    contentColor = JournalLeatherDark
+                                ),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("stats_create_dossier_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = "Create Dossier",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "CREATE DOSSIER",
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                // Stat Bars
+                StatBarRow("HEALTH", creature.baseHealth, 2000, HealthColor)
+                Spacer(modifier = Modifier.height(6.dp))
+                StatBarRow("STAMINA", creature.baseStamina, 600, StaminaColor)
+                Spacer(modifier = Modifier.height(6.dp))
+                StatBarRow("WEIGHT", creature.baseWeight, 1000, WeightColor)
+                Spacer(modifier = Modifier.height(6.dp))
+                StatBarRow("MELEE BASE", creature.baseMelee, 100, MeleeColor)
+                Spacer(modifier = Modifier.height(6.dp))
+                StatBarRow("BASE TORPOR", creature.baseTorpor, 3000, TorporColor)
+                Spacer(modifier = Modifier.height(6.dp))
+                StatBarRow("FOOD", creature.baseFood, 5000, InkBrown)
 
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -396,6 +461,7 @@ fun DossierStatsCard(
                         }
                     }
                 }
+            }
             }
         }
     }

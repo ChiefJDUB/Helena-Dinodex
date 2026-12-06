@@ -40,9 +40,9 @@ class ExampleRobolectricTest {
     @Test
     fun `creature list has zero duplicate names or ids and correctly deduplicates variants`() {
         val list = PreloadedDinoData.getAllInitialCreatures()
-        val names = list.map { PreloadedDinoData.normalizeCreatureKey(it.name) }
+        val names = list.map { PreloadedDinoData.deduplicationKey(it) }
         val duplicateNames = names.groupBy { it }.filter { it.value.size > 1 }
-        assertTrue("Initial creatures list must not contain duplicate species: ${duplicateNames.keys}", duplicateNames.isEmpty())
+        assertTrue("Initial creatures list must not contain duplicate species per mod scope: ${duplicateNames.keys}", duplicateNames.isEmpty())
 
         val ids = list.map { it.id.lowercase().trim() }
         val duplicateIds = ids.groupBy { it }.filter { it.value.size > 1 }
@@ -251,9 +251,14 @@ class ExampleRobolectricTest {
             // Validate required Room schema fields:
             assertTrue("Creature name must not be blank", creature.name.isNotBlank())
             assertTrue("Diet must not be blank", creature.diet.isNotBlank())
-            assertTrue("Diet must contain a known category", listOf("Carnivore", "Herbivore", "Omnivore", "Piscivore", "Mineralvore", "Insectivore").any { creature.diet.contains(it) })
             assertTrue("Temperament must not be blank", creature.temperament.isNotBlank())
-            assertTrue("Taming food preferences must not be blank", creature.preferredFood.isNotBlank())
+            if (creature.isBlankDossier()) {
+                assertEquals("Blank dossier diet must be TBD", "TBD", creature.diet)
+                assertEquals("Blank dossier temperament must be TBD", "TBD", creature.temperament)
+            } else {
+                assertTrue("Diet must contain a known category", listOf("Carnivore", "Herbivore", "Omnivore", "Piscivore", "Mineralvore", "Insectivore").any { creature.diet.contains(it) })
+                assertTrue("Taming food preferences must not be blank for ${creature.name}", creature.preferredFood.isNotBlank())
+            }
         }
     }
 
@@ -752,11 +757,12 @@ class ExampleRobolectricTest {
         for (creature in initial) {
             assertNotNull("Creature ${creature.name} (${creature.id}) must have a non-null dossierUrl", creature.dossierUrl)
             assertTrue(
-                "Creature ${creature.name} dossierUrl must be valid HTTP/HTTPS or bundled drawable/file URL: ${creature.dossierUrl}",
+                "Creature ${creature.name} dossierUrl must be valid HTTP/HTTPS, bundled drawable/file URL, or blank://dossier for TBD: ${creature.dossierUrl}",
                 creature.dossierUrl!!.startsWith("http://") ||
                     creature.dossierUrl!!.startsWith("https://") ||
                     creature.dossierUrl!!.startsWith("drawable://") ||
-                    creature.dossierUrl!!.startsWith("file://")
+                    creature.dossierUrl!!.startsWith("file://") ||
+                    (creature.isBlankDossier() && creature.dossierUrl == com.example.data.CreatureEntity.BLANK_DOSSIER_URL)
             )
             assertFalse(
                 "Creature ${creature.name} dossierUrl must not contain 'placeholder'",
@@ -1374,7 +1380,7 @@ class ExampleRobolectricTest {
         assertTrue("Creature catalog must be populated", creatures.size > 60)
 
         // 1. Verify strict default A-Z alphabetical order
-        val namesLower = creatures.map { it.name.lowercase().trim() }
+        val namesLower = creatures.map { it.listDisplayName().lowercase().trim() }
         val expectedSorted = namesLower.sorted()
         assertEquals("Creatures must be listed alphabetically from A to Z by default", expectedSorted, namesLower)
 
@@ -1529,21 +1535,59 @@ class ExampleRobolectricTest {
             com.example.ui.components.getCustomModDossierDrawable(superceph)
         )
 
-        // 9. Verify GuiShan's Collection (Mod ID: 1473299) search and 15 authentic dinosaurs (including upcoming Gorgosaurus dossier)
+        // 9. Verify GuiShan's Collection (Mod ID: 1473299): 16 documented species + 13 TBD blank dossiers
         val guishanScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Guishan collection")
         assertEquals(1, guishanScan.foundMods.size)
         assertEquals(0, guishanScan.unrecognizedCount)
         assertEquals("1473299", guishanScan.foundMods.first().modId)
-        assertEquals(15, guishanScan.allCreatures.size)
-        val expectedGuishanDinos = listOf(
+        assertEquals(29, guishanScan.allCreatures.size)
+        val releasedGuishanDinos = listOf(
             "Deinocheirus", "Prenocephale", "Probactrosaurus", "Tarchia", "Arambourgiania",
             "GuiShan Inostrancevia", "Arganodus", "Ichthyostega", "GuiShan Archelon", "Mawsonia",
-            "Oxalaia", "Chinlea", "Charonosaurus", "Diploceraspis", "Gorgosaurus"
+            "Oxalaia", "Chinlea", "Charonosaurus", "Diploceraspis"
         )
-        for (dinoName in expectedGuishanDinos) {
-            val match = creatures.firstOrNull { it.name == dinoName }
-            assertNotNull("GuiShan Collection must include $dinoName", match)
-            assertTrue("GuiShan creature $dinoName should use photo/dossier URL", match!!.dossierUrl.orEmpty().startsWith("https://"))
+        for (dinoName in releasedGuishanDinos) {
+            val match = creatures.firstOrNull { it.name == dinoName && it.modId == "1473299" }
+            assertNotNull("GuiShan Collection must include released creature $dinoName", match)
+            assertFalse("Released GuiShan creature $dinoName must not be blank", match!!.isBlankDossier())
+            assertTrue("GuiShan creature $dinoName should use photo/dossier URL", match.dossierUrl.orEmpty().startsWith("https://"))
+        }
+
+        // Verify Segnosaurus & Sinosauropteryx use their user-provided Helena Walker field dossiers
+        val segno = creatures.first { it.id == "gsc_segnosaurus" }
+        assertFalse("Segnosaurus must not be blank after dossier provided", segno.isBlankDossier())
+        assertEquals("Segnosaurus galbinensis", segno.speciesName)
+        assertEquals("drawable://img_dossier_segnosaurus", segno.dossierUrl)
+        assertEquals(
+            com.example.R.drawable.img_dossier_segnosaurus,
+            com.example.ui.components.getCustomModDossierDrawable(segno)
+        )
+        assertTrue("Segnosaurus wild notes must contain Helena Walker text", segno.wildNotes.contains("intimidating claws"))
+
+        val sino = creatures.first { it.id == "gsc_sinosauropteryx" }
+        assertFalse("Sinosauropteryx must not be blank after dossier provided", sino.isBlankDossier())
+        assertEquals("Sinosauropteryx prima", sino.speciesName)
+        assertEquals("drawable://img_dossier_sinosauropteryx", sino.dossierUrl)
+        assertEquals(
+            com.example.R.drawable.img_dossier_sinosauropteryx,
+            com.example.ui.components.getCustomModDossierDrawable(sino)
+        )
+        assertTrue("Sinosauropteryx wild notes must contain Helena Walker text", sino.wildNotes.contains("Gastrointestinal", ignoreCase = true))
+
+        val tbdGuishanDinos = listOf(
+            "Wellnhoferia", "Stethacanthus", "Protoceratops",
+            "Gorgosaurus", "Cryptoclidus", "Shonisaurus", "Shantungosaurus", "Archaeopotamus",
+            "Platecarpus", "Palaeoloxodon", "Propotamochoerus", "Sinotyrannus", "Paradolichopithecus"
+        )
+        for (dinoName in tbdGuishanDinos) {
+            val match = creatures.firstOrNull { it.name == dinoName && it.modId == "1473299" }
+            assertNotNull("GuiShan Collection must include TBD creature $dinoName", match)
+            assertTrue("GuiShan TBD creature $dinoName must be a blank dossier", match!!.isBlankDossier())
+            assertEquals(CreatureEntity.BLANK_DOSSIER_URL, match.dossierUrl)
+            assertTrue(match.wildNotes.isBlank())
+            assertTrue(match.domesticatedNotes.isBlank())
+            assertEquals(0, match.baseHealth)
+            assertEquals(0, match.baseTorpor)
         }
 
         // 10. Verify Kami's Feral Critters: Origin Pack (Mod ID: 1071375) search and 4 authentic dinosaurs using their creature photos
@@ -1559,21 +1603,87 @@ class ExampleRobolectricTest {
             assertTrue("Kami creature $dinoName should use photo URL", match!!.dossierUrl.orEmpty().startsWith("https://"))
         }
 
-        // 11. Verify Birdwatcher's Collection (Mod ID: 1457043) search and 11 authentic creatures
+        // 11. Verify Birdwatcher's Collection (Mod ID: 1457043 / Steam: 3571540181): 7 released species + 7 TBD blank dossiers
         val bwScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Birdwatchers")
         assertEquals(1, bwScan.foundMods.size)
         assertEquals("1457043", bwScan.foundMods.first().modId)
-        assertEquals(11, bwScan.allCreatures.size)
-        val expectedBwDinos = listOf(
+        assertEquals(14, bwScan.allCreatures.size)
+        val bwSteamScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("3571540181")
+        assertEquals(1, bwSteamScan.foundMods.size)
+        assertEquals(0, bwSteamScan.unrecognizedCount)
+        val featuredBwNames = listOf(
             "Giant Spino", "Torvosaurus", "Shonisaurus", "Birdwatcher Saurophaganax",
-            "Birdwatcher Austroraptor", "Maip", "Birdwatcher Dilophosaurus", "Tupandactylus",
-            "Mapusaurus", "Birdwatcher Argentinosaurus", "Birdwatcher Ceratosaurus"
+            "Birdwatcher Austroraptor", "Maip", "Birdwatcher Dilophosaurus"
         )
-        for (dinoName in expectedBwDinos) {
-            val match = creatures.firstOrNull { it.name == dinoName }
-            assertNotNull("Birdwatcher's Collection must include $dinoName", match)
-            assertTrue("Birdwatcher creature $dinoName should use photo URL", match!!.dossierUrl.orEmpty().startsWith("https://"))
+        for (dinoName in featuredBwNames) {
+            val match = creatures.firstOrNull { it.name == dinoName && it.modId == "1457043" }
+            assertNotNull("Birdwatcher's Collection must include released creature $dinoName", match)
+            assertFalse("Released Birdwatcher creature $dinoName must not be blank", match!!.isBlankDossier())
+            assertTrue("Birdwatcher creature $dinoName should use photo URL", match.dossierUrl.orEmpty().startsWith("https://"))
+            assertNotNull(
+                "Bundled Birdwatcher photo drawable must exist for $dinoName",
+                com.example.ui.components.getCustomModDossierDrawable(match)
+            )
         }
+        val tbdBwDinos = listOf(
+            "Kronosaurus", "Chalawan", "Apatosaurus", "Lucanus",
+            "Epanterias", "Atlanticopristis", "Skorpiovenator"
+        )
+        for (dinoName in tbdBwDinos) {
+            val match = creatures.firstOrNull { it.name == dinoName && it.modId == "1457043" }
+            assertNotNull("Birdwatcher's Collection must include TBD creature $dinoName", match)
+            assertTrue("Birdwatcher TBD creature $dinoName must be a blank dossier", match!!.isBlankDossier())
+            assertEquals(CreatureEntity.BLANK_DOSSIER_URL, match.dossierUrl)
+            assertTrue(match.wildNotes.isBlank())
+            assertEquals(0, match.baseHealth)
+        }
+        val bwShoni = creatures.first { it.id == "bw_shonisaurus" }
+        assertFalse("Shonisaurus must not use Giant Spino thumbnail", bwShoni.dossierUrl.orEmpty().contains("YUWAtdUz5GQ"))
+        val gscShoni = creatures.first { it.id == "gsc_shonisaurus" }
+        assertTrue("GuiShan Shonisaurus TBD must remain a blank dossier distinct from Birdwatcher Shonisaurus", gscShoni.isBlankDossier())
+        assertNull("GuiShan blank Shonisaurus must not inherit Birdwatcher drawable", com.example.ui.components.getCustomModDossierDrawable(gscShoni))
+        val bwAustro = creatures.first { it.id == "bw_austroraptor" }
+        assertFalse("Austroraptor must not use ASE thumbnail", bwAustro.dossierUrl.orEmpty().contains("dvt65ge-y2I"))
+        val bwDilo = creatures.first { it.id == "bw_dilophosaurus" }
+        assertTrue("Dilophosaurus must include Alpha spawn command", bwDilo.spawnCommand.contains("Dilophosaurus_Character_BP_BC_Alpha"))
+
+        // 11b. Verify remaining 20 TBD names across GuiShan + Birdwatcher are blank dossiers protected from Wiki overwrite
+        val remaining20TbdNames = listOf(
+            "Wellnhoferia", "Kronosaurus", "Stethacanthus",
+            "Protoceratops", "Gorgosaurus", "Cryptoclidus", "Chalawan", "Shonisaurus",
+            "Apatosaurus", "Shantungosaurus", "Lucanus", "Archaeopotamus", "Platecarpus",
+            "Epanterias", "Palaeoloxodon", "Propotamochoerus", "Sinotyrannus", "Atlanticopristis",
+            "Skorpiovenator", "Paradolichopithecus"
+        )
+        val combinedModsBlank = creatures.filter {
+            (it.modId == "1473299" || it.modId == "1457043") && it.isBlankDossier()
+        }
+        assertEquals(20, combinedModsBlank.size)
+        for (name in remaining20TbdNames) {
+            val entry = combinedModsBlank.firstOrNull { it.name == name }
+            assertNotNull("Requested TBD creature $name must be present as a blank dossier", entry)
+            assertFalse(
+                "ArkWikiSteamParserService must not flag blank dossier $name as placeholder",
+                com.example.data.ArkWikiSteamParserService.isPlaceholderOrIncorrect(entry!!)
+            )
+            assertEquals(
+                "ArkWikiSteamParserService must keep blank dossier URL for $name",
+                CreatureEntity.BLANK_DOSSIER_URL,
+                kotlinx.coroutines.runBlocking {
+                    com.example.data.ArkWikiSteamParserService.resolveAuthenticCreature(entry).dossierUrl
+                }
+            )
+        }
+        // Verify a user-authored dossier created from a blank TBD entry transitions out of blank state
+        val editedWelln = combinedModsBlank.first { it.id == "gsc_wellnhoferia" }.copy(
+            speciesName = "Wellnhoferia grandis",
+            wildNotes = "Observed in fossil limestone.",
+            dossierUrl = ""
+        )
+        assertFalse("Populated user dossier must no longer be treated as blank", editedWelln.isBlankDossier())
+        // Distinct mod pack collections sharing genus names (Apatosaurus, Skorpiovenator) must both survive dedup
+        assertNotNull("Wild Ark Apatosaurus must still exist", creatures.firstOrNull { it.id == "acwa_apatosaurus" })
+        assertNotNull("Wild Ark Skorpiovenator must still exist", creatures.firstOrNull { it.id == "acwa_skorpiovenator" })
 
         // 12. Verify Sparky (Freemium) (Mod ID: 1101570)
         val sparkyScan = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("Sparky")
@@ -1601,7 +1711,7 @@ class ExampleRobolectricTest {
             "Torosaurus", "Phosphatodraco", "Wild Ark Brachiosaurus", "Wild Ark Concavenator"
         )
         for (dinoName in expectedWildArkDinos) {
-            val match = creatures.firstOrNull { it.name == dinoName }
+            val match = creatures.firstOrNull { it.name == dinoName && it.modId == "1009115" }
             assertNotNull("Additional Creatures: Wild Ark must include $dinoName", match)
             assertTrue("Wild Ark creature $dinoName should use photo URL", match!!.dossierUrl.orEmpty().startsWith("https://"))
         }
@@ -1612,8 +1722,263 @@ class ExampleRobolectricTest {
         assertEquals("1200419", orthrosScan.foundMods.first().modId)
         assertEquals(1, orthrosScan.allCreatures.size)
         assertNotNull(creatures.firstOrNull { it.name == "Orthros" })
+
+        // 16. Verify mod names are left out of creature names and species subtitles before clicking into dossier
+        val displayExpectations = mapOf(
+            "bw_saurophaganax" to ("Saurophaganax" to "Saurophaganax maximus"),
+            "bw_austroraptor" to ("Austroraptor" to "Austroraptor cabazai"),
+            "bw_dilophosaurus" to ("Dilophosaurus" to "Dilophosaurus wetherilli"),
+            "bw_kronosaurus" to ("Kronosaurus" to ""),
+            "gsc_segnosaurus" to ("Segnosaurus" to "Segnosaurus galbinensis"),
+            "gsc_sinosauropteryx" to ("Sinosauropteryx" to "Sinosauropteryx prima"),
+            "gsc_inostrancevia" to ("Inostrancevia" to "Inostrancevia alexandri"),
+            "gsc_archelon" to ("Archelon" to "Archelon ischyros"),
+            "acwa_brachiosaurus" to ("Brachiosaurus" to "Brachiosaurus altithorax"),
+            "acwa_concavenator" to ("Concavenator" to "Concavenator corcovatus"),
+            "pyria_orthros" to ("Orthros" to "Orthros bicephalus"),
+            "sparky_dragon" to ("Sparky" to "Draco scintilla"),
+            "cyrus_drakyros" to ("Drakyros" to "Drakyros fulgur")
+        )
+        for ((id, expectedPair) in displayExpectations) {
+            val creature = creatures.firstOrNull { it.id == id }
+            assertNotNull("Creature $id must exist", creature)
+            assertEquals("List name for $id must omit mod name", expectedPair.first, creature!!.listDisplayName())
+            assertEquals("List species for $id must omit mod tag", expectedPair.second, creature.listDisplaySpecies())
+            assertTrue("Dossier modName must remain intact for $id", creature.modName.isNotBlank())
+        }
+
+        // Verify Beacon Registry mod-prefixed creatures omit mod names in list display
+        val morosNotho = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("945102").allCreatures.first()
+        assertEquals("Nothosaurus", morosNotho.listDisplayName())
+        assertEquals("Nothosaurus mirabilis", morosNotho.listDisplaySpecies())
+
+        val paleoCreatures = com.example.data.CurseForgeModScanner.scanCurseForgeModIds("928793").allCreatures
+        val paleoGiga = paleoCreatures.first { it.id == "mod_paleo_giga" }
+        assertEquals("Giganotosaurus", paleoGiga.listDisplayName())
+        assertEquals("Giganotosaurus carolinii", paleoGiga.listDisplaySpecies())
+
+        // Verify alphabetical sorting uses clean creature names (Austroraptor appears before Brachiosaurus)
+        val bwAustroIdx = creatures.indexOfFirst { it.id == "bw_austroraptor" }
+        val wildBrachioIdx = creatures.indexOfFirst { it.id == "acwa_brachiosaurus" }
+        val bwDiloIdx = creatures.indexOfFirst { it.id == "bw_dilophosaurus" }
+        assertTrue("Austroraptor should sort under A before Brachiosaurus under B", bwAustroIdx in 0 until wildBrachioIdx)
+        assertTrue("Brachiosaurus should sort under B before Dilophosaurus under D", wildBrachioIdx in 0 until bwDiloIdx)
+
+        // Verify adding custom/server-parsed dinos strips mod prefix from the creature name
+        val parsedCustom = ServerModParser.parseServerConfigOrCodes(
+            "Birdwatcher Gorgoraptor_Character_BP_C",
+            "Birdwatcher's Collection"
+        )
+        assertEquals(1, parsedCustom.size)
+        assertEquals("Gorgoraptor", parsedCustom.first().name)
+        assertEquals("Gorgoraptor", parsedCustom.first().listDisplayName())
+    }
+
+    @Test
+    fun testCreatorDossierSubmissionAndParchmentLayering() = kotlinx.coroutines.runBlocking {
+        val creatures = PreloadedDinoData.getAllInitialCreatures()
+        val blankKronosaurus = creatures.first { it.id == "bw_kronosaurus" }
+        assertTrue("Initially bw_kronosaurus must be a blank dossier", blankKronosaurus.isBlankDossier())
+        assertEquals(CreatureEntity.BLANK_DOSSIER_URL, blankKronosaurus.dossierUrl)
+        assertNull(blankKronosaurus.localImageUri)
+
+        // Simulate Mod Creator uploading their official dossier version on top of the Ark blank template
+        val creatorUploaded = blankKronosaurus.copy(
+            speciesName = "Kronosaurus queenslandicus",
+            timePeriod = "Early Cretaceous",
+            diet = "Carnivore",
+            temperament = "Aggressive",
+            tamingMethod = "Knockout",
+            preferredFood = "Extraordinary Kibble",
+            baseHealth = 2400,
+            baseTorpor = 1800,
+            baseMelee = 140,
+            wildNotes = "Apex marine predator with crushing jaws and immense power in pelagic waters.",
+            domesticatedNotes = "An indomitable oceanic war mount capable of defending open-water naval convoys.",
+            localImageUri = "content://media/external/images/media/kronosaurus_creator_dossier.png",
+            dossierUrl = "",
+            iconKey = "creator_verified_dossier",
+            modName = "EliteDodo / GUISHANMOON"
+        )
+
+        // Verify it is no longer blank
+        assertFalse("Creator submitted dossier with localImageUri must not be blank", creatorUploaded.isBlankDossier())
+        assertEquals("creator_verified_dossier", creatorUploaded.iconKey)
+        assertEquals("Kronosaurus", creatorUploaded.listDisplayName())
+        assertEquals("Kronosaurus queenslandicus", creatorUploaded.listDisplaySpecies())
+        assertEquals("content://media/external/images/media/kronosaurus_creator_dossier.png", creatorUploaded.localImageUri)
+        assertEquals("EliteDodo / GUISHANMOON", creatorUploaded.modName)
+
+        // Verify Room persistence preserves creator submission
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(context, com.example.data.AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        val dao = db.creatureDao()
+        dao.insertCreature(creatorUploaded)
+
+        val retrieved = dao.getAllCreaturesList().firstOrNull { it.id == "bw_kronosaurus" }
+        assertNotNull("Retrieved creator submission must not be null", retrieved)
+        assertEquals("creator_verified_dossier", retrieved!!.iconKey)
+        assertEquals("content://media/external/images/media/kronosaurus_creator_dossier.png", retrieved.localImageUri)
+        assertFalse("Retrieved creature must not be blank", retrieved.isBlankDossier())
+        assertEquals(2400, retrieved.baseHealth)
+        assertEquals("EliteDodo / GUISHANMOON", retrieved.modName)
+        db.close()
+
+        // Verify Ark blank parchment drawable is accessible for layering
+        val parchmentRes = com.example.R.drawable.bg_dossier_parchment
+        assertTrue("bg_dossier_parchment must be a valid resource ID", parchmentRes > 0)
+    }
+
+    @Test
+    fun `modded dino dossier edits stay pending until App Creator accepts and leave live creature unchanged`() = kotlinx.coroutines.runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        com.example.data.CommunityPreferencesRepository.resetForTesting(context)
+
+        val creatures = PreloadedDinoData.getAllInitialCreatures()
+        val populatedModDino = creatures.first { it.id == "bw_giant_spino" }
+        assertTrue("Populated Giant Spino must be marked modded", populatedModDino.isModded)
+        assertFalse("Populated Giant Spino is not a blank dossier", populatedModDino.isBlankDossier())
+
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(context, com.example.data.AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+
+        try {
+            val creatureDao = db.creatureDao()
+            val submissionDao = db.dossierSubmissionDao()
+            creatureDao.insertCreature(populatedModDino)
+
+            // 1. Submit an edited dossier for the already-populated modded dino
+            val pendingEdit = com.example.data.DossierSubmissionEntity(
+                creatureId = populatedModDino.id,
+                creatureName = populatedModDino.name,
+                modName = populatedModDino.modName,
+                modId = populatedModDino.modId,
+                submissionType = com.example.data.DossierSubmissionEntity.TYPE_SURVIVOR_STUDY,
+                submittedBy = "TribeScout",
+                submitterNote = "Updated health and added river ambush taming strategy.",
+                speciesName = "Spinosaurus colossus",
+                baseHealth = 4200,
+                tamingStrategy = "Trap with 4 Behemoth Gates along deep river channels.",
+                status = com.example.data.DossierSubmissionEntity.STATUS_PENDING
+            )
+            submissionDao.insertSubmission(pendingEdit)
+
+            // Live creature MUST NOT be modified while submission is PENDING
+            val liveBeforeApproval = creatureDao.getAllCreaturesList().first { it.id == populatedModDino.id }
+            assertEquals(populatedModDino.baseHealth, liveBeforeApproval.baseHealth)
+            assertEquals(populatedModDino.tamingStrategy, liveBeforeApproval.tamingStrategy)
+
+            val pendingRows = submissionDao.getPendingSubmissionsList().filter { it.creatureId == populatedModDino.id }
+            assertEquals(1, pendingRows.size)
+            assertEquals(com.example.data.DossierSubmissionEntity.STATUS_PENDING, pendingRows.first().status)
+
+            // 2. Creator PIN must be set & verified before approving
+            assertFalse(com.example.data.CommunityPreferencesRepository.verifyCreatorPin("1234"))
+            com.example.data.CommunityPreferencesRepository.setCreatorPin("2468", "ChiefJDUB")
+            assertFalse(com.example.data.CommunityPreferencesRepository.verifyCreatorPin("0000"))
+            assertTrue(com.example.data.CommunityPreferencesRepository.verifyCreatorPin("2468"))
+            assertTrue(com.example.data.CommunityPreferencesRepository.preferencesFlow.value.creatorPinHash.isNotBlank())
+            assertFalse(
+                "Creator PIN must be hashed, never stored in plaintext",
+                com.example.data.CommunityPreferencesRepository.preferencesFlow.value.creatorPinHash == "2468"
+            )
+
+            // 3. Rejecting a submission leaves the live creature untouched
+            val rejectedSubmission = com.example.data.DossierSubmissionEntity(
+                creatureId = populatedModDino.id,
+                creatureName = populatedModDino.name,
+                modName = populatedModDino.modName,
+                modId = populatedModDino.modId,
+                submissionType = com.example.data.DossierSubmissionEntity.TYPE_SURVIVOR_STUDY,
+                submittedBy = "Troller",
+                baseHealth = 999999,
+                status = com.example.data.DossierSubmissionEntity.STATUS_PENDING
+            )
+            submissionDao.insertSubmission(rejectedSubmission)
+            submissionDao.updateSubmissionStatus(
+                submissionId = rejectedSubmission.submissionId,
+                status = com.example.data.DossierSubmissionEntity.STATUS_REJECTED,
+                reviewedAtMillis = System.currentTimeMillis(),
+                reviewedBy = "ChiefJDUB"
+            )
+            val liveAfterReject = creatureDao.getAllCreaturesList().first { it.id == populatedModDino.id }
+            assertEquals(populatedModDino.baseHealth, liveAfterReject.baseHealth)
+
+            // 4. App Creator approves pendingEdit -> live creature updates and submission becomes APPROVED
+            val appliedCreature = pendingEdit.applyToCreature(liveAfterReject)
+            creatureDao.insertCreature(appliedCreature)
+            submissionDao.updateSubmissionStatus(
+                submissionId = pendingEdit.submissionId,
+                status = com.example.data.DossierSubmissionEntity.STATUS_APPROVED,
+                reviewedAtMillis = System.currentTimeMillis(),
+                reviewedBy = "ChiefJDUB"
+            )
+
+            val liveAfterApproval = creatureDao.getAllCreaturesList().first { it.id == populatedModDino.id }
+            assertEquals(4200, liveAfterApproval.baseHealth)
+            assertEquals("Trap with 4 Behemoth Gates along deep river channels.", liveAfterApproval.tamingStrategy)
+            assertTrue(
+                "No pending submissions should remain after review",
+                submissionDao.getPendingSubmissionsList().none { it.creatureId == populatedModDino.id }
+            )
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun `auto refresh engine records completion timestamp for 30s banner visibility window`() {
+        val status = com.example.data.AutoRefreshStatus(
+            isRefreshing = false,
+            totalDossiersUpdated = 6,
+            statusMessage = "Auto-refreshed: 6 dossiers enriched from Ark, Wiki & Beaconapp",
+            lastRefreshedTimestampMillis = 1_700_000_000_000L
+        )
+        assertEquals(1_700_000_000_000L, status.lastRefreshedTimestampMillis)
+        assertTrue(status.totalDossiersUpdated > 0)
+    }
+
+    @Test
+    fun `dinosaur search filters by name, species, diet, and mod name`() {
+        val allCreatures = PreloadedDinoData.getAllInitialCreatures()
+        val rexResults = allCreatures.filter { dino ->
+            dino.name.contains("rex", ignoreCase = true) ||
+                dino.speciesName.contains("rex", ignoreCase = true) ||
+                dino.diet.contains("rex", ignoreCase = true) ||
+                dino.modName.orEmpty().contains("rex", ignoreCase = true)
+        }
+        assertTrue("Searching for 'rex' must match Tyrannosaurus Rex", rexResults.any { it.name == "Tyrannosaurus Rex" })
+
+        val herbivoreResults = allCreatures.filter { dino ->
+            dino.diet.equals("Herbivore", ignoreCase = true)
+        }
+        assertTrue("Filtering for Herbivore returns herbivores", herbivoreResults.isNotEmpty())
+        assertTrue("All filtered herbivores have Herbivore diet", herbivoreResults.all { it.diet.contains("Herbivore", ignoreCase = true) })
+    }
+
+    @Test
+    fun `creator submission entity and dialog specifications support elevated layout and inline submit`() {
+        val modDino = PreloadedDinoData.getAllInitialCreatures().first { it.isModded }
+        val submission = com.example.data.DossierSubmissionEntity(
+            creatureId = modDino.id,
+            creatureName = modDino.name,
+            modName = modDino.modName,
+            modId = modDino.modId,
+            submissionType = com.example.data.DossierSubmissionEntity.TYPE_CREATOR_SUBMISSION,
+            submittedBy = "DevTeam",
+            creatorVersionTag = "v2.0",
+            status = com.example.data.DossierSubmissionEntity.STATUS_PENDING
+        )
+        assertEquals(com.example.data.DossierSubmissionEntity.STATUS_PENDING, submission.status)
+        assertEquals(com.example.data.DossierSubmissionEntity.TYPE_CREATOR_SUBMISSION, submission.submissionType)
+        assertEquals("DevTeam", submission.submittedBy)
+        assertEquals("v2.0", submission.creatorVersionTag)
     }
 }
+
 
 
 

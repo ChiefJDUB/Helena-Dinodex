@@ -100,11 +100,15 @@ object ServerModParser {
         val seenKeys = mutableSetOf<String>()
 
         for (dino in allDinos) {
-            val key = dino.name.lowercase().trim()
+            val key = PreloadedDinoData.deduplicationKey(dino)
             if (!seenKeys.contains(key)) {
                 seenKeys.add(key)
-                val highResUrl = ArkWikiSteamParserService.resolveHighResDossierUrl(dino)
-                combinedCreatures.add(dino.copy(dossierUrl = highResUrl))
+                if (dino.isBlankDossier()) {
+                    combinedCreatures.add(dino)
+                } else {
+                    val highResUrl = ArkWikiSteamParserService.resolveHighResDossierUrl(dino)
+                    combinedCreatures.add(dino.copy(dossierUrl = highResUrl))
+                }
             }
         }
 
@@ -210,11 +214,12 @@ object ServerModParser {
             val food = if (isHerbivore) "Exceptional Kibble > Sweet Veggie Cake > Crops" else "Exceptional Kibble > Raw Mutton > Prime Meat"
             val tamingMethod = "Knockout / Server Modded Procedure"
 
-            val cleanId = "mod_${name.lowercase().replace(" ", "_").filter { it.isLetterOrDigit() || it == '_' }}"
+            val displayName = CreatureEntity.formatCreatureNameWithoutMod(name, defaultModName, isModded = true)
+            val cleanId = "mod_${displayName.lowercase().replace(" ", "_").filter { it.isLetterOrDigit() || it == '_' }}"
             val entity = CreatureEntity(
                 id = cleanId,
-                name = name,
-                speciesName = "$name sp.",
+                name = displayName,
+                speciesName = "$displayName sp.",
                 timePeriod = "Prehistoric / Modded Server",
                 diet = diet,
                 temperament = if (isHerbivore) "Docile / Defensive" else "Aggressive",

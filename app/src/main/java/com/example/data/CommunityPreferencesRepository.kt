@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
 import org.json.JSONObject
+import java.security.MessageDigest
 import java.util.UUID
 
 /**
@@ -73,7 +74,9 @@ data class CommunityPreferences(
     val autoShareTamedToDiscord: Boolean = false,
     val lastDiscordStatus: String = "Ready to connect",
     val customApkDownloadUrl: String = "",
-    val aiStudioAppletId: String = "c77d7b8a-2393-449e-a219-3adcf5c3521a"
+    val aiStudioAppletId: String = "c77d7b8a-2393-449e-a219-3adcf5c3521a",
+    val creatorPinHash: String = "",
+    val creatorDisplayName: String = "ChiefJDUB"
 ) {
     // Backward-compatible properties for single-webhook code paths
     val discordWebhookUrl: String
@@ -103,6 +106,8 @@ object CommunityPreferencesRepository {
     private const val KEY_AUTO_SHARE = "key_auto_share"
     private const val KEY_LAST_STATUS = "key_last_status"
     private const val KEY_CUSTOM_APK_DOWNLOAD_URL = "key_custom_apk_download_url"
+    private const val KEY_CREATOR_PIN_HASH = "key_creator_pin_hash"
+    private const val KEY_CREATOR_DISPLAY_NAME = "key_creator_display_name"
 
     // Discord Login Keys
     private const val KEY_DISCORD_LOGGED_IN = "key_discord_logged_in"
@@ -264,6 +269,8 @@ object CommunityPreferencesRepository {
         )
 
         val customApk = prefs.getString(KEY_CUSTOM_APK_DOWNLOAD_URL, "") ?: ""
+        val creatorPinHash = prefs.getString(KEY_CREATOR_PIN_HASH, "") ?: ""
+        val creatorDisplayName = prefs.getString(KEY_CREATOR_DISPLAY_NAME, "ChiefJDUB") ?: "ChiefJDUB"
 
         _preferences.value = CommunityPreferences(
             cashtag = cashtag.removePrefix("$").trim(),
@@ -274,7 +281,9 @@ object CommunityPreferencesRepository {
             discordInviteUrl = invite,
             autoShareTamedToDiscord = autoShare,
             lastDiscordStatus = status,
-            customApkDownloadUrl = customApk
+            customApkDownloadUrl = customApk,
+            creatorPinHash = creatorPinHash,
+            creatorDisplayName = creatorDisplayName
         )
     }
 
@@ -583,5 +592,31 @@ object CommunityPreferencesRepository {
         val clean = url.trim()
         sharedPrefs?.edit()?.putString(KEY_CUSTOM_APK_DOWNLOAD_URL, clean)?.apply()
         _preferences.value = _preferences.value.copy(customApkDownloadUrl = clean)
+    }
+
+    fun hashCreatorPin(pin: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(pin.trim().toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }
+    }
+
+    fun setCreatorPin(pin: String, creatorName: String = "ChiefJDUB") {
+        val cleanPin = pin.trim()
+        if (cleanPin.length < 4) return
+        val hashed = hashCreatorPin(cleanPin)
+        val cleanName = creatorName.trim().ifBlank { "ChiefJDUB" }
+        sharedPrefs?.edit()
+            ?.putString(KEY_CREATOR_PIN_HASH, hashed)
+            ?.putString(KEY_CREATOR_DISPLAY_NAME, cleanName)
+            ?.apply()
+        _preferences.value = _preferences.value.copy(
+            creatorPinHash = hashed,
+            creatorDisplayName = cleanName
+        )
+    }
+
+    fun verifyCreatorPin(pin: String): Boolean {
+        val storedHash = _preferences.value.creatorPinHash
+        if (storedHash.isBlank()) return false
+        return hashCreatorPin(pin) == storedHash
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.RestaurantMenu
@@ -56,13 +57,18 @@ import com.example.ui.theme.StampCarnivore
 import com.example.ui.theme.StampModded
 import com.example.ui.theme.TekCyan
 
+import androidx.compose.foundation.layout.heightIn
+import com.example.ui.theme.JournalLeatherDark
+
 @Composable
 fun DossierLoreCard(
     creature: CreatureEntity,
     onUpdateLocalImageUri: ((String?) -> Unit)? = null,
+    onOpenCreateDossier: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val isBlank = creature.isBlankDossier()
     val isPrehistoricBeasts = creature.modId in listOf("929532", "930104", "931557", "933454", "935391") ||
             creature.modName.contains("Prehistoric Beasts", ignoreCase = true)
 
@@ -166,46 +172,100 @@ fun DossierLoreCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Wild Notes Section
-            DossierNoteBlock(
-                title = "WILD HABITAT & BEHAVIOR",
-                text = creature.wildNotes,
-                icon = Icons.Default.Pets,
-                accentColor = StampCarnivore
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Domesticated Notes Section
-            DossierNoteBlock(
-                title = "DOMESTICATED UTILITY",
-                text = creature.domesticatedNotes,
-                icon = Icons.Default.Home,
-                accentColor = TekCyan
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Special Traits & Abilities
-            if (creature.specialAbilities.isNotBlank()) {
+            if (isBlank) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ParchmentLight.copy(alpha = 0.88f), RoundedCornerShape(6.dp))
+                        .border(1.dp, InkBrown.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+                        .padding(12.dp)
+                        .testTag("blank_lore_notice")
+                ) {
+                    Text(
+                        text = "BLANK DOSSIER — AWAITING DOCUMENTATION",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        color = InkBrown
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "${creature.listDisplayName()} is currently listed for ${creature.modName} with a blank dossier (Wikipedia reference pending; release & mod stats TBD).",
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = InkBlack
+                    )
+                    if (onOpenCreateDossier != null) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Button(
+                            onClick = onOpenCreateDossier,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ArkAmber,
+                                contentColor = JournalLeatherDark
+                            ),
+                            shape = RoundedCornerShape(6.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("lore_create_dossier_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Create Dossier",
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "CREATE DOSSIER FOR ${creature.listDisplayName().uppercase()}",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
+            } else {
+                // Wild Notes Section
                 DossierNoteBlock(
-                    title = "SPECIAL TRAITS & COMBAT ABILITIES",
-                    text = creature.specialAbilities,
-                    icon = Icons.Default.AutoAwesome,
-                    accentColor = ArkAmber
+                    title = "WILD HABITAT & BEHAVIOR",
+                    text = creature.wildNotes,
+                    icon = Icons.Default.Pets,
+                    accentColor = StampCarnivore
                 )
+
                 Spacer(modifier = Modifier.height(10.dp))
-            }
 
-            // Field Taming Strategy & Diet
-            if (creature.tamingStrategy.isNotBlank()) {
+                // Domesticated Notes Section
                 DossierNoteBlock(
-                    title = "TAMING PROTOCOL & DIETARY PREFERENCE",
-                    text = "${creature.tamingStrategy}\n\n• Preferred Food: ${creature.preferredFood}",
-                    icon = Icons.Default.RestaurantMenu,
-                    accentColor = InkBrown
+                    title = "DOMESTICATED UTILITY",
+                    text = creature.domesticatedNotes,
+                    icon = Icons.Default.Home,
+                    accentColor = TekCyan
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Special Traits & Abilities
+                if (creature.specialAbilities.isNotBlank()) {
+                    DossierNoteBlock(
+                        title = "SPECIAL TRAITS & COMBAT ABILITIES",
+                        text = creature.specialAbilities,
+                        icon = Icons.Default.AutoAwesome,
+                        accentColor = ArkAmber
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+
+                // Field Taming Strategy & Diet
+                if (creature.tamingStrategy.isNotBlank()) {
+                    DossierNoteBlock(
+                        title = "TAMING PROTOCOL & DIETARY PREFERENCE",
+                        text = "${creature.tamingStrategy}\n\n• Preferred Food: ${creature.preferredFood}",
+                        icon = Icons.Default.RestaurantMenu,
+                        accentColor = InkBrown
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
             }
 
             // Quick Copy Blueprint Summon Command

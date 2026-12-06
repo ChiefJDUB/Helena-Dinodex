@@ -3,9 +3,10 @@ package com.example.data
 /**
  * Official Creature Roster & Dossier Data for:
  * 1. Birdwatcher's Collection (Mod ID: 1457043 — Author: EliteDodo)
- *    - 11 Creatures: Giant Spino, Torvosaurus, Shonisaurus, Birdwatcher Saurophaganax,
- *      Birdwatcher Austroraptor, Maip, Birdwatcher Dilophosaurus, Tupandactylus,
- *      Mapusaurus, Birdwatcher Argentinosaurus, Birdwatcher Ceratosaurus
+ *    - 7 Released Official Doc Creatures: Giant Spino, Torvosaurus, Shonisaurus, Birdwatcher Saurophaganax,
+ *      Birdwatcher Austroraptor, Maip, Birdwatcher Dilophosaurus
+ *    - 7 TBD Blank-Dossier Creatures: Kronosaurus, Chalawan, Apatosaurus, Lucanus, Epanterias,
+ *      Atlanticopristis, Skorpiovenator
  * 2. Sparky (Freemium) (Mod ID: 1101570 — Author: brunoamaraltm)
  *    - Sparky (Nocturnal sleep tame dragon companion with Level 50 Skill Tree & Jetpack Mode)
  * 3. Cyrus' Dragons: Drakyros (Mod ID: 1395262 — Author: cyrusCreates)
@@ -41,7 +42,7 @@ object BirdwatcherSparkyDrakyrosWildArkData {
     const val ORTHROS_AUTHOR = "TheRealShadlos"
 
     // =========================================================================
-    // 1. BIRDWATCHER'S COLLECTION (Mod ID: 1457043 — 11 Dinosaurs & Reptiles)
+    // 1. BIRDWATCHER'S COLLECTION (Mod ID: 1457043 — 7 Released + 7 TBD Blank)
     // =========================================================================
     fun getBirdwatcherCollectionCreatures(): List<CreatureEntity> {
         return listOf(
@@ -82,15 +83,16 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 saddleCrafting = "Birdwatcher Giant Spino Saddle (Smithy / Alpha Giant Spino Drop)",
                 specialAbilities = "⚔️ ATTACKS:\n" +
                     "• Left Click (Bite / Tail Flick): 360 base damage bite; looking backward triggers a 240 base damage Tail Flick with strong knockback.\n" +
-                    "• Right Click (Claw / Charged Bite — switch with Q): Two-hit claw combo for 480 total base damage + 2 stacks of Bleeding (240 + 1 stack underwater). Hold Right Click for Accumulated Power Bite (500–1500 base damage, 50% armor piercing + bleed, 15s CD).\n" +
-                    "• C Key (Roar): Removes fear from allies and boosts attack by +10% (60s CD).\n" +
-                    "• R Key (Rest): Below 50% HP, recovers 0.5% max HP/sec while stationary.\n" +
-                    "• Spacebar (Stomp): 700 base AoE damage, knockback, and lameness (15s independent cooldown per leg).\n" +
-                    "• Underwater Thrust Bite: 800 base damage forward dash scaling with target drag weight; killing a target immediately resets its 15s cooldown.\n" +
-                    "• Left CTRL: Cycle Normal, Red, Green, and Cyan scale patterns.",
+                    "• Right Click (Claw / Charged Bite — switch with Q): Two-hit claw combo for 480 total base damage + 2 layers of Bleeding from the Frightened Claw Dragon (cannot be used while running; underwater hits once for 240 base damage + 1 bleed layer). Hold Right Click for Accumulated Power Bite (500–1500 base damage, 50% armor piercing + bleed, 15s CD).\n" +
+                    "• C Key (Roar): Consumes stamina, removes fear from friendly units, and boosts attack by +10% (60s CD).\n" +
+                    "• R Key (Rest): Stationary rest; when HP < 50%, recovers 0.5% max HP/sec.\n" +
+                    "• Spacebar (Stomp): Consumes stamina, deals 700 base AoE damage with knockback and lameness (15s independent cooldown per leg).\n" +
+                    "• Underwater Thrust Bite: Consumes stamina for 800 base damage forward dash scaling with target drag weight; killing a target immediately resets its 15s cooldown.\n" +
+                    "• Q Key: Switch Right Click attack type.\n" +
+                    "• Left CTRL: Cycle Normal, Red, Green, and Cyan scale patterns (long press switches in reverse direction).",
                 harvestingRatings = "Raw Prime Fish Meat: 5/5 ★★★★★ | Raw Prime Meat: 5/5 ★★★★★ | Hide: 5/5 ★★★★★",
                 spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/GiantSpino/GiantSpino_Character_BP_BC.GiantSpino_Character_BP_BC'\" 200 0 0 150\ncheat spawndino \"Blueprint'/BirdwatcherCollection/GiantSpino/GiantSpino_Character_BP_BC_Alpha.GiantSpino_Character_BP_BC_Alpha'\" 200 0 0 150",
-                dossierUrl = "https://i.ytimg.com/vi/qJ4bo3bc-RU/maxresdefault.jpg",
+                dossierUrl = "https://images.steamusercontent.com/ugc/9643010501756446346/FA92B474AB1770126BC2FDE6B7975FF13F967F76/?imw=1024&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
                 isModded = true,
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
@@ -113,14 +115,15 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 tamingStrategy = "BIRDWATCHER'S COLLECTION OFFICIAL TAMING GUIDE:\n" +
                     "• Taming Method: Knockout (KO).\n" +
                     "• Drag Weight: 550.\n" +
-                    "• Known as the 'Barbarian King', relying on sturdy hide, brute force, and its Indomitable passive when below 25% HP.",
+                    "• Relying on its sturdy skin, powerful body, and terrifying brute force, the 'Barbarian King' tears apart prey with Wound bleeds and its Indomitable passive below 25% HP.",
                 wildNotes = "BIRDWATCHER'S COLLECTION BASE INFO & SPAWN LOCATIONS:\n" +
+                    "• Introduction: Relying on its sturdy skin, powerful body, and terrifying brute force, the Barbarian King tears apart prey and overcomes difficulties.\n" +
                     "• Drag Weight: 550.\n" +
-                    "• Spawn Locations: DinoSpawnEntriesMountain, SE_DinoSpawnEntriesMountain, DinoSpawnEntriesRedwoods, Ext_DinoSpawnEntries_DesertMountain, DinoSpawnEntries_Dark_Mountain, Gen1 Volcano.",
+                    "• Spawn Locations: DinoSpawnEntriesMountain, SE_DinoSpawnEntriesMountain, DinoSpawnEntriesRedwoods, Ext_DinoSpawnEntries_DesertMountain, DinoSpawnEntries_Dark_Mountain.",
                 domesticatedNotes = "BIRDWATCHER'S COLLECTION PASSIVE SKILLS:\n" +
-                    "• Passive 1 (Strong Confrontation): Deals +15% extra damage and takes 15% less damage against Alpha/elite creatures, bosses, and creatures with Drag Weight >= 700.\n" +
-                    "• Passive 2 (Indomitable): When HP drops below 25%, automatically clears all red negative debuffs, fully restores Stamina, grants torpor immunity, and provides +20% damage and +20% damage reduction for 90s (210s CD, stacks additively with Block Mode).\n" +
-                    "• Passive 3 (Morrison's Top Flank): Takes 25% reduced damage from targets afflicted with Lameness/Limp.",
+                    "• Passive 1 (Strong Confrontation): Deals +15% extra damage and takes 15% less damage against elite creatures, boss creatures, and creatures with Drag Weight >= 700.\n" +
+                    "• Passive 2 (Indomitable): When HP drops below 25%, forcibly clears all red negative statuses, fully restores Stamina, grants immunity to numbness/torpor, and grants +20% damage & +20% damage reduction for 90s (210s CD; cannot gain Indomitable via roar during CD; stacks additively with Block Mode and triggers a glowing effect).\n" +
+                    "• Passive 3 (Morrison's Top Flank): Gains 25% damage reduction against lame targets.",
                 baseHealth = 1350,
                 baseStamina = 500,
                 baseOxygen = 150,
@@ -132,15 +135,15 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 saddleLevel = 75,
                 saddleCrafting = "Birdwatcher Torvosaurus Saddle (Smithy)",
                 specialAbilities = "⚔️ SKILLS & COMBAT READINESS:\n" +
-                    "• Left Click (Bite): 90 base damage; eating corpses grants a Quick Regeneration buff.\n" +
-                    "• Right Click (Wound Bite): 103 base damage; inflicts Wound for 8s (-50% enemy armor and 2% max HP/sec bleed). Attacking a Wounded target grants 15% lifesteal (12s CD; Torvosaurus is immune to Wound).\n" +
-                    "• C Key (Combat Readiness Roar): Fills Combat Readiness bar by attacking or taking hits (UI turns yellow when full); unleashes a roar granting self and allies +25% damage, +25% speed, knockback resistance for 60s, and 30s Perseverance.\n" +
-                    "• X Key (Stomp): 98 base damage, knockback, and Limp debuff (10s CD).\n" +
-                    "• R Key (Rest / Parry Bash): Restores 0.5% max HP/sec up to 50% HP; in Block/Parry Mode, pressing R executes a 52 base damage Bash that damages metal structures.\n" +
-                    "• Left CTRL (Block Mode): Toggles Block Mode (+20% damage reduction and turn-in-place); disengaging unleashes a 35 base damage knockback wave.",
+                    "• Left Click (Bite): 90 base damage; eating corpses grants a quick regeneration buff.\n" +
+                    "• Right Click (Wound Bite): 103 base damage; inflicts Wound for 8s (-50% armor and 2% max HP/sec continuous bleed). Attacking a Wounded creature grants 15% bloodsucking lifesteal (12s CD; Torvosaurus is immune to Wound).\n" +
+                    "• C Key (AI Special Attack — Roar): Attacking or taking hits fills Combat Readiness (UI turns yellow when full); unleashes a roar granting self and nearby allies +25% damage, +25% movement speed, and knockback resistance for 60s plus a 30s 'Perseverance' buff (AI howls when Special Attack is enabled on the radial wheel).\n" +
+                    "• X Key (Stomp): 98 base damage, knockback, and Limp debuff (10s CD; requires Stamina).\n" +
+                    "• R Key (Rest / Parry Bash): Restores 0.5% max HP/sec up to 50% max HP; in Block/Parry Mode, pressing R executes a 52 base damage Bash that damages metal structures (requires Stamina).\n" +
+                    "• Left CTRL (Block Mode): Toggles Block Mode (20% damage reduction and turn-in-place; all skills except Rest remain usable); disengaging causes strong knockback with 35 base damage.",
                 harvestingRatings = "Raw Prime Meat: 5/5 ★★★★★ | Raw Meat: 5/5 ★★★★★ | Hide: 5/5 ★★★★★",
                 spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Torvosaurus/Torvosaurus_Character_BP_BC.Torvosaurus_Character_BP_BC'\" 200 0 0 150\ncheat spawndino \"Blueprint'/BirdwatcherCollection/Torvosaurus/Alpha/Torvosaurus_Character_BP_BC_Alpha.Torvosaurus_Character_BP_BC_Alpha'\" 200 0 0 150",
-                dossierUrl = "https://i.ytimg.com/vi/E2i1B6pMn5g/maxresdefault.jpg",
+                dossierUrl = "https://images.steamusercontent.com/ugc/12133786961971701851/1F1F54E10D82E8957DB97A5FF1C7831802B87728/?imw=1024&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
                 isModded = true,
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
@@ -162,18 +165,19 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 preferredFood = "Exceptional Kibble (BC Kibble)",
                 tamingStrategy = "BIRDWATCHER'S COLLECTION OFFICIAL TAMING GUIDE:\n" +
                     "• Required Level: Level 84.\n" +
-                    "• Taming Method: Peaceful / Passive taming using Exceptional Kibble (BC Kibble).\n" +
-                    "• Note: Neutral temperament toward survivors, but aggressively attacks wild creatures with Drag Weight >= 250. Clear nearby large sea predators before feeding.",
+                    "• Taming Method: Peaceful taming with Exceptional Kibble (BC Kibble).\n" +
+                    "• Temperament: Neutral toward survivors, but aggressively attacks creatures with Drag Weight >= 250 (will not attack tamed Shonisaurus).",
                 wildNotes = "BIRDWATCHER'S COLLECTION BASE INFO & SPAWN LOCATIONS:\n" +
                     "• Drag Weight: 1500.\n" +
-                    "• Spawn Locations: DinoSpawnEntries_DarkWater_Mosa (Deep Ocean).\n" +
-                    "• Supports both a Regular Saddle and a Platform Saddle.",
+                    "• Spawn Location: DinoSpawnEntries_DarkWater_Mosa.\n" +
+                    "• Saddles: Comes with both a Regular Saddle and a Platform Saddle.",
                 domesticatedNotes = "BIRDWATCHER'S COLLECTION PASSIVE EFFECTS:\n" +
-                    "• Passive 1: Immune to Cnidaria shock, Electrophorus stun, and Tusoteuthis ink debuff.\n" +
-                    "• Passive 2: 50% weight reduction for all resources in its inventory.\n" +
-                    "• Passive 3 (Squid & Ammonite Slayer): Deals +50% extra damage and takes 50% less damage against Tusoteuthis and Ammonite; killing them (or force-feeding BC Kibble via the radial wheel) grants the Energized buff (1.5x damage).\n" +
-                    "• Passive 4 (Abyssal Cruiser): Sprinting in deep water or near the seafloor consumes zero Stamina.\n" +
-                    "• Passive 5: Ignored by wild creatures from long distance (4500+ range).",
+                    "• 1. Immune to Cnidaria & Electrophorus stun, and Tusoteuthis ink debuff.\n" +
+                    "• 2. 50% weight reduction for all resources.\n" +
+                    "• 3. Deals +50% extra damage and takes 50% less damage against Tusoteuthis and Ammonite; killing them grants an Energized buff (1.5x damage).\n" +
+                    "• 4. Will not eat its own kibble after taming — can be force-fed or fed via the creature wheel to gain the Energized buff.\n" +
+                    "• 5. When in deep water or near the sea floor (same deep-water check as Basilosaurus), accelerated swimming costs zero Stamina.\n" +
+                    "• 6. Ignored by wild creatures from long distance (4500+ range).",
                 baseHealth = 2800,
                 baseStamina = 750,
                 baseOxygen = 9999,
@@ -185,21 +189,21 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 saddleLevel = 84,
                 saddleCrafting = "Birdwatcher Shonisaurus Regular Saddle & Shonisaurus Platform Saddle",
                 specialAbilities = "⚔️ SKILLS:\n" +
-                    "• Left Click (Armor-Penetrating Bite): 76 base damage; reduces enemy armor with the same armor-penetration effect as Amargasaurus spines.\n" +
-                    "• Right Click (Tail Whip): 90 base damage; inflicts Trike stun and leg injury on targets with Drag Weight <= 550.\n" +
-                    "• C Key (Internal Bleeding Roar): 30s CD; inflicts Internal Bleeding on enemies within 6000 range for 10s (0.2% max HP every 0.5s, or every 0.25s if the target is running; Shonisaurus is immune).\n" +
-                    "• X Key (Crush): 150 base damage multiplied by (1000 / Target Drag Weight), clamped between 1x and 5x damage against smaller targets!\n" +
-                    "• Left CTRL (Abyssal Fear): 180s CD; terrifies creatures with Drag Weight <= 550 within 3000 range.",
+                    "• Left Click (Bite): 76 base damage; reduces enemy armor (same armor-penetration effect as Amargasaurus spines).\n" +
+                    "• Right Click (Tail Whip): 90 base damage; applies Trike stun/leg injury effect to creatures with Drag Weight <= 550.\n" +
+                    "• C Key (AI Special — Roar): 30s CD; applies Internal Bleeding to enemies within 6000 range for 10s (every 0.5s deals 0.2% max HP clamped at 20–200 damage, fixed 6 damage to players; ticks every 0.25s if victim is running; Shonisaurus is immune).\n" +
+                    "• X Key (Crush): 150 base damage with Drag Weight multiplier = (1000 / Target Drag Weight), clamped between 1x and 5x!\n" +
+                    "• Left CTRL (Fear): 180s CD; affects creatures with Drag Weight <= 550 within 3000 range (AI only uses when HP < 20%).",
                 harvestingRatings = "Bio Toxin & Black Pearls: 5/5 ★★★★★ | Raw Prime Fish Meat: 5/5 ★★★★★ | All Resources: 50% Weight Reduction",
                 spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Shonisaurus/Shonisaurus_Character_BP_BC.Shonisaurus_Character_BP_BC'\" 200 0 0 150\ncheat spawndino \"Blueprint'/BirdwatcherCollection/Shonisaurus/Alpha/Shonisaurus_Character_BP_BC_Alpha.Shonisaurus_Character_BP_BC_Alpha'\" 200 0 0 150",
-                dossierUrl = "https://i.ytimg.com/vi/YUWAtdUz5GQ/maxresdefault.jpg",
+                dossierUrl = "https://images.steamusercontent.com/ugc/9779475236271933436/0B84421D56C8202BADA4F23A62906997F6814D38/?imw=1024&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
                 isModded = true,
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
                 pageNumber = 222,
                 iconKey = "shonisaurus",
                 kibbleType = "Exceptional Kibble",
-                dododexTamingFood = "Exceptional Kibble (BC Kibble — Passive Tame at Level 84)"
+                dododexTamingFood = "Exceptional Kibble (BC Kibble — Peaceful Tame at Level 84)"
             ),
 
             // 4. Birdwatcher Saurophaganax
@@ -213,16 +217,16 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 tamingMethod = "Knockout During Weakened State (Post-Bloodburning)",
                 preferredFood = "Exceptional Kibble > Raw Mutton > Raw Prime Meat",
                 tamingStrategy = "BIRDWATCHER'S COLLECTION OFFICIAL TAMING GUIDE:\n" +
-                    "• Saurophaganax can ONLY be tranquilized and tamed while in its Weakened state immediately after its Bloodburning mode ends!\n" +
-                    "• Engage or bait it into activating Bloodburning mode (drains 0.5% max HP/sec until it drops below 10% HP or exits Bloodburn), then fire tranq darts while it is Weakened.",
+                    "• Saurophaganax can ONLY be tranquilized and tamed while in its Weakened state after Bloodburning ends!\n" +
+                    "• Bloodburning Mode drains 0.5% max HP/sec and automatically ends when HP drops below 10%; Weakened duration scales with remaining Bloodburn time (reduced if ended manually or by kills during Bloodburn).",
                 wildNotes = "BIRDWATCHER'S COLLECTION BASE INFO & SPAWN LOCATIONS:\n" +
-                    "• Spawn Locations: The Island (Mountain, Grassland), Scorched Earth (SE_Mountain), Extinction (Wasteland_North), Lost Island (Dark_Mountain), and Mountain_Generic on other maps.\n" +
+                    "• Spawn Locations: Other Maps (DinoSpawnEntriesMountain_Generic), The Island (DinoSpawnEntriesMountain, DinoSpawnEntriesGrassland), Scorched Earth (SE_DinoSpawnEntriesMountain), Extinction (DinoSpawnEntries_Wasteland_North), Lost Island (DinoSpawnEntries_Dark_Mountain).\n" +
                     "• Wild Saurophaganax in Bloodburning mode can damage metal structures.",
-                domesticatedNotes = "BIRDWATCHER'S COLLECTION PASSIVES & BLOODBURNING MODE:\n" +
-                    "• Passive 1 (Herbivore & Titan Slayer): Gains +23% damage reduction vs all non-carnivores, plus an additive +29% DR vs herbivores with Drag Weight >= 550 and +19% DR vs sauropods.\n" +
-                    "• Passive 2: Immune to Limp and Heal Reduction debuffs; deals +25% bonus damage to targets afflicted with Saurophaganax Limp.\n" +
-                    "• Passive 3 (Gang Buff): Stacks up to 3 times (+5% Attack and +5% Defense per stack).\n" +
-                    "• Bloodburning Mode: Drains 0.5% max HP/sec while active in exchange for +35% damage, +25% damage reduction, +20% attack speed, 50% reduced stamina drain, +50% movement speed, +50% healing effectiveness, and knockback resistance (auto-ends below 10% HP).",
+                domesticatedNotes = "BIRDWATCHER'S COLLECTION ABILITIES & BLOODBURNING MODE:\n" +
+                    "• Passive 1 (Damage Reduction & Expanded Range): Gains 23% DR against all non-carnivores, plus additive 29% DR vs herbivores with Drag Weight >= 550 and 19% DR vs sauropods, with expanded effective target range.\n" +
+                    "• Passive 2: Immune to Limp and Heal Reduction debuffs; targets inflicted with Saurophaganax Limp take +25% additional incoming damage.\n" +
+                    "• Passive 3 (Gang Buff): Up to 3 stacks granting +5% Attack and +5% Defense per stack.\n" +
+                    "• Bloodburning Mode: Loses 0.5% max HP/sec while active; gains +35% damage, +25% DR, +20% attack speed, 50% stamina cost, +50% healing effect & movement speed, and knockback resistance. Auto-ends below 10% HP; players can manually end Bloodburning to save HP and shorten Weakened duration, and killing enemies while Bloodburning shortens Weakened duration.",
                 baseHealth = 1500,
                 baseStamina = 520,
                 baseOxygen = 150,
@@ -234,14 +238,15 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 saddleLevel = 78,
                 saddleCrafting = "Birdwatcher Saurophaganax Saddle (Smithy)",
                 specialAbilities = "⚔️ ATTACKS:\n" +
-                    "• Left Click (Bite): Damages stone structures; in Bloodburn state, 50% chance to perform a double bite (2x 80% base damage).\n" +
-                    "• Right Click (Axe Bite): Inflicts Allosaurus Bleeding and grants self rapid regeneration (1% max HP every 3s for 15s); becomes a double bite in Bloodburn state.\n" +
-                    "• C Key (Roar): +17% ally damage and -19% enemy damage for 31s.\n" +
-                    "• R Key (Headbutt / 6-Hit Trample): Knockback + Saurophaganax Limp; in Bloodburn state, unleashes a 6-hit trampling combo at 79 base damage per hit.\n" +
-                    "• X Key (Claw Slash & Execution Grab): Reduces target healing by 37% and grabs targets with Drag Weight <= 250 (Left Click while holding executes for 250 armor-ignoring damage with 15% lifesteal; in Bloodburn state becomes a 1.6x stationary triple strike).",
+                    "• Left Click (Bite): Damages stone buildings; under Bloodburn has a 50% chance to double bite (each dealing 80% base damage).\n" +
+                    "• Right Click (Axe Bite): Applies Allosaurus Bleeding and grants self rapid regen (1% max HP every 3s for 15s); deals higher damage while stationary (without moving); under Bloodburn becomes a double bite (80% each).\n" +
+                    "• C Key (Roar): +17% ally damage and -19% non-ally damage for 31s.\n" +
+                    "• R Key (Headbutt / 6-Hit Combo): Knockback + Saurophaganax Limp; under Bloodburn unleashes a 6-hit combo (79 base damage) with 5 large-scale trampling strikes all applying Saurophaganax Limp.\n" +
+                    "• X Key (Claw Slash & Grab): -37% target healing; grabs/drags creatures with Drag Weight <= 250 (Left Click while grabbing executes for 250 armor-ignoring damage, healing 15% of damage dealt). Under Bloodburn turns into a 3-hit combo (1.6x stationary triple strikes) and loses grab.\n" +
+                    "• Spacebar (Radial Menu): Rest.",
                 harvestingRatings = "Raw Prime Meat: 5/5 ★★★★★ | Raw Meat: 5/5 ★★★★★ | Hide & Keratin: 5/5 ★★★★★",
                 spawnCommand = "cheat spawndino \"Blueprint'/Game/Mods/BirdwatcherCollection/Saurophaganax/Saurophaganax_Character_BP.Saurophaganax_Character_BP'\" 500 0 0 150",
-                dossierUrl = "https://i.ytimg.com/vi/rupajY_I9kI/maxresdefault.jpg",
+                dossierUrl = "https://images.steamusercontent.com/ugc/9937524930288712868/AD1A3FAF56982E959335673274C75B08496E048F/?imw=1024&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
                 isModded = true,
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
@@ -268,10 +273,10 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 wildNotes = "BIRDWATCHER'S COLLECTION BASE INFO & SPAWN LOCATIONS:\n" +
                     "• Drag Weight: 250.\n" +
                     "• Spawn Locations: DinoSpawnEntriesSwamp, DinoSpawnEntriesSwamp_Generic, DinoSpawnEntries_Hotsprings_G_LC, AB_DinoSpawnEntries_TwitchFertileLand.\n" +
-                    "• Wild kicks have a chance to inflict torpor.",
+                    "• Wild individuals have a chance to inflict a torpor effect on Right-click Kick.",
                 domesticatedNotes = "BIRDWATCHER'S COLLECTION PASSIVE ABILITIES:\n" +
-                    "• Passive 1 (Inventory Resource Conversion): Special resource conversion recipes can be crafted directly inside Austroraptor's inventory.\n" +
-                    "• Passive 2 (Austroraptor Wet Buff): Contact with water grants the Austroraptor Wet Buff, providing +25% melee damage and complete immunity to Fire debuffs.",
+                    "• Passive 1 (Inventory Resource Conversion): Resource conversion can be performed directly inside Austroraptor's inventory.\n" +
+                    "• Passive 2 (Austroraptor Wet Buff): Contact with water grants the Austroraptor Wet Buff (+25% damage increase and immunity to Fire Buffs).",
                 baseHealth = 650,
                 baseStamina = 420,
                 baseOxygen = 450,
@@ -284,11 +289,11 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 saddleCrafting = "Birdwatcher Austroraptor Saddle (Smithy)",
                 specialAbilities = "⚔️ ATTACKS:\n" +
                     "• Left Click (Bite): Fast snapping bite.\n" +
-                    "• Right Click (Bleed Kick): Jumping talon kick that inflicts the Deinonychus stacking bleed effect.\n" +
-                    "• C Key (Scalding Water Spray): Sprays pressurized water that inflicts the Scald debuff on enemies while granting the Austroraptor Wet Buff (+25% damage & fire immunity) to friendly amphibious creatures.",
+                    "• Right Click (Bleed Kick): Talon kick inflicting the Deinonychus bleed effect (wild individuals also have a chance to cause a torpor effect).\n" +
+                    "• C Key (Spray Water): Sprays water inflicting the Scald Buff on enemies; hitting friendly amphibious creatures applies the Austroraptor Wet Buff (+25% damage & Fire immunity).",
                 harvestingRatings = "Raw Fish Meat & Prime Fish: 5/5 ★★★★★ | Raw Meat & Hide: 4/5 ★★★★☆",
                 spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Austroraptor/Austroraptor_Character_BP_BC.Austroraptor_Character_BP_BC'\" 200 0 0 150\ncheat spawndino \"Blueprint'/BirdwatcherCollection/Austroraptor/Alpha/Austroraptor_Character_BP_BC_Alpha.Austroraptor_Character_BP_BC_Alpha'\" 200 0 0 150",
-                dossierUrl = "https://i.ytimg.com/vi/dvt65ge-y2I/maxresdefault.jpg",
+                dossierUrl = "https://i.ytimg.com/vi/1fUwLPrOX8A/maxresdefault.jpg",
                 isModded = true,
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
@@ -311,16 +316,16 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 tamingStrategy = "BIRDWATCHER'S COLLECTION OFFICIAL TAMING GUIDE:\n" +
                     "• Taming Method: Knockout (KO).\n" +
                     "• Drag Weight: 500.\n" +
-                    "• Caution: At night, Maip gains the 'Night Feeder' buff, which dramatically increases its aggression and Torpor depletion rate! Tranquilize during daylight hours or bring abundant Narcotics/Bio Toxin.",
+                    "• Caution: At night, Maip becomes more aggressive, gains the 'Night Feeder' buff, and its Torpor depletion rate is greatly increased. Tranquilize during the day or pack extra Narcotics/Bio Toxin.",
                 wildNotes = "BIRDWATCHER'S COLLECTION BASE INFO & SPAWN LOCATIONS:\n" +
                     "• Drag Weight: 500.\n" +
                     "• Spawn Locations: DinoSpawnEntriesSnow, DinoSpawnEntriesSnow_Generic, AB_DinoSpawnEntries_TwitchBioLand, DinoSpawnEntries_TW_Mountain, DinoSpawnEntriesSnow_Astraeos.",
                 domesticatedNotes = "BIRDWATCHER'S COLLECTION PASSIVE ABILITIES:\n" +
-                    "• Passive 1 (Night Feeder & Cloak): Becomes stronger at night and gains a Megaraptor-style stealth cloak at night or while in Ambush Mode.\n" +
-                    "• Passive 2 (Arctic Apex): In low-temperature snow environments, movement speed increases by +20% and running consumes ZERO Stamina!\n" +
-                    "• Passive 3 (Rider Protection): Grants the rider full temperature insulation and prevents the rider from being grabbed.\n" +
-                    "• Passive 4 (Backstab Ambush): Deals 1.5x damage when striking creatures facing away from it.\n" +
-                    "• Passive 5 (Bloodbath Meter): Attacks fill its Bloodbath meter; each 1% grants +0.25 HP/sec regeneration.",
+                    "• Passive 1 (Night Feeder & Cloak): Gains Night Feeder at night and shares the Megaraptor cloak effect at night or in Ambush mode.\n" +
+                    "• Passive 2 (Cold Adaptation): In low-temperature environments, movement speed increases by 20% and running consumes zero Stamina.\n" +
+                    "• Passive 3 (Rider Protection): Provides the rider with temperature resistance and prevents the rider from being grabbed.\n" +
+                    "• Passive 4 (Backstab): Deals 1.5x damage to creatures facing away from it.\n" +
+                    "• Passive 5 (Bloodbath Meter): Gradually fills with attacks; each 1% provides 0.25 HP/sec regeneration.",
                 baseHealth = 1280,
                 baseStamina = 540,
                 baseOxygen = 150,
@@ -328,15 +333,15 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 baseWeight = 560,
                 baseMelee = 68,
                 baseTorpor = 2200,
-                torporDepletionRate = "Medium by Day / Very Fast at Night (Night Feeder)",
+                torporDepletionRate = "Medium by Day / Greatly Increased at Night (Night Feeder)",
                 saddleLevel = 72,
                 saddleCrafting = "Birdwatcher Maip Saddle (Smithy)",
                 specialAbilities = "⚔️ ATTACKS:\n" +
-                    "• Left Click (Lifesteal Bite): Bite with built-in 5% lifesteal.\n" +
-                    "• Right Click (90% Armor-Piercing Claw Strike): Devastating scythe-claw slash with 90% armor penetration; holding Right Click unleashes continuous slashes culminating in a double claw strike.\n" +
-                    "• C Key (Yuty-Style Fear Roar): Terrifies creatures with Drag Weight <= 250 during the day, or Drag Weight <= 450 at night.\n" +
-                    "• X Key (Ambush Cloak Mode): Cloaks and reduces enemy aggro radius; pressing X again exits Ambush Mode with a powerful Hunting Buff.\n" +
-                    "• Spacebar Hold (Bloodbath Roar): Restores 50 HP/sec and grants immunity to Bleed and negative debuffs.",
+                    "• Left Click (Bite): Bite with 5% lifesteal effect.\n" +
+                    "• Right Click (Claw Strike): 90% armor penetration; holding performs continuous attacks and transitions into a double claw strike.\n" +
+                    "• C Key (Fear): Identical to Yutyrannus; fears creatures with Drag Weight <= 250 (<= 450 at night).\n" +
+                    "• X Key (Ambush Mode): Reduces aggro range at which nearby creatures attack you; pressing again ends Ambush and grants a Hunting buff.\n" +
+                    "• Spacebar Hold (Bloodbath Roar): Restores 50 HP/sec and grants immunity to Bleed and other negative buffs.",
                 harvestingRatings = "Raw Prime Meat: 5/5 ★★★★★ | Hide & Pelt: 5/5 ★★★★★ | Chitin: 4/5 ★★★★☆",
                 spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Maip/Maip_Character_BP_BC.Maip_Character_BP_BC'\" 200 0 0 150\ncheat spawndino \"Blueprint'/BirdwatcherCollection/Maip/Alpha/Maip_Character_BP_BC_Alpha.Maip_Character_BP_BC_Alpha'\" 200 0 0 150",
                 dossierUrl = "https://i.ytimg.com/vi/yGZ9lDGrDW4/maxresdefault.jpg",
@@ -362,15 +367,20 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 tamingStrategy = "BIRDWATCHER'S COLLECTION OFFICIAL TAMING GUIDE:\n" +
                     "• Taming Method: Knockout (KO).\n" +
                     "• Drag Weight: 300.\n" +
-                    "• A large, rideable, paleo-accurate venomous theropod overhaul with a dedicated Dilo Venom resource pool and illusion-cloning capabilities.",
+                    "• Features a dedicated Dilo Venom gauge, crouch double-spit mode, Predator Vision, and Venom Illusion cloning.",
                 wildNotes = "BIRDWATCHER'S COLLECTION BASE INFO & SPAWN LOCATIONS:\n" +
                     "• Drag Weight: 300.\n" +
-                    "• Spawn Locations: The Island (Grassland, Mountain), Aberration (AB_TwitchFertileLand), Extinction (Ext_Forest), Genesis Part 1 (Gen1_Bog_Plains), Lost Colony (Dark_Mountain), and Grassland/Mountain_Generic.",
-                domesticatedNotes = "BIRDWATCHER'S COLLECTION VENOM SYSTEM & PASSIVES:\n" +
-                    "• Dilo Venom Pool: Max Venom = (base + mutation Damage points) × 20. Regenerates 10s after skill use (full recovery in ~200s), or consume Bio Toxin to restore 10 Venom per unit.\n" +
-                    "• Bio Toxin Storage: 75% weight reduction and 5x extended spoil time for Bio Toxin.\n" +
-                    "• Deadly Venom Armor Shred & Drain: Bite ramps up Deadly Venom over 20s to drain (50 base HP × Melee Damage Multiplier)/sec and shred -50% enemy armor! Hitting a max-venom target grants Rapid Regeneration.\n" +
-                    "• Gang Bonus: Stacks up to 4 times (+17.5% damage and +7.5% damage reduction per stack; 1.5x damage and 75% DR against targets afflicted by Deadly Venom).",
+                    "• Spawn Locations:\n" +
+                    "  - The Island: DinoSpawnEntriesGrassland, DinoSpawnEntriesMountain\n" +
+                    "  - Aberration: AB_DinoSpawnEntries_TwitchFertileLand\n" +
+                    "  - Extinction: Ext_DinoSpawnEntries_Forest\n" +
+                    "  - Genesis Part 1: Gen1_Bog_Plains_DinoSpawnEntries\n" +
+                    "  - Lost Colony: DinoSpawnEntries_Dark_Mountain\n" +
+                    "  - Other maps: DinoSpawnEntriesGrassland_Generic, DinoSpawnEntriesMountain_Generic.",
+                domesticatedNotes = "BIRDWATCHER'S COLLECTION VENOM SYSTEM & ILLUSION PASSIVES:\n" +
+                    "• Dilo Venom Pool: Max Venom = (base + mutation damage points) × 20. Starts regenerating 10s after skill use (full recovery in ~200s); each Bio Toxin consumed restores 10 Venom (75% Bio Toxin weight reduction and 5x spoil time).\n" +
+                    "• Deadly Venom: Ramps up over 20s to max effect: (50 base HP × Melee Damage Multiplier) drain/sec and -50% armor; hitting a max-effect Deadly Venom target grants self Rapid Regeneration.\n" +
+                    "• Illusion Synergy & Gang Bonus: Each stack grants +17.5% damage and +7.5% damage reduction (stacks up to 4); illusions deal 1.5x damage and gain 75% damage reduction against Deadly Venom targets.",
                 baseHealth = 850,
                 baseStamina = 450,
                 baseOxygen = 150,
@@ -382,15 +392,15 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 saddleLevel = 45,
                 saddleCrafting = "Birdwatcher Dilophosaurus Saddle (GFI DilophosaurusSaddle_BC_C 1 0 0)",
                 specialAbilities = "⚔️ ATTACKS:\n" +
-                    "• Left Click (Deadly Venom Bite): Inflicts and extends Deadly Venom up to 30s; harvesting corpses grants Rapid Regeneration and bonus Bio Toxin equal to 10% of Raw Meat harvested.\n" +
-                    "• Right Click (Venom Spit — 25 Venom): Inflicts 200% damage as instant Torpor + 350% damage as Torpor over 5s, applies 10s Sense Loss (-75% movement speed), and drains 100 Food.\n" +
-                    "• C Key (Fear Roar): Applies Parasaur Fear to enemy creatures with Drag Weight <= 300 within 3000 radius (45s CD).\n" +
-                    "• Left CTRL Hold (Crouch Mode): Reduces enemy aggro, grants knockback immunity (-20% speed), and upgrades Right Click Venom Spit into a Double Shot!\n" +
-                    "• X Key (Predator Vision): Thermal predator vision.\n" +
-                    "• O Key (Summon Dilophosaurus Illusion — costs 50 + 10% max Venom): Summons a clone inheriting 50% of the original's stats for 60s!",
-                harvestingRatings = "Bio Toxin: 5/5 ★★★★★ (Auto-harvests from corpses, 75% WR) | Raw Meat & Hide: 5/5 ★★★★★",
-                spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Dilophosaurus/Dilophosaurus_Character_BP_BC.Dilophosaurus_Character_BP_BC'\" 200 0 0 150\nadmincheat SDF Dilophosaurus_Character_BP_BC_C 1 150 1 1",
-                dossierUrl = "https://i.ytimg.com/vi/250ykkjIy9o/maxresdefault.jpg",
+                    "• LMB (Bite): Inflicts Deadly Venom (self-immune; hits extend duration up to 30s). Harvesting corpses grants Rapid Regeneration + extra Bio Toxin equal to 10% of Raw Meat harvested.\n" +
+                    "• RMB (Venom Spit — 25 Dilo Venom): Instantly inflicts Torpor = 200% of damage + additional 350% over 5s, applies 10s Sense Loss (-75% speed), and reduces conscious targets' Food by 100.\n" +
+                    "• C Key (Roar): Applies Parasaur Fear debuff to other-tribe creatures within radius 3000 with Drag Weight <= 300 (45s CD; roar has no effect during cooldown).\n" +
+                    "• Left CTRL (Hold): Toggles Crouch mode (off by default): reduced enemy aggro, -20% movement speed, knockback immunity, and RMB spit becomes a Double Shot.\n" +
+                    "• X Key: Predator Vision.\n" +
+                    "• O Key (Summon Illusion — 50 + 10% max Dilo Venom): Summons a Dilophosaurus Illusion (50% stats, 60s duration, bite-only no effects, 1.5x damage & 75% DR vs Deadly Venom targets, +17.5% DMG / +7.5% DR per stack up to 4).",
+                harvestingRatings = "Bio Toxin: 5/5 ★★★★★ (Auto-harvests 10% of Raw Meat, 75% WR) | Raw Meat & Hide: 5/5 ★★★★★",
+                spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Dilophosaurus/Dilophosaurus_Character_BP_BC.Dilophosaurus_Character_BP_BC'\" 200 0 0 150\ncheat spawndino \"Blueprint'/BirdwatcherCollection/Dilophosaurus/Alpha/Dilophosaurus_Character_BP_BC_Alpha.Dilophosaurus_Character_BP_BC_Alpha'\" 200 0 0 150",
+                dossierUrl = "https://images.steamusercontent.com/ugc/16098123170890227669/0E591ED46C734B04E8B2B21E00FC480C66911B0A/?imw=1024&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
                 isModded = true,
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
@@ -400,160 +410,55 @@ object BirdwatcherSparkyDrakyrosWildArkData {
                 dododexTamingFood = "Regular Kibble > Raw Mutton > Raw Prime Meat"
             ),
 
-            // 8. Tupandactylus (Birdwatcher's Collection Roadmap / Roster)
-            CreatureEntity(
-                id = "bw_tupandactylus",
-                name = "Tupandactylus",
-                speciesName = "Tupandactylus imperator (Birdwatcher)",
-                timePeriod = "Early Cretaceous",
-                diet = "Omnivore / Piscivore",
-                temperament = "Skittish / Neutral",
-                tamingMethod = "Knockout Tame (Bola / Net)",
-                preferredFood = "Regular Kibble > Raw Prime Fish Meat > Giant Bee Honey",
-                tamingStrategy = "BIRDWATCHER'S COLLECTION TAMING GUIDE:\n" +
-                    "• Immobilize with a Bola or Net Projectile before it takes flight, then tranquilize with headshots targeting its massive cranial sail crest.",
-                wildNotes = "BIRDWATCHER'S COLLECTION ROSTER NOTES:\n" +
-                    "• Famous for its sweeping, vividly colored soft-tissue cranial crest, Tupandactylus glides effortlessly along coastal cliffs, jungle canopies, and riverbanks.",
-                domesticatedNotes = "BIRDWATCHER'S COLLECTION UTILITY & FLIGHT:\n" +
-                    "• An agile aerial scout capable of multi-directional wall-clinging, sharp thermal turns, and rapid fish skimming across water surfaces.",
-                baseHealth = 520,
-                baseStamina = 480,
-                baseOxygen = 150,
-                baseFood = 1800,
-                baseWeight = 320,
-                baseMelee = 35,
-                baseTorpor = 780,
-                torporDepletionRate = "Fast",
-                saddleLevel = 42,
-                saddleCrafting = "Birdwatcher Tupandactylus Saddle (Smithy)",
-                specialAbilities = "• Cranial Crest Thermal Glide: High-speed directional gliding and cliff latching.\n• Surface Skim Bite: Snatches fish directly from river surfaces mid-flight.",
-                harvestingRatings = "Raw Prime Fish Meat: 4/5 ★★★★☆ | Hide: 3/5 ★★★☆☆",
-                spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Tupandactylus/Tupandactylus_Character_BP_BC.Tupandactylus_Character_BP_BC'\" 200 0 0 150",
-                dossierUrl = "https://upload.wikimedia.org/wikipedia/commons/7/78/Tupandactylus_skeleton_-_Museu_Nacional%2C_Rio_de_Janeiro.jpg",
-                isModded = true,
+            // 8–14: Birdwatcher's Collection TBD Roster (Blank dossiers until official mod docs or user-created dossiers)
+            CreatureEntity.blankTbdDossier(
+                id = "bw_kronosaurus",
+                name = "Kronosaurus",
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
-                pageNumber = 227,
-                iconKey = "tapejara",
-                kibbleType = "Regular Kibble",
-                dododexTamingFood = "Regular Kibble > Raw Prime Fish Meat > Giant Bee Honey"
+                pageNumber = 227
             ),
-
-            // 9. Mapusaurus (Birdwatcher's Collection Roadmap / Roster)
-            CreatureEntity(
-                id = "bw_mapusaurus",
-                name = "Mapusaurus",
-                speciesName = "Mapusaurus roseae (Birdwatcher)",
-                timePeriod = "Late Cretaceous",
-                diet = "Carnivore",
-                temperament = "Aggressive (Pack Apex)",
-                tamingMethod = "Knockout Tame (Metal Gate Trap)",
-                preferredFood = "Exceptional Kibble > Raw Mutton > Raw Prime Meat",
-                tamingStrategy = "BIRDWATCHER'S COLLECTION TAMING GUIDE:\n" +
-                    "• A giant carcharodontosaurid related to Giganotosaurus that hunts in coordinated packs to bring down titan-class sauropods. Isolate one individual in a metal gateway trap and tranquilize.",
-                wildNotes = "BIRDWATCHER'S COLLECTION ROSTER NOTES:\n" +
-                    "• Unlike solitary Giganotosaurus, Mapusaurus roams badlands and mountain plateaus in small family packs, using serrated blade-teeth to shear flesh from massive herbivores.",
-                domesticatedNotes = "BIRDWATCHER'S COLLECTION PACK & BLEED MECHANICS:\n" +
-                    "• Gains a stacking Pack Tear aura when allied Mapusaurus are nearby, increasing bleed severity and resistance against giant sauropods and bosses.",
-                baseHealth = 1950,
-                baseStamina = 500,
-                baseOxygen = 150,
-                baseFood = 4000,
-                baseWeight = 780,
-                baseMelee = 95,
-                baseTorpor = 3100,
-                torporDepletionRate = "Fast",
-                saddleLevel = 88,
-                saddleCrafting = "Birdwatcher Mapusaurus Saddle (Smithy)",
-                specialAbilities = "• Flesh-Shearing Bite: Inflicts deep carcharodontosaurid hemorrhage.\n• Sauropod Hunter Pack Roar: Boosts pack damage against targets with Drag Weight >= 700.",
-                harvestingRatings = "Raw Prime Meat: 5/5 ★★★★★ | Raw Meat: 5/5 ★★★★★ | Hide: 5/5 ★★★★★",
-                spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Mapusaurus/Mapusaurus_Character_BP_BC.Mapusaurus_Character_BP_BC'\" 200 0 0 150",
-                dossierUrl = "https://i.ytimg.com/vi/N3ht0LhkF00/maxresdefault.jpg",
-                isModded = true,
+            CreatureEntity.blankTbdDossier(
+                id = "bw_chalawan",
+                name = "Chalawan",
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
-                pageNumber = 228,
-                iconKey = "giga",
-                kibbleType = "Exceptional Kibble",
-                dododexTamingFood = "Exceptional Kibble > Raw Mutton > Raw Prime Meat"
+                pageNumber = 228
             ),
-
-            // 10. Birdwatcher Argentinosaurus
-            CreatureEntity(
-                id = "bw_argentinosaurus",
-                name = "Birdwatcher Argentinosaurus",
-                speciesName = "Argentinosaurus huinculensis (Birdwatcher)",
-                timePeriod = "Late Cretaceous",
-                diet = "Herbivore",
-                temperament = "Docile / Territorial",
-                tamingMethod = "Passive / Siege Tame",
-                preferredFood = "Extraordinary Kibble > Exceptional Kibble > Crops",
-                tamingStrategy = "BIRDWATCHER'S COLLECTION TAMING GUIDE:\n" +
-                    "• One of the largest land animals to ever walk the Earth. Approach with high-tier kibble or siege-weaken according to server config.",
-                wildNotes = "BIRDWATCHER'S COLLECTION ROSTER NOTES:\n" +
-                    "• A colossal titanosaurian sauropod whose footsteps shake the plains; virtually immune to small and medium predators.",
-                domesticatedNotes = "BIRDWATCHER'S COLLECTION MOBILE FORTRESS:\n" +
-                    "• Serves as a living siege fortress and mobile base carrier capable of crushing stone and metal fortifications with seismic stomps.",
-                baseHealth = 4500,
-                baseStamina = 600,
-                baseOxygen = 150,
-                baseFood = 8000,
-                baseWeight = 3000,
-                baseMelee = 140,
-                baseTorpor = 6000,
-                torporDepletionRate = "Slow",
-                saddleLevel = 95,
-                saddleCrafting = "Birdwatcher Argentinosaurus Platform Saddle (Smithy)",
-                specialAbilities = "• Seismic Titan Stomp: Massive AoE shockwave.\n• Sweeping Tail Crusher: High-knockback rear defense.\n• Colossus Weight Capacity: Carries immense quantities of building materials.",
-                harvestingRatings = "Berries & Crops: 5/5 ★★★★★ | Wood & Thatch: 5/5 ★★★★★",
-                spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Argentinosaurus/Argentinosaurus_Character_BP_BC.Argentinosaurus_Character_BP_BC'\" 200 0 0 150",
-                dossierUrl = "https://upload.wikimedia.org/wikipedia/commons/0/06/Argentinosaurus_skeleton%2C_PLoS_ONE.png",
-                isModded = true,
+            CreatureEntity.blankTbdDossier(
+                id = "bw_apatosaurus",
+                name = "Apatosaurus",
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
-                pageNumber = 229,
-                iconKey = "bronto",
-                kibbleType = "Extraordinary Kibble",
-                dododexTamingFood = "Extraordinary Kibble > Exceptional Kibble > Sweet Vegetable Cake"
+                pageNumber = 229
             ),
-
-            // 11. Birdwatcher Ceratosaurus
-            CreatureEntity(
-                id = "bw_ceratosaurus",
-                name = "Birdwatcher Ceratosaurus",
-                speciesName = "Ceratosaurus nasicornis (Birdwatcher)",
-                timePeriod = "Late Jurassic",
-                diet = "Carnivore",
-                temperament = "Aggressive",
-                tamingMethod = "Knockout Tame (KO)",
-                preferredFood = "Superior Kibble > Raw Mutton > Raw Prime Meat",
-                tamingStrategy = "BIRDWATCHER'S COLLECTION TAMING GUIDE:\n" +
-                    "• Trap in a stone doorway pen and tranquilize with Tranq Darts. Watch out for its horn gore charge.",
-                wildNotes = "BIRDWATCHER'S COLLECTION ROSTER NOTES:\n" +
-                    "• A horned Jurassic predator with osteoderm armor running down its spine and elongated blade-like upper teeth.",
-                domesticatedNotes = "BIRDWATCHER'S COLLECTION COMBAT MOUNT:\n" +
-                    "• Combines fast sprint speed with bleeding horn thrusts and osteoderm damage resistance.",
-                baseHealth = 1050,
-                baseStamina = 460,
-                baseOxygen = 150,
-                baseFood = 3000,
-                baseWeight = 500,
-                baseMelee = 64,
-                baseTorpor = 1650,
-                torporDepletionRate = "Medium",
-                saddleLevel = 65,
-                saddleCrafting = "Birdwatcher Ceratosaurus Saddle (Smithy)",
-                specialAbilities = "• Nasal Horn Gore: Armor-piercing charge that inflicts bleeding.\n• Osteoderm Back Plating: Reduces incoming projectile and bite damage.",
-                harvestingRatings = "Raw Prime Meat: 5/5 ★★★★★ | Chitin & Keratin: 5/5 ★★★★★",
-                spawnCommand = "cheat spawndino \"Blueprint'/BirdwatcherCollection/Ceratosaurus/Ceratosaurus_Character_BP_BC.Ceratosaurus_Character_BP_BC'\" 200 0 0 150",
-                dossierUrl = "https://i.ytimg.com/vi/4PDOaNH00wo/maxresdefault.jpg",
-                isModded = true,
+            CreatureEntity.blankTbdDossier(
+                id = "bw_lucanus",
+                name = "Lucanus",
                 modName = BIRDWATCHER_MOD_NAME,
                 modId = BIRDWATCHER_MOD_ID,
-                pageNumber = 230,
-                iconKey = "carno",
-                kibbleType = "Superior Kibble",
-                dododexTamingFood = "Superior Kibble > Raw Mutton > Raw Prime Meat"
+                pageNumber = 230
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "bw_epanterias",
+                name = "Epanterias",
+                modName = BIRDWATCHER_MOD_NAME,
+                modId = BIRDWATCHER_MOD_ID,
+                pageNumber = 231
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "bw_atlanticopristis",
+                name = "Atlanticopristis",
+                modName = BIRDWATCHER_MOD_NAME,
+                modId = BIRDWATCHER_MOD_ID,
+                pageNumber = 232
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "bw_skorpiovenator",
+                name = "Skorpiovenator",
+                modName = BIRDWATCHER_MOD_NAME,
+                modId = BIRDWATCHER_MOD_ID,
+                pageNumber = 233
             )
         )
     }

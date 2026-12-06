@@ -64,6 +64,7 @@ object ArkWikiSteamParserService {
      * Checks if a creature entity contains placeholder or incorrect data.
      */
     fun isPlaceholderOrIncorrect(creature: CreatureEntity): Boolean {
+        if (creature.isBlankDossier()) return false
         val name = creature.name.lowercase().trim()
         val id = creature.id.lowercase().trim()
         val species = creature.speciesName.lowercase().trim()
@@ -110,6 +111,9 @@ object ArkWikiSteamParserService {
      * checking Steam Workshop UGC guides, Ark Wiki direct CDN, and Beacon registries.
      */
     fun resolveHighResDossierUrl(creature: CreatureEntity): String {
+        if (creature.isBlankDossier()) {
+            return CreatureEntity.BLANK_DOSSIER_URL
+        }
         // 1. Check Steam Workshop UGC direct CDN mapping (e.g. Prehistoric Beasts I - V)
         val steamUgc = PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
         if (!steamUgc.isNullOrBlank()) {
@@ -156,6 +160,9 @@ object ArkWikiSteamParserService {
      * overriding all placeholder/incorrect fields with authentic metadata and high-res imagery.
      */
     suspend fun resolveAuthenticCreature(creature: CreatureEntity): CreatureEntity = withContext(Dispatchers.IO) {
+        if (creature.isBlankDossier()) {
+            return@withContext creature
+        }
         val cleanName = creature.name.trim()
         val modNum = creature.modId.ifEmpty { creature.id.filter { it.isDigit() } }
 

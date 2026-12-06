@@ -3,9 +3,10 @@ package com.example.data
 /**
  * Official complete creature data from:
  * 1. Guishan's Collection Information Guide (CurseForge Mod ID: 1473299 / Steam Workshop ID: 2865615910 — by EliteDodo / GUISHANMOON)
- *    Covers all 14 official guide species (1-Deinocheirus through 14-Diploceraspis) with complete Base Info,
- *    Base Stats & Growth, Speed Values, Drag Weight, Boss Arena Eligibility, Spawn Locations, Taming,
- *    GSC Saddle Info, Inventory Products, Breeding, Attacks, and Passive Abilities.
+ *    Covers 16 documented species (1-Deinocheirus through 14-Diploceraspis, plus Segnosaurus and Sinosauropteryx with authentic
+ *    user-provided Helena Walker field dossiers) plus 13 upcoming TBD blank-dossier species (Wellnhoferia, Stethacanthus,
+ *    Protoceratops, Gorgosaurus, Cryptoclidus, Shonisaurus, Shantungosaurus, Archaeopotamus, Platecarpus, Palaeoloxodon,
+ *    Propotamochoerus, Sinotyrannus, and Paradolichopithecus).
  * 2. Kami's Feral Critters: Origin Pack (CurseForge Mod ID: 1071375 — by ScorchingKami)
  *    Covers all 4 creatures (Kurupi, Titanophoneus, Camarillasaurus, Taniwhasaurus) with photos.
  */
@@ -795,51 +796,210 @@ object GuishanAndKamiModsData {
                 dododexTamingFood = "Simple Kibble > Standard Carnivore Food"
             ),
 
-            // 15-Gorgosaurus (Gorgasaurus — Upcoming GuiShan's Collection Addition)
+            // 15. Segnosaurus (Documented with User-Provided Helena Walker Dossier)
             CreatureEntity(
-                id = "gsc_gorgosaurus",
-                name = "Gorgosaurus",
-                speciesName = "Gorgosaurus libratus (Gorgasaurus • GuiShan Upcoming)",
-                timePeriod = "Late Cretaceous",
-                diet = "Carnivore",
-                temperament = "Aggressive",
-                tamingMethod = "Knockout Tame (Upcoming GuiShan's Collection Release)",
-                preferredFood = "Superior Kibble > Raw Mutton > Raw Prime Meat",
-                tamingStrategy = "GUISHAN'S COLLECTION UPCOMING RELEASE (GORGOSAURUS / GORGASAURUS):\n" +
-                    "• Upcoming tyrannosaurid predator scheduled for GuiShan's Collection.\n" +
-                    "• Trap in a stone or metal gateway pen and tranquilize with Tranq Darts or Shocking Tranq Darts.\n" +
-                    "• Prefers Superior Kibble, Raw Mutton, and Raw Prime Meat.",
-                wildNotes = "GUISHAN'S COLLECTION PREVIEW & DOSSIER NOTES:\n" +
-                    "• Common Name: Gorgosaurus (Gorgasaurus) | Species: Gorgosaurus libratus / Gorgosaurus glacies | Time: Late Cretaceous | Diet: Carnivore | Temperament: Aggressive.\n" +
-                    "• A sleek, fast-running albertosaurine tyrannosaurid built for high-speed pursuit across cold forests, river valleys, and mountain foothills.\n" +
-                    "• Faster and more agile than Tyrannosaurus Rex, Gorgosaurus hunts in coordinated pairs, using bone-splintering jaws to cripple fleeing herbivore herds.",
-                domesticatedNotes = "GUISHAN'S COLLECTION DOMESTICATED & PASSIVE PREVIEW:\n" +
-                    "• Once tamed and fitted with a GSC Gorgosaurus Saddle, it serves as a high-speed cavalry tyrannosaurid capable of sprinting down elusive quarry and inflicting deep armor-sundering bites.\n" +
-                    "• Excels at rapid pack flanking, hide and prime meat harvesting, and cold-biome patrols.",
-                baseHealth = 950,
+                id = "gsc_segnosaurus",
+                name = "Segnosaurus",
+                speciesName = "Segnosaurus galbinensis",
+                timePeriod = "Late Cretaceous (~ 90 million years ago)",
+                diet = "Herbivore",
+                temperament = "Neutral",
+                tamingMethod = "Passive or Knockout Tame",
+                preferredFood = "Superior Kibble > Crops > Mejoberry > Berries",
+                tamingStrategy = "SEGNOSAURUS OFFICIAL HELENA WALKER TAMING GUIDE:\n" +
+                    "• Temperament: Neutral. Despite its intimidating claws, Segnosaurus is surprisingly docile and slow-moving among dense vegetation.\n" +
+                    "• Preferred Food: Vegetation (Superior Kibble, Crops, Berries).\n" +
+                    "• Approach cautiously in forests and floodplains. Most predators think twice before challenging one, as its massive 30cm claws make it a formidable defender.",
+                wildNotes = "HELENA WALKER FIELD OBSERVATIONS:\n" +
+                    "• Species: Segnosaurus galbinensis | Habitat: Forests, Floodplains | Time: Late Cretaceous (~ 90 million years ago).\n" +
+                    "• Despite its intimidating claws, Segnosaurus is surprisingly docile. I often find it slowly browsing among dense vegetation, using its lengthy forelimbs to pull branches within reach. Most predators think twice before challenging one. Those massive claws seem more than capable of defending the creature when threatened.\n" +
+                    "• Anatomical Studies: Beaked snout for cropping vegetation; feathered body likely provided insulation and display; each claw can grow over 30 cm in length; ~6 - 7 meters in length. A gentle giant, but never underestimate those claws.",
+                domesticatedNotes = "HELENA WALKER DOMESTICATION & UTILITY:\n" +
+                    "• Tamed Segnosaurus serve as exceptional gatherers of plant resources. Their long reach allows them to harvest foliage inaccessible to many other creatures.\n" +
+                    "• Although not naturally aggressive, a trained Segnosaurus becomes a formidable defender, capable of discouraging even large carnivores from pressing an attack.\n" +
+                    "• Utility: Exceptional Harvesting (Wood, Thatch, Fiber, Berries, Rare Flowers) & Strong Base Defense.\n" +
+                    "• Quote: 'A remarkable creature, beauty and power in balance.' — Helena Walker",
+                baseHealth = 1100,
                 baseStamina = 420,
                 baseOxygen = 150,
-                baseFood = 3000,
-                baseWeight = 520,
-                baseMelee = 55,
-                baseTorpor = 1550,
+                baseFood = 4000,
+                baseWeight = 650,
+                baseMelee = 52,
+                baseTorpor = 1200,
                 torporDepletionRate = "Medium",
-                saddleLevel = 65,
-                saddleCrafting = "GSC Gorgosaurus Saddle (Crafted in Smithy: Hide, Fiber, Metal Ingot)",
-                specialAbilities = "⚔️ ATTACKS & ABILITIES (UPCOMING GUISHAN'S COLLECTION):\n" +
-                    "• Left Click (Bite): Rapid tyrannosaurid jaw snap with high prime meat yield.\n" +
-                    "• Right Click (Crippling Crunch): Crushing bite that slows target movement speed and sunders natural armor.\n" +
-                    "• C Key (Pursuit Roar): Boosts sprint speed and stamina efficiency for self and allied packmates.",
-                harvestingRatings = "Raw Prime Meat: 5/5 ★★★★★ | Raw Meat: 5/5 ★★★★★ | Hide: 5/5 ★★★★★",
-                spawnCommand = "cheat spawndino \"/GuiShanCollection/Gorgosaurus/Gorgosaurus_Character_BP_GSC.Gorgosaurus_Character_BP_GSC_C\" 500 0 0 150\nadmincheat SDF Gorgosaurus_Character_BP_GSC_C 1 150 1 1",
-                dossierUrl = "https://survivetheark.com/uploads/monthly_2016_03/large.56f81a61a7c2c_GorgosaurusDossier.jpg.c904c0320cbd3bfc90d2261634c712ca.jpg",
+                saddleLevel = 54,
+                saddleCrafting = "GSC Segnosaurus Saddle (Smithy under GSC folder, 25 Base Armor, supports rider weaponry)",
+                specialAbilities = "⚔️ HARVESTING & COMBAT ATTACKS:\n" +
+                    "• Left Click (Slash & Crop): Massive 30cm claws slash for 52 base damage, harvesting berries, crops, fiber, and wood.\n" +
+                    "• Right Click (High Reach Foliage Harvest): Reaches into high canopy branches to gather rare flowers, seeds, and dense foliage inaccessible to other herbivores.\n" +
+                    "• C Key (Defensive Sweep): Powerful wide sweep knocking back medium carnivores.\n" +
+                    "• Spacebar (Feather Display & Roar): Shakes feathered body and roars, discouraging mid-tier predators.",
+                harvestingRatings = "High Foliage & Rare Flowers: 5/5 ★★★★★ | Berries & Crops: 5/5 ★★★★★ | Wood, Thatch & Fiber: 5/5 ★★★★★ (Long Reach) | Base Defense: 4/5 ★★★★☆",
+                spawnCommand = "cheat spawndino \"/GuiShanCollection/Segnosaurus/Segnosaurus_Character_BP_GSC.Segnosaurus_Character_BP_GSC_C\" 500 0 0 150\nadmincheat SDF Segnosaurus_Character_BP_GSC_C 1 150 1 1",
+                dossierUrl = "drawable://img_dossier_segnosaurus",
                 isModded = true,
                 modName = GUISHAN_MOD_NAME,
                 modId = GUISHAN_MOD_ID,
                 pageNumber = 215,
-                iconKey = "gorgosaurus",
+                iconKey = "segnosaurus",
                 kibbleType = "Superior Kibble",
-                dododexTamingFood = "Superior Kibble > Raw Mutton > Raw Prime Meat"
+                dododexTamingFood = "Superior Kibble > Crops > Mejoberry > Berries",
+                fitsThrough = "Dino Gate",
+                carryableBy = "Quetzal, Wyvern",
+                rideable = true,
+                breedable = true
+            ),
+
+            // 16. Sinosauropteryx (Documented with User-Provided Helena Walker Dossier)
+            CreatureEntity(
+                id = "gsc_sinosauropteryx",
+                name = "Sinosauropteryx",
+                speciesName = "Sinosauropteryx prima",
+                timePeriod = "Early Cretaceous",
+                diet = "Carnivore (Small prey, lizards, insects)",
+                temperament = "Skittish (Alert, Agile, highly cautious)",
+                tamingMethod = "Passive Tame (Hand-feed while cloaked or stealthy)",
+                preferredFood = "Simple Kibble > Raw Prime Meat > Raw Fish Meat > Raw Meat",
+                tamingStrategy = "SINOSAURUPTERYX OFFICIAL HELENA WALKER TAMING GUIDE:\n" +
+                    "• Temperament: Skittish. Highly alert and cautious; flees rapidly at high speed when startled.\n" +
+                    "• Taming Method: Passive Tame. Sneak up using Ghillie armor or crouching, and hand-feed preferred food (Small Lizards, Raw Prime Meat, Simple Kibble) from your last hotbar slot.\n" +
+                    "• Natural Habitat: Woodlands, Forest floors, and Dense Brush.",
+                wildNotes = "HELENA WALKER FIELD OBSERVATIONS:\n" +
+                    "• Feathered Theropod — Early Cretaceous | Diet: Carnivore (Small prey, lizards, insects) | Temperament: Skittish.\n" +
+                    "• Alert, agile, and highly cautious, Sinosauropteryx darts through dense woodlands and brush. Its foraging technique relies on quick bursts of speed to capture lizards and insects.\n" +
+                    "• Anatomical Studies by Helena Walker:\n" +
+                    "  - Primitive Plumage: Graphite study of feather structure providing natural camouflage and thermal insulation.\n" +
+                    "  - Tail Stripes: Distinct banding pattern for camouflage in brush.\n" +
+                    "  - Cranial Study: Small skull, sharp teeth, and specialized jaw structure.\n" +
+                    "  - Gastrointestinal Evidence: Dissections and stomach contents show small lizard jaws and bone fragments.\n" +
+                    "  - Claw Morphology: Grasping digit equipped with sickle-like claws.",
+                domesticatedNotes = "HELENA WALKER DOMESTICATION & UTILITY:\n" +
+                    "• Shoulder Mount Scout & Alarm: Mounts comfortably on the survivor's shoulder, using keen eyesight and hearing to chirp and detect approaching predators and hostile survivors.\n" +
+                    "• Thermal Insulation: Its dense primitive plumage provides hypothermic and hyperthermic insulation to the carrier.\n" +
+                    "• Agile Pest Hunter: When set to wander, rapidly forages and hunts small insects, lizards, and pests, retrieving rare materials.",
+                baseHealth = 280,
+                baseStamina = 360,
+                baseOxygen = 150,
+                baseFood = 1800,
+                baseWeight = 120,
+                baseMelee = 24,
+                baseTorpor = 350,
+                torporDepletionRate = "Fast",
+                saddleLevel = 0,
+                saddleCrafting = "No Saddle Required (Shoulder Mount / Companion)",
+                specialAbilities = "🐾 SHOULDER MOUNT & COMPANION ABILITIES:\n" +
+                    "• Shoulder Mount: Carried on survivor's shoulder without encumbering movement.\n" +
+                    "• Predator Detection Radar: Alerts survivor to nearby predators and enemy players with directional warning chirps.\n" +
+                    "• Thermal Feather Insulation: Buffs player insulation against extreme temperatures.\n" +
+                    "• High-Speed Foraging Sprint: Rapid bursts of speed to pounce on small pests and insects.\n" +
+                    "• Camouflage Tail Stripes: Blends naturally into woodland foliage.",
+                harvestingRatings = "Insects, Lizards & Small Game: 5/5 ★★★★★ | Chitin & Hide: 4/5 ★★★★☆ | Scout & Weather Insulation: 5/5 ★★★★★",
+                spawnCommand = "cheat spawndino \"/GuiShanCollection/Sinosauropteryx/Sinosauropteryx_Character_BP_GSC.Sinosauropteryx_Character_BP_GSC_C\" 500 0 0 150\nadmincheat SDF Sinosauropteryx_Character_BP_GSC_C 1 150 1 1",
+                dossierUrl = "drawable://img_dossier_sinosauropteryx",
+                isModded = true,
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 216,
+                iconKey = "sinosauropteryx",
+                kibbleType = "Simple Kibble",
+                dododexTamingFood = "Simple Kibble > Raw Prime Meat > Raw Fish Meat > Raw Meat",
+                fitsThrough = "Standard Doorway, Windowframe",
+                carryableBy = "Survivor, Pteranodon, Argentavis, Quetzal",
+                rideable = false,
+                breedable = true
+            ),
+
+            // 17–29: GuiShan's Collection Remaining TBD Roster (Blank dossiers awaiting documentation)
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_wellnhoferia",
+                name = "Wellnhoferia",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 217
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_stethacanthus",
+                name = "Stethacanthus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 218
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_protoceratops",
+                name = "Protoceratops",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 219
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_gorgosaurus",
+                name = "Gorgosaurus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 220
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_cryptoclidus",
+                name = "Cryptoclidus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 221
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_shonisaurus",
+                name = "Shonisaurus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 222
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_shantungosaurus",
+                name = "Shantungosaurus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 223
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_archaeopotamus",
+                name = "Archaeopotamus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 224
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_platecarpus",
+                name = "Platecarpus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 225
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_palaeoloxodon",
+                name = "Palaeoloxodon",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 226
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_propotamochoerus",
+                name = "Propotamochoerus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 227
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_sinotyrannus",
+                name = "Sinotyrannus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 228
+            ),
+            CreatureEntity.blankTbdDossier(
+                id = "gsc_paradolichopithecus",
+                name = "Paradolichopithecus",
+                modName = GUISHAN_MOD_NAME,
+                modId = GUISHAN_MOD_ID,
+                pageNumber = 229
             )
         )
     }

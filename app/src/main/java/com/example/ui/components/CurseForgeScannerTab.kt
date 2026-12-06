@@ -625,14 +625,14 @@ fun CurseForgeCreaturePreviewRow(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = creature.name.uppercase(),
+                        text = creature.listDisplayName().uppercase(),
                         fontWeight = FontWeight.Black,
                         fontSize = 12.sp,
                         color = InkBlack,
                         fontFamily = FontFamily.Monospace
                     )
                     Text(
-                        text = creature.speciesName,
+                        text = creature.listDisplaySpecies(),
                         fontSize = 10.sp,
                         fontStyle = FontStyle.Italic,
                         color = InkBrown
@@ -719,7 +719,7 @@ fun CurseForgeCreaturePreviewRow(
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         val clip = ClipData.newPlainText("Spawn Command", creature.spawnCommand)
                         clipboard.setPrimaryClip(clip)
-                        Toast.makeText(context, "Copied summon command for ${creature.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Copied summon command for ${creature.listDisplayName()}", Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.size(20.dp)
                 ) {

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.AppDatabase
 import com.example.data.CreatureEntity
 import com.example.data.CreatureRepository
+import com.example.data.DossierSubmissionEntity
 import com.example.data.PreloadedDinoData
 import com.example.data.ServerModParser
 import com.example.data.TamedSpecimenEntity
@@ -59,13 +60,14 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
                 val existingById = db.creatureDao().getAllCreaturesList().associateBy { it.id }
                 val merged = initial.map { creature ->
                     val exist = existingById[creature.id]
-                    if (exist != null) {
-                        creature.copy(
+                    when {
+                        exist != null && (exist.iconKey == "creator_verified_dossier" || exist.iconKey == "custom_dossier") -> exist
+                        exist != null && creature.isBlankDossier() && !exist.isBlankDossier() -> exist
+                        exist != null -> creature.copy(
                             isFavorite = exist.isFavorite,
                             localImageUri = exist.localImageUri ?: creature.localImageUri
                         )
-                    } else {
-                        creature
+                        else -> creature
                     }
                 }
                 repository.insertCreatures(merged)
@@ -77,7 +79,7 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
                 val seenKeys = mutableMapOf<String, CreatureEntity>()
                 val dupsToDelete = mutableListOf<CreatureEntity>()
                 for (creature in allInDb) {
-                    val key = PreloadedDinoData.normalizeCreatureKey(creature.name)
+                    val key = PreloadedDinoData.deduplicationKey(creature)
                     if (seenKeys.containsKey(key)) {
                         dupsToDelete.add(creature)
                     } else {
@@ -139,10 +141,21 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    val allDossierSubmissions: StateFlow<List<DossierSubmissionEntity>> = db.dossierSubmissionDao()
+        .getAllSubmissions()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val pendingDossierSubmissions: StateFlow<List<DossierSubmissionEntity>> = db.dossierSubmissionDao()
+        .getPendingSubmissions()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _isCreatorUnlocked = MutableStateFlow(false)
+    val isCreatorUnlocked: StateFlow<Boolean> = _isCreatorUnlocked
+
     val allCreatures: StateFlow<List<CreatureEntity>> = repository.allCreatures
         .map { list ->
             PreloadedDinoData.deduplicateCreatures(list)
-                .sortedBy { it.name.lowercase().trim() }
+                .sortedBy { it.listDisplayName().lowercase().trim() }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -179,7 +192,9 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
     ) { creatures, filters ->
         creatures.filter { creature ->
             val matchesQuery = filters.query.isBlank() ||
+                    creature.listDisplayName().contains(filters.query, ignoreCase = true) ||
                     creature.name.contains(filters.query, ignoreCase = true) ||
+                    creature.listDisplaySpecies().contains(filters.query, ignoreCase = true) ||
                     creature.speciesName.contains(filters.query, ignoreCase = true) ||
                     creature.modName.contains(filters.query, ignoreCase = true) ||
                     creature.diet.contains(filters.query, ignoreCase = true)
@@ -213,7 +228,7 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
             val matchesFav = !filters.favoritesOnly || creature.isFavorite
 
             matchesQuery && matchesDiet && matchesTaming && matchesMod && matchesMap && matchesFav
-        }.sortedBy { it.name.lowercase().trim() }
+        }.sortedBy { it.listDisplayName().lowercase().trim() }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Currently displayed creature
@@ -265,7 +280,7 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
 
     fun goToLetter(char: Char) {
         val list = filteredCreatures.value
-        val targetIndex = list.indexOfFirst { it.name.startsWith(char, ignoreCase = true) }
+        val targetIndex = list.indexOfFirst { it.listDisplayName().startsWith(char, ignoreCase = true) }
         if (targetIndex != -1) {
             currentFilteredIndex.value = targetIndex
         }
@@ -401,7 +416,87 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
     fun addCustomCreature(creature: CreatureEntity) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.insertCreature(creature)
+            db.creatureDossierDao().insertDossiers(listOf(creature.toDossier()))
         }
+    }
+
+    fun saveEditedDossier(updatedCreature: CreatureEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.insertCreature(updatedCreature)
+            db.creatureDossierDao().insertDossiers(listOf(updatedCreature.toDossier()))
+        }
+    }
+
+    /**
+     * Queues a modded dino dossier edit or Creator Submission in PENDING status.
+     * The live CreatureEntity is NOT changed until the App Creator accepts it.
+     */
+    fun submitDossierForCreatorApproval(submission: DossierSubmissionEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            db.dossierSubmissionDao().insertSubmission(
+                submission.copy(
+                    status = DossierSubmissionEntity.STATUS_PENDING,
+                    submittedAtMillis = System.currentTimeMillis(),
+                    reviewedAtMillis = null,
+                    reviewedBy = null
+                )
+            )
+        }
+    }
+
+    fun setupCreatorPin(pin: String, creatorName: String = "ChiefJDUB"): Boolean {
+        val clean = pin.trim()
+        if (clean.length < 4) return false
+        com.example.data.CommunityPreferencesRepository.setCreatorPin(clean, creatorName)
+        _isCreatorUnlocked.value = true
+        return true
+    }
+
+    fun unlockCreatorMode(pin: String): Boolean {
+        val valid = com.example.data.CommunityPreferencesRepository.verifyCreatorPin(pin)
+        if (valid) {
+            _isCreatorUnlocked.value = true
+        }
+        return valid
+    }
+
+    fun lockCreatorMode() {
+        _isCreatorUnlocked.value = false
+    }
+
+    /**
+     * App Creator acceptance gate: only applies the pending submission to the modded creature
+     * once the App Creator is verified/unlocked and explicitly accepts it.
+     */
+    fun approveDossierSubmission(submission: DossierSubmissionEntity): Boolean {
+        if (!_isCreatorUnlocked.value) return false
+        viewModelScope.launch(Dispatchers.IO) {
+            val target = db.creatureDao().getAllCreaturesList().firstOrNull { it.id == submission.creatureId }
+                ?: return@launch
+            val updatedCreature = submission.applyToCreature(target)
+            repository.insertCreature(updatedCreature)
+            db.creatureDossierDao().insertDossiers(listOf(updatedCreature.toDossier()))
+            db.dossierSubmissionDao().updateSubmissionStatus(
+                submissionId = submission.submissionId,
+                status = DossierSubmissionEntity.STATUS_APPROVED,
+                reviewedAtMillis = System.currentTimeMillis(),
+                reviewedBy = communityPreferences.value.creatorDisplayName
+            )
+        }
+        return true
+    }
+
+    fun rejectDossierSubmission(submission: DossierSubmissionEntity): Boolean {
+        if (!_isCreatorUnlocked.value) return false
+        viewModelScope.launch(Dispatchers.IO) {
+            db.dossierSubmissionDao().updateSubmissionStatus(
+                submissionId = submission.submissionId,
+                status = DossierSubmissionEntity.STATUS_REJECTED,
+                reviewedAtMillis = System.currentTimeMillis(),
+                reviewedBy = communityPreferences.value.creatorDisplayName
+            )
+        }
+        return true
     }
 
     fun updateLocalImageUri(creatureId: String, localImageUri: String?) {

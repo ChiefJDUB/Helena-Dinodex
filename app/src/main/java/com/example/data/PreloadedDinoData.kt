@@ -418,6 +418,9 @@ object PreloadedDinoData {
             .plus(ArkAscendedCreatureSyncManager.getCuratedPreReleaseAndRecentIntel().map { it.creature })
             .let { list -> deduplicateCreatures(list) }
             .map { creature ->
+                if (creature.isBlankDossier()) {
+                    return@map creature
+                }
                 val isPrehistoricBeast = creature.id.startsWith("pb_") ||
                     creature.modName.contains("Prehistoric Beasts", ignoreCase = true)
                 val pbUrl = if (isPrehistoricBeast) {
@@ -438,10 +441,34 @@ object PreloadedDinoData {
                     creature
                 }
             }
-            .sortedBy { it.name.lowercase().trim() }
+            .sortedBy { it.listDisplayName().lowercase().trim() }
             .mapIndexed { idx, creature ->
                 creature.copy(pageNumber = idx + 1)
             }
+    }
+
+    private val DISTINCT_MOD_COLLECTION_IDS = setOf(
+        GuishanAndKamiModsData.GUISHAN_MOD_ID,
+        GuishanAndKamiModsData.KAMI_MOD_ID,
+        BirdwatcherSparkyDrakyrosWildArkData.BIRDWATCHER_MOD_ID,
+        BirdwatcherSparkyDrakyrosWildArkData.WILD_ARK_MOD_ID,
+        BirdwatcherSparkyDrakyrosWildArkData.SPARKY_MOD_ID,
+        BirdwatcherSparkyDrakyrosWildArkData.DRAKYROS_MOD_ID,
+        BirdwatcherSparkyDrakyrosWildArkData.ORTHROS_MOD_ID
+    )
+
+    /**
+     * Produces the deduplication key for a creature while keeping independent mod collections
+     * (such as GuiShan's Collection, Birdwatcher's Collection, and Wild Ark) distinct even when
+     * they share a genus name (e.g. Shonisaurus, Apatosaurus, Skorpiovenator).
+     */
+    fun deduplicationKey(creature: CreatureEntity): String {
+        val baseKey = normalizeCreatureKey(creature.name)
+        return if (creature.isModded && (creature.isBlankDossier() || creature.modId in DISTINCT_MOD_COLLECTION_IDS)) {
+            "${baseKey}__mod_${creature.modId.ifBlank { creature.id }}"
+        } else {
+            baseKey
+        }
     }
 
     /**
@@ -504,12 +531,14 @@ object PreloadedDinoData {
     fun deduplicateCreatures(creatures: List<CreatureEntity>): List<CreatureEntity> {
         val bestByKey = LinkedHashMap<String, CreatureEntity>()
         for (creature in creatures) {
-            val key = normalizeCreatureKey(creature.name)
+            val key = deduplicationKey(creature)
             val existing = bestByKey[key]
             if (existing == null) {
                 bestByKey[key] = creature
             } else {
                 val shouldReplace = when {
+                    existing.isBlankDossier() && !creature.isBlankDossier() -> true
+                    !existing.isBlankDossier() && creature.isBlankDossier() -> false
                     (existing.dossierUrl.isNullOrBlank() || existing.dossierUrl!!.contains("placeholder")) &&
                             (!creature.dossierUrl.isNullOrBlank() && !creature.dossierUrl!!.contains("placeholder")) -> true
                     existing.isModded && !creature.isModded -> true
@@ -532,7 +561,7 @@ object PreloadedDinoData {
             }
         }
         return bestByKey.values
-            .sortedBy { it.name.lowercase().trim() }
+            .sortedBy { it.listDisplayName().lowercase().trim() }
             .mapIndexed { idx, creature -> creature.copy(pageNumber = idx + 1) }
     }
 }

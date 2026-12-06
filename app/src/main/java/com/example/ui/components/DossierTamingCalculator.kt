@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HourglassBottom
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -33,6 +35,8 @@ import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -87,8 +91,11 @@ fun DossierTamingCalculator(
     tamingRate: Float,
     onLevelChange: (Int) -> Unit,
     onRateChange: (Float) -> Unit,
+    onOpenCreateDossier: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val isBlank = creature.isBlankDossier()
+
     // List of available foods tailored to this dinosaur
     val availableFoods = remember(creature) {
         TamingCalculatorHelper.getAvailableFoodsForCreature(creature)
@@ -132,6 +139,75 @@ fun DossierTamingCalculator(
                 .fillMaxWidth()
                 .padding(14.dp)
         ) {
+            if (isBlank) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Bolt,
+                        contentDescription = null,
+                        tint = ArkAmber,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "TAMING PROTOCOL — BLANK DOSSIER",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = InkBlack
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ParchmentLight.copy(alpha = 0.90f), RoundedCornerShape(6.dp))
+                        .border(1.5.dp, ArkAmber.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
+                        .padding(12.dp)
+                        .testTag("taming_blank_dossier_notice")
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Taming method, preferred food, kibble tier, and trap strategies for ${creature.listDisplayName()} have not been documented yet.",
+                            fontSize = 12.sp,
+                            color = InkBlack,
+                            lineHeight = 18.sp
+                        )
+                        Text(
+                            text = "Once mod documentation is released or you create a custom dossier, exact knockout & food calculations will appear here.",
+                            fontSize = 11.sp,
+                            color = InkBrown,
+                            lineHeight = 16.sp
+                        )
+                        if (onOpenCreateDossier != null) {
+                            Button(
+                                onClick = onOpenCreateDossier,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ArkAmber,
+                                    contentColor = JournalLeatherDark
+                                ),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("taming_create_dossier_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = "Create Dossier",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "CREATE DOSSIER",
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
             // Header: Title & Server Multiplier
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -598,6 +674,7 @@ fun DossierTamingCalculator(
                     color = InkBlack,
                     lineHeight = 16.sp
                 )
+            }
             }
         }
     }

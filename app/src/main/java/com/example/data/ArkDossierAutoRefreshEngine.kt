@@ -26,7 +26,8 @@ data class AutoRefreshStatus(
     val wikiDossiersUpgraded: Int = 0,
     val beaconAppModsParsed: Int = 0,
     val sources: List<String> = listOf("Ark: Survival Ascended", "ARK Wiki (ark.wiki.gg)", "Beaconapp"),
-    val statusMessage: String = "Helena Dex is auto-synchronized with Ark, Wiki, and Beaconapp"
+    val statusMessage: String = "Helena Dex is auto-synchronized with Ark, Wiki, and Beaconapp",
+    val lastRefreshedTimestampMillis: Long = 0L
 )
 
 /**
@@ -91,6 +92,10 @@ object ArkDossierAutoRefreshEngine {
                     )
                 }
 
+                if (creature.isBlankDossier()) {
+                    continue
+                }
+
                 // Check Beaconapp registry match strictly against known modded entries
                 val beaconCreature = if (creature.isModded) {
                     knownBeaconMods.asSequence()
@@ -147,6 +152,7 @@ object ArkDossierAutoRefreshEngine {
                 "Dossiers fully synchronized with Ark, Wiki & Beaconapp ($timestamp)"
             }
 
+            val nowMillis = System.currentTimeMillis()
             val result = AutoRefreshStatus(
                 isRefreshing = false,
                 lastRefreshedTime = timestamp,
@@ -155,7 +161,8 @@ object ArkDossierAutoRefreshEngine {
                 arkOfficialCreaturesChecked = arkOfficialCount,
                 wikiDossiersUpgraded = wikiUpgradedCount,
                 beaconAppModsParsed = beaconModCount,
-                statusMessage = summaryMsg
+                statusMessage = summaryMsg,
+                lastRefreshedTimestampMillis = nowMillis
             )
 
             _refreshStatus.value = result

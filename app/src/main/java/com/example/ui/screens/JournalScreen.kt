@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Bolt
@@ -39,6 +41,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Pets
@@ -47,8 +50,11 @@ import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -61,6 +67,7 @@ import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -84,6 +91,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.filled.GridView
 import com.example.R
+import com.example.ui.components.CreateOrEditDossierDialog
+import com.example.ui.components.CreatorApprovalQueueDialog
 import com.example.ui.components.DictionaryIndexSheet
 import com.example.ui.components.DinosaurCardGrid
 import com.example.ui.components.DossierLoreCard
@@ -122,6 +131,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.example.ui.theme.ArkAmber
 import com.example.ui.theme.InkBlack
@@ -156,8 +166,12 @@ fun JournalScreen(
     val tamingLevel by viewModel.tamingLevel.collectAsState()
     val tamingRate by viewModel.tamingRate.collectAsState()
     val tamedSpecimens by viewModel.currentTamedSpecimens.collectAsState()
+    val context = LocalContext.current
     val communityPrefs by viewModel.communityPreferences.collectAsState()
     val activeServerName by viewModel.activeServerName.collectAsState()
+    val allSubmissions by viewModel.allDossierSubmissions.collectAsState()
+    val pendingSubmissions by viewModel.pendingDossierSubmissions.collectAsState()
+    val isCreatorUnlocked by viewModel.isCreatorUnlocked.collectAsState()
 
     val favoriteCount = remember(allCreatures) {
         allCreatures.count { it.isFavorite }
@@ -170,6 +184,9 @@ fun JournalScreen(
     var showDiscordDialog by remember { mutableStateOf(false) }
     var showCashAppDialog by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
+    var showCreateDossierDialog by remember { mutableStateOf(false) }
+    var showCreatorApprovalsDialog by remember { mutableStateOf(false) }
+    var createDossierInitialTab by remember { mutableIntStateOf(0) }
     var isSearchExpanded by remember { mutableStateOf(false) }
     var isGridView by remember { mutableStateOf(true) } // Default to the Grid View so user immediately sees the grid and search bar!
     var selectedSectionTab by remember { mutableIntStateOf(0) } // 0: Lore, 1: Taming Calc, 2: Stats & Saddle, 3: Spawn Map, 4: Server/Spawn, 5: Herd Log, 6: Community (Discord), 7: Donations (Cash App)
@@ -186,7 +203,7 @@ fun JournalScreen(
             .navigationBarsPadding()
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Top App Bar with Grid/Page View Toggle and Live ASA Creature Sync
+            // Top App Bar with Collapsible Left Menu and Live ASA Creature Sync
             JournalTopAppBar(
                 isSearchExpanded = isSearchExpanded,
                 searchQuery = searchQuery,
@@ -194,6 +211,7 @@ fun JournalScreen(
                 syncStatus = syncStatus,
                 parserStatus = parserStatus,
                 autoRefreshStatus = autoRefreshStatus,
+                pendingApprovalCount = pendingSubmissions.size,
                 onSearchToggle = { isSearchExpanded = !isSearchExpanded },
                 onSearchQueryChange = { viewModel.setSearchQuery(it) },
                 onToggleGridView = { isGridView = !isGridView },
@@ -201,6 +219,7 @@ fun JournalScreen(
                 onOpenModImport = { showModImportDialog = true },
                 onOpenFusey = { showFuseyDialog = true },
                 activeServerName = activeServerName,
+                onOpenCreatorApprovals = { showCreatorApprovalsDialog = true },
                 onOpenShare = { showShareDialog = true },
                 onTriggerSync = { viewModel.triggerFullWikiAndSteamOverride() },
                 onOpenDiscord = { showDiscordDialog = true },
@@ -319,6 +338,16 @@ fun JournalScreen(
                                 onDeleteCreature = if (targetCreature.isModded) {
                                     { viewModel.deleteCreature(targetCreature) }
                                 } else null,
+                                onOpenCreateDossier = {
+                                    createDossierInitialTab = 0
+                                    showCreateDossierDialog = true
+                                },
+                                onOpenCreatorSubmission = {
+                                    createDossierInitialTab = 1
+                                    showCreateDossierDialog = true
+                                },
+                                pendingSubmissionCount = pendingSubmissions.count { it.creatureId == targetCreature.id },
+                                onOpenCreatorApprovals = { showCreatorApprovalsDialog = true },
                                 onUpdateLocalImageUri = { uri ->
                                     viewModel.updateLocalImageUri(targetCreature.id, uri)
                                 },
@@ -423,6 +452,43 @@ fun JournalScreen(
             onSaveCustomDownloadUrl = { viewModel.updateCustomApkDownloadUrl(it) }
         )
     }
+
+    // Modal Create / Edit Dossier Editor
+    if (showCreateDossierDialog && currentCreature != null) {
+        CreateOrEditDossierDialog(
+            creature = currentCreature!!,
+            initialTab = createDossierInitialTab,
+            onSave = { updatedCreature ->
+                viewModel.saveEditedDossier(updatedCreature)
+                showCreateDossierDialog = false
+            },
+            onSubmitForApproval = { submission ->
+                viewModel.submitDossierForCreatorApproval(submission)
+                Toast.makeText(
+                    context,
+                    "Submitted for App Creator (${communityPrefs.creatorDisplayName}) acceptance!",
+                    Toast.LENGTH_LONG
+                ).show()
+                showCreateDossierDialog = false
+            },
+            onDismiss = { showCreateDossierDialog = false }
+        )
+    }
+
+    // Modal App Creator Dossier Approval Queue
+    if (showCreatorApprovalsDialog) {
+        CreatorApprovalQueueDialog(
+            submissions = allSubmissions,
+            communityPreferences = communityPrefs,
+            isCreatorUnlocked = isCreatorUnlocked,
+            onSetupCreatorPin = { pin, name -> viewModel.setupCreatorPin(pin, name) },
+            onUnlockCreator = { pin -> viewModel.unlockCreatorMode(pin) },
+            onLockCreator = { viewModel.lockCreatorMode() },
+            onApproveSubmission = { sub -> viewModel.approveDossierSubmission(sub) },
+            onRejectSubmission = { sub -> viewModel.rejectDossierSubmission(sub) },
+            onDismiss = { showCreatorApprovalsDialog = false }
+        )
+    }
 }
 
 @Composable
@@ -433,6 +499,7 @@ fun JournalTopAppBar(
     syncStatus: com.example.data.DexSyncStatus,
     parserStatus: com.example.data.ParserServiceStatus,
     autoRefreshStatus: com.example.data.AutoRefreshStatus,
+    pendingApprovalCount: Int = 0,
     onSearchToggle: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onToggleGridView: () -> Unit,
@@ -440,12 +507,47 @@ fun JournalTopAppBar(
     onOpenModImport: () -> Unit,
     onOpenFusey: () -> Unit,
     activeServerName: String? = null,
+    onOpenCreatorApprovals: () -> Unit = {},
     onOpenShare: () -> Unit,
     onTriggerSync: () -> Unit,
     onOpenDiscord: () -> Unit,
     onOpenCashApp: () -> Unit,
     onOpenDinodexCover: () -> Unit = {}
 ) {
+    var isMenuExpanded by remember { mutableStateOf(false) }
+    var showCompletedRefreshBanner by remember { mutableStateOf(false) }
+
+    val hasCompletedRefreshInfo = !autoRefreshStatus.isRefreshing &&
+        !parserStatus.isRunning &&
+        !syncStatus.isSyncing &&
+        (autoRefreshStatus.totalDossiersUpdated > 0 || syncStatus.newlyAddedCount > 0)
+
+    LaunchedEffect(
+        hasCompletedRefreshInfo,
+        autoRefreshStatus.lastRefreshedTimestampMillis,
+        autoRefreshStatus.statusMessage,
+        syncStatus.newlyAddedCount
+    ) {
+        if (hasCompletedRefreshInfo) {
+            val completedAt = autoRefreshStatus.lastRefreshedTimestampMillis
+            if (completedAt > 0L) {
+                val remaining = 30_000L - (System.currentTimeMillis() - completedAt)
+                if (remaining > 0L) {
+                    showCompletedRefreshBanner = true
+                    delay(remaining)
+                    showCompletedRefreshBanner = false
+                } else {
+                    showCompletedRefreshBanner = false
+                }
+            } else {
+                showCompletedRefreshBanner = true
+                delay(30_000L)
+                showCompletedRefreshBanner = false
+            }
+        } else {
+            showCompletedRefreshBanner = false
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -533,179 +635,416 @@ fun JournalTopAppBar(
             }
         }
 
-        // 2. Action Controls Toolbar Row
+        // 2. Single Collapsible 3-Line Menu Button on the Left Side
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Left Action Group: Data Sync, View Mode, A-Z Index, Mod Scanner
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Auto-Sync / Check for New Creatures
-                IconButton(
-                    onClick = onTriggerSync,
+            Box {
+                OutlinedButton(
+                    onClick = { isMenuExpanded = true },
+                    shape = RoundedCornerShape(6.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        ArkAmber.copy(alpha = 0.65f)
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = JournalLeatherCard,
+                        contentColor = ParchmentLight
+                    ),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        horizontal = 12.dp,
+                        vertical = 8.dp
+                    ),
                     modifier = Modifier
-                        .size(36.dp)
-                        .testTag("sync_creatures_button")
+                        .heightIn(min = 48.dp)
+                        .testTag("top_bar_menu_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Sync,
-                        contentDescription = "Sync New Ark Ascended Creatures",
-                        tint = if (syncStatus.isSyncing) ArkAmber else ParchmentTan,
-                        modifier = Modifier.size(19.dp)
+                        imageVector = Icons.Default.Menu,
+                        contentDescription = "Open Helena Dex Menu",
+                        tint = ArkAmber,
+                        modifier = Modifier.size(20.dp)
                     )
-                }
-
-                // View Mode Toggle (Grid vs Single Page)
-                IconButton(
-                    onClick = onToggleGridView,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .testTag("toggle_view_mode_button")
-                ) {
-                    Icon(
-                        imageVector = if (isGridView) Icons.Default.MenuBook else Icons.Default.GridView,
-                        contentDescription = if (isGridView) "Switch to Single Page Dossier" else "Switch to Journal Card Grid",
-                        tint = if (isGridView) ArkAmber else ParchmentTan,
-                        modifier = Modifier.size(19.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "MENU",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 12.sp,
+                        letterSpacing = 1.sp,
+                        color = ParchmentLight
                     )
-                }
-
-                // A-Z Dictionary Index
-                IconButton(
-                    onClick = onOpenIndex,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .testTag("open_index_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MenuBook,
-                        contentDescription = "A-Z Dictionary Index",
-                        tint = ParchmentTan,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-
-                // Server Mod Scanner
-                IconButton(
-                    onClick = onOpenModImport,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .testTag("open_mod_scanner_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Extension,
-                        contentDescription = "Read Server Mods",
-                        tint = StampModded,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-
-                // Fusey Server & Cluster Radar (Game.ini & GameUserSettings.ini)
-                IconButton(
-                    onClick = onOpenFusey,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .testTag("open_fusey_radar_button")
-                ) {
-                    Box(contentAlignment = Alignment.TopEnd) {
-                        Icon(
-                            imageVector = Icons.Default.Radar,
-                            contentDescription = "ARK: Survival Ascended Server & Cluster Radar",
-                            tint = if (activeServerName != null) TekCyan else ParchmentTan,
-                            modifier = Modifier.size(19.dp)
-                        )
-                        if (activeServerName != null) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .background(TekCyan, CircleShape)
+                    if (pendingApprovalCount > 0) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .background(ArkAmber, RoundedCornerShape(10.dp))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "$pendingApprovalCount",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 10.sp,
+                                color = JournalLeatherDark
                             )
                         }
                     }
                 }
 
-                // Dinodex Cover & Personal Cover Color Selector
-                IconButton(
-                    onClick = onOpenDinodexCover,
+                DropdownMenu(
+                    expanded = isMenuExpanded,
+                    onDismissRequest = { isMenuExpanded = false },
                     modifier = Modifier
-                        .size(36.dp)
-                        .testTag("open_dinodex_cover_button")
+                        .background(JournalLeatherCard)
+                        .border(1.dp, ArkAmber.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                        .testTag("top_bar_dropdown_menu")
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Palette,
-                        contentDescription = "Personalize Dinodex Cover Color",
-                        tint = ArkAmber,
-                        modifier = Modifier.size(19.dp)
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(
+                                    text = "Sync New Ark Creatures",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = ParchmentLight
+                                )
+                                Text(
+                                    text = if (syncStatus.isSyncing) "Syncing Ark Wiki & Steam..." else "Check latest official & mod data",
+                                    fontSize = 10.sp,
+                                    color = ParchmentTan
+                                )
+                            }
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Sync,
+                                contentDescription = "Sync New Ark Ascended Creatures",
+                                tint = if (syncStatus.isSyncing) ArkAmber else ParchmentTan
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onTriggerSync()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("sync_creatures_button")
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = if (isGridView) "Single Page Dossier View" else "Journal Card Grid View",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = ParchmentLight
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (isGridView) Icons.Default.MenuBook else Icons.Default.GridView,
+                                contentDescription = if (isGridView) "Switch to Single Page Dossier" else "Switch to Journal Card Grid",
+                                tint = ArkAmber
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onToggleGridView()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("toggle_view_mode_button")
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "A-Z Dictionary Index",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = ParchmentLight
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.MenuBook,
+                                contentDescription = "A-Z Dictionary Index",
+                                tint = ParchmentTan
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onOpenIndex()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_index_button")
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "Read Server Mods Scanner",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = ParchmentLight
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Extension,
+                                contentDescription = "Read Server Mods",
+                                tint = StampModded
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onOpenModImport()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_mod_scanner_button")
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(
+                                    text = "Server & Cluster Radar",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = ParchmentLight
+                                )
+                                if (activeServerName != null) {
+                                    Text(
+                                        text = "Active: $activeServerName",
+                                        fontSize = 10.sp,
+                                        color = TekCyan
+                                    )
+                                }
+                            }
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Radar,
+                                contentDescription = "ARK: Survival Ascended Server & Cluster Radar",
+                                tint = if (activeServerName != null) TekCyan else ParchmentTan
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onOpenFusey()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_fusey_radar_button")
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "Personalize Dinodex Cover",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = ParchmentLight
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Palette,
+                                contentDescription = "Personalize Dinodex Cover Color",
+                                tint = ArkAmber
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onOpenDinodexCover()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_dinodex_cover_button")
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = if (isSearchExpanded) "Close Search Bar" else "Search Dinosaurs",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = ParchmentLight
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search,
+                                contentDescription = "Search Dinosaurs",
+                                tint = if (isSearchExpanded) ArkAmber else ParchmentTan
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onSearchToggle()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("search_toggle_button")
+                    )
+
+                    HorizontalDivider(color = ArkAmber.copy(alpha = 0.25f))
+
+                    DropdownMenuItem(
+                        text = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "Creator Dossier Approvals",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = ArkAmber
+                                )
+                                if (pendingApprovalCount > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .background(ArkAmber, RoundedCornerShape(8.dp))
+                                            .padding(horizontal = 5.dp, vertical = 1.dp)
+                                    ) {
+                                        Text(
+                                            text = "$pendingApprovalCount",
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Black,
+                                            fontSize = 10.sp,
+                                            color = JournalLeatherDark
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.AdminPanelSettings,
+                                contentDescription = "Creator Dossier Approval Queue",
+                                tint = ArkAmber
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onOpenCreatorApprovals()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_creator_approvals_button")
+                    )
+
+                    HorizontalDivider(color = ArkAmber.copy(alpha = 0.25f))
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "Share App & Beta Updates",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = ParchmentLight
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "Share App & APK Updates",
+                                tint = TekCyan
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onOpenShare()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("share_app_top_bar_button")
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "Discord Tribe Hub",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = ParchmentLight
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Forum,
+                                contentDescription = "Discord Tribe Hub",
+                                tint = DiscordBlurple
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onOpenDiscord()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_discord_button")
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "Donate via Cash App",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = CashAppGreen
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.AttachMoney,
+                                contentDescription = "Donate via Cash App",
+                                tint = CashAppGreen
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onOpenCashApp()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_cashapp_donate_button")
                     )
                 }
             }
 
-            // Right Action Group: Share App -> Search -> Discord -> Cash App (last on right)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Share App & Player Beta Access Guide
-                IconButton(
-                    onClick = onOpenShare,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .testTag("share_app_top_bar_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = "Share App & APK Updates",
-                        tint = TekCyan,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                // Search Toggle
-                IconButton(
-                    onClick = onSearchToggle,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .testTag("search_toggle_button")
-                ) {
-                    Icon(
-                        imageVector = if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search,
-                        contentDescription = "Search Dinosaurs",
-                        tint = if (isSearchExpanded) ArkAmber else ParchmentTan,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-
-                // Discord Button (Positioned after Search)
-                IconButton(
-                    onClick = onOpenDiscord,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .testTag("open_discord_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Forum,
-                        contentDescription = "Discord Tribe Hub",
-                        tint = DiscordBlurple,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-
-                // Cash App Donate Button (Last 1 on the right after Search & Discord)
-                IconButton(
-                    onClick = onOpenCashApp,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .testTag("open_cashapp_donate_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AttachMoney,
-                        contentDescription = "Donate via Cash App",
-                        tint = CashAppGreen,
-                        modifier = Modifier.size(21.dp)
-                    )
-                }
+            if (activeServerName != null) {
+                Text(
+                    text = activeServerName,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                    color = TekCyan,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 10.dp)
+                )
             }
         }
 
-        // Live Auto-Refresh (Ark, Wiki, Beaconapp) Status Bar
+        // Live Auto-Refresh (Ark, Wiki, Beaconapp) Status Bar — auto-hides 30s after refresh completes
         if (autoRefreshStatus.isRefreshing || parserStatus.isRunning || syncStatus.isSyncing) {
             Box(
                 modifier = Modifier
@@ -723,7 +1062,7 @@ fun JournalTopAppBar(
                     color = ArkAmber
                 )
             }
-        } else if (autoRefreshStatus.totalDossiersUpdated > 0 || syncStatus.newlyAddedCount > 0) {
+        } else if (showCompletedRefreshBanner) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -731,6 +1070,7 @@ fun JournalTopAppBar(
                     .background(TekCyan.copy(alpha = 0.15f), RoundedCornerShape(3.dp))
                     .border(0.8.dp, TekCyan.copy(alpha = 0.5f), RoundedCornerShape(3.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
+                    .testTag("auto_refreshed_banner")
             ) {
                 Text(
                     text = "✨ Dossiers Auto-Refreshed: ${autoRefreshStatus.statusMessage}",
@@ -948,6 +1288,10 @@ fun DossierDictionaryPage(
     onOpenDiscordDialog: () -> Unit = {},
     onOpenCashAppDialog: () -> Unit = {},
     onDeleteCreature: (() -> Unit)?,
+    onOpenCreateDossier: () -> Unit = {},
+    onOpenCreatorSubmission: () -> Unit = {},
+    pendingSubmissionCount: Int = 0,
+    onOpenCreatorApprovals: () -> Unit = {},
     onUpdateLocalImageUri: ((String?) -> Unit)? = null,
     onAddTamedSpecimen: (String, Int, String, String, String) -> Unit,
     onDeleteTamedSpecimen: (com.example.data.TamedSpecimenEntity) -> Unit
@@ -982,6 +1326,10 @@ fun DossierDictionaryPage(
                     totalPages = totalPages,
                     onToggleFavorite = onToggleFavorite,
                     onOpenSpawnMap = onOpenSpawnMap,
+                    onCreateOrEditDossier = onOpenCreateDossier,
+                    onCreateCreatorSubmission = onOpenCreatorSubmission,
+                    pendingSubmissionCount = pendingSubmissionCount,
+                    onOpenCreatorApprovals = onOpenCreatorApprovals,
                     onDeleteCreature = onDeleteCreature
                 )
 
@@ -1109,18 +1457,26 @@ fun DossierDictionaryPage(
                     when (selectedTab) {
                         0 -> DossierLoreCard(
                             creature = creature,
-                            onUpdateLocalImageUri = onUpdateLocalImageUri
+                            onUpdateLocalImageUri = onUpdateLocalImageUri,
+                            onOpenCreateDossier = onOpenCreateDossier
                         )
                         1 -> DossierTamingCalculator(
                             creature = creature,
                             currentLevel = tamingLevel,
                             tamingRate = tamingRate,
                             onLevelChange = onLevelChange,
-                            onRateChange = onRateChange
+                            onRateChange = onRateChange,
+                            onOpenCreateDossier = onOpenCreateDossier
                         )
-                        2 -> DossierStatsCard(creature = creature)
+                        2 -> DossierStatsCard(
+                            creature = creature,
+                            onOpenCreateDossier = onOpenCreateDossier
+                        )
                         3 -> InteractiveSpawnMapSection(creature = creature)
-                        4 -> DossierServerCommandCard(creature = creature)
+                        4 -> DossierServerCommandCard(
+                            creature = creature,
+                            onOpenCreateDossier = onOpenCreateDossier
+                        )
                         5 -> DossierTamedHerdCard(
                             creatureName = creature.name,
                             creatureId = creature.id,

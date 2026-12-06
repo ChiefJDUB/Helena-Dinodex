@@ -144,7 +144,7 @@ fun DossierFullscreenViewerDialog(
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = creature.name.uppercase(),
+                            text = creature.listDisplayName().uppercase(),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Black,
                             fontFamily = FontFamily.Monospace,
@@ -167,8 +167,13 @@ fun DossierFullscreenViewerDialog(
                             )
                         }
                     }
+                    val speciesLabel = creature.listDisplaySpecies()
                     Text(
-                        text = "${creature.speciesName} • Pinch to zoom or use controls below",
+                        text = if (speciesLabel.isNotBlank()) {
+                            "$speciesLabel • Pinch to zoom or use controls below"
+                        } else {
+                            "Blank Dossier • TBD • Pinch to zoom or use controls below"
+                        },
                         fontSize = 11.sp,
                         fontStyle = FontStyle.Italic,
                         color = ParchmentTan
