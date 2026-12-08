@@ -502,7 +502,7 @@ object ASANewCreaturesAndModsData {
     }
 
     // ==========================================
-    // 4. DRAGONTOPIA MOD PACK
+    // 4. DRAGONTOPIA OFFICIAL ASA DLC CREATURES
     // ==========================================
     fun getDragontopiaCreatures(): List<CreatureEntity> {
         return listOf(
@@ -532,8 +532,8 @@ object ASANewCreaturesAndModsData {
                 harvestingRatings = "Cooked Meat: 5/5 ★★★★★ | Prime Meat: 4/5 ★★★★☆ | Hide: 3/5 ★★★☆☆",
                 spawnCommand = "cheat summon PygmyDragon_Character_BP_C",
                 dossierUrl = "https://ark.wiki.gg/images/Drakeling.png",
-                isModded = true,
-                modName = "Dragontopia: Ascended",
+                isModded = false,
+                modName = "Dragontopia (Official ASA DLC)",
                 modId = "dragontopia",
                 pageNumber = 115,
                 iconKey = "pygmy_dragon"
@@ -564,8 +564,8 @@ object ASANewCreaturesAndModsData {
                 harvestingRatings = "Raw Meat: 5/5 ★★★★★ | Hide: 5/5 ★★★★★ | Element Dust: 4/5 ★★★★☆",
                 spawnCommand = "cheat summon ImperialDragon_Character_BP_C\ncheat gfi ImperialDragonSaddle 1 0 0",
                 dossierUrl = "https://ark.wiki.gg/images/Mod_ARK_Fabled_Dominion_Lung_Drake_Concept_Art.png",
-                isModded = true,
-                modName = "Dragontopia: Ascended",
+                isModded = false,
+                modName = "Dragontopia (Official ASA DLC)",
                 modId = "dragontopia",
                 pageNumber = 116,
                 iconKey = "imperial_dragon"
@@ -596,8 +596,8 @@ object ASANewCreaturesAndModsData {
                 harvestingRatings = "Raw Meat: 5/5 ★★★★★ | Raw Prime Meat: 5/5 ★★★★★ | Hide: 5/5 ★★★★★",
                 spawnCommand = "cheat summon RidgeDragon_Character_BP_C\ncheat gfi RidgeDragonSaddle 1 0 0",
                 dossierUrl = "https://ark.wiki.gg/images/Dragon.png",
-                isModded = true,
-                modName = "Dragontopia: Ascended",
+                isModded = false,
+                modName = "Dragontopia (Official ASA DLC)",
                 modId = "dragontopia",
                 pageNumber = 117,
                 iconKey = "ridge_dragon"
@@ -628,8 +628,8 @@ object ASANewCreaturesAndModsData {
                 harvestingRatings = "Raw Meat: 5/5 ★★★★★ | Hide: 5/5 ★★★★★ | Element Dust: 4/5 ★★★★☆",
                 spawnCommand = "cheat summon NetherDrake_Character_BP_C\ncheat gfi NetherDrakeSaddle 1 0 0",
                 dossierUrl = "https://ark.wiki.gg/images/Rock_Drake.png",
-                isModded = true,
-                modName = "Dragontopia: Ascended",
+                isModded = false,
+                modName = "Dragontopia (Official ASA DLC)",
                 modId = "dragontopia",
                 pageNumber = 118,
                 iconKey = "nether_drake"
@@ -660,8 +660,8 @@ object ASANewCreaturesAndModsData {
                 harvestingRatings = "Wood: 5/5 ★★★★★ | Fiber: 5/5 ★★★★★ | Rare Flowers: 5/5 ★★★★★ | Berries: 5/5 ★★★★★",
                 spawnCommand = "cheat summon ForestDrake_Character_BP_C\ncheat gfi ForestDrakeSaddle 1 0 0",
                 dossierUrl = "https://ark.wiki.gg/images/Forest_Titan.png",
-                isModded = true,
-                modName = "Dragontopia: Ascended",
+                isModded = false,
+                modName = "Dragontopia (Official ASA DLC)",
                 modId = "dragontopia",
                 pageNumber = 119,
                 iconKey = "forest_drake"
@@ -692,8 +692,8 @@ object ASANewCreaturesAndModsData {
                 harvestingRatings = "Raw Meat: 5/5 ★★★★★ | Raw Prime Meat: 5/5 ★★★★★ | Organic Polymer: 4/5 ★★★★☆",
                 spawnCommand = "cheat summon GlacialDragon_Character_BP_C\ncheat gfi GlacialDragonSaddle 1 0 0",
                 dossierUrl = "https://ark.wiki.gg/images/Ice_Wyvern.png",
-                isModded = true,
-                modName = "Dragontopia: Ascended",
+                isModded = false,
+                modName = "Dragontopia (Official ASA DLC)",
                 modId = "dragontopia",
                 pageNumber = 120,
                 iconKey = "glacial_dragon"

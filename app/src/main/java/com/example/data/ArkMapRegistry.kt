@@ -54,7 +54,7 @@ data class ArkMapInfo(
 object ArkMapRegistry {
 
     // ==========================================
-    // 1. ALL CANONICAL ASA & OFFICIAL EXPANSION MAPS (14)
+    // 1. ALL CANONICAL ASA & OFFICIAL EXPANSION MAPS (15)
     // ==========================================
     val ASA_OFFICIAL_MAPS: List<ArkMapInfo> = listOf(
         ArkMapInfo(
@@ -187,7 +187,7 @@ object ArkMapRegistry {
             id = "lost_colony",
             displayName = "Lost Colony",
             shortName = "Lost Colony",
-            era = "ASA Sci-Fi Realm",
+            era = "ASA Official DLC Expansion",
             isAsaReleased = true,
             hasAsaVersion = true,
             asaMapUrl = "https://ark.wiki.gg/images/Extinction_map_ASA.jpg",
@@ -199,7 +199,7 @@ object ArkMapRegistry {
             environmentDescription = "An abandoned orbital colony facility with overgrown terraforming domes, derelict sci-fi labs, radiation zones, and corrupted cybernetic wildlife.",
             primaryColorHex = 0xFF00E5FF, // Sci-Fi Cyan
             secondaryColorHex = 0xFF546E7A,
-            category = ArkMapCategory.MODDED
+            category = ArkMapCategory.OFFICIAL
         ),
         ArkMapInfo(
             id = "ragnarok",
@@ -241,7 +241,7 @@ object ArkMapRegistry {
             id = "astraeos",
             displayName = "Astraeos",
             shortName = "Astraeos",
-            era = "ASA Expansion",
+            era = "ASA Official DLC Expansion",
             isAsaReleased = true,
             hasAsaVersion = true,
             asaMapUrl = "https://ark.wiki.gg/images/Astraeos_Map_ASA.jpg",
@@ -250,10 +250,10 @@ object ArkMapRegistry {
             wpMapUrl = "https://ark.wiki.gg/images/Astraeos_WP.png",
             localFallbackResId = null,
             mapTheme = "Greco-Roman Mythic Realm",
-            environmentDescription = "A monumental Mediterranean modded Ark featuring Mount Olympus, Aegean archipelagos, marble ruins, and mythological titans.",
+            environmentDescription = "A monumental Mediterranean official Ark expansion featuring Mount Olympus, Aegean archipelagos, marble ruins, and mythological titans.",
             primaryColorHex = 0xFF3F51B5, // Mythic Royal Blue
             secondaryColorHex = 0xFF7986CB,
-            category = ArkMapCategory.MODDED
+            category = ArkMapCategory.OFFICIAL
         ),
         ArkMapInfo(
             id = "crystal_isles",
@@ -308,18 +308,12 @@ object ArkMapRegistry {
             primaryColorHex = 0xFF00796B, // Tropical Teal
             secondaryColorHex = 0xFF80CBC4,
             category = ArkMapCategory.OFFICIAL
-        )
-    )
-
-    // ==========================================
-    // 2. CUSTOM MAPS SELECTION (17 MAPS INCLUDING DRAGONTOPIA)
-    // ==========================================
-    val CUSTOM_MAPS: List<ArkMapInfo> = listOf(
+        ),
         ArkMapInfo(
             id = "dragontopia",
             displayName = "Dragontopia",
             shortName = "Dragontopia",
-            era = "ASA Custom Dragon Realm",
+            era = "ASA Official DLC Expansion",
             isAsaReleased = true,
             hasAsaVersion = true,
             asaMapUrl = "https://ark.wiki.gg/images/Dragontopia_Map.jpg",
@@ -328,11 +322,17 @@ object ArkMapRegistry {
             wpMapUrl = "https://ark.wiki.gg/images/Dragontopia_WP.png",
             localFallbackResId = null,
             mapTheme = "Soaring Draconic Peaks, Roost Calderas & Mystic Eyries",
-            environmentDescription = "The legendary dragon sanctuary continent featuring high-altitude floating spires, volcanic elder dragon caldera roosts, crystal caverns, and primeval wyvern canyons.",
+            environmentDescription = "The official dragon sanctuary expansion continent featuring high-altitude floating spires, volcanic elder dragon caldera roosts, crystal caverns, and primeval wyvern canyons.",
             primaryColorHex = 0xFFFF6F00, // Dragon Fire Amber
             secondaryColorHex = 0xFFFFB300,
-            category = ArkMapCategory.MODDED
-        ),
+            category = ArkMapCategory.OFFICIAL
+        )
+    )
+
+    // ==========================================
+    // 2. CUSTOM & COMMUNITY EXPANSION MAPS (20 CUSTOM MAPS)
+    // ==========================================
+    val CUSTOM_MAPS: List<ArkMapInfo> = listOf(
         ArkMapInfo(
             id = "thaloria",
             displayName = "Thaloria",

@@ -13,6 +13,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,7 +30,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -37,43 +37,30 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.TravelExplore
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -82,40 +69,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.example.data.ArkDataMapLayer
 import com.example.data.ArkMapCategory
-import com.example.data.ArkMapInfo
 import com.example.data.ArkMapRegistry
 import com.example.data.CreatureEntity
 import com.example.data.DinosaurSpawnData
 import com.example.data.MapDataCatalog
-import com.example.data.MapExplorerPoint
-import com.example.data.MapRegionZone
-import com.example.data.MapResourcePoint
-import com.example.data.SpawnDensity
-import com.example.data.SpawnRegion
 import com.example.ui.theme.ArkAmber
 import com.example.ui.theme.InkBlack
 import com.example.ui.theme.InkBrown
-import com.example.ui.theme.InkFaded
 import com.example.ui.theme.JournalLeatherDark
 import com.example.ui.theme.JournalLeatherSurface
-import com.example.ui.theme.ParchmentDark
 import com.example.ui.theme.ParchmentLight
 import com.example.ui.theme.ParchmentTan
 import com.example.ui.theme.StampModded
@@ -128,11 +105,7 @@ import com.example.ui.theme.TekCyan
  * - Explorer Map: Helena Walker expedition notes, dossier caches, artifact caves, obelisks
  * - Region Map: Biomes, temperature ranges, elevation, and hazard ratings
  * - Waypoint (WP) Map: Associated (Name)_WP in-game waypoint and GPS coordinate textures
- *
- * Supports all 14 official ASA maps and 17 custom / modded maps (including Dragontopia,
- * Astraeos, Thaloria, Forglar, Svartalfheim, etc.) with dynamic ASA / ASE version switching.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataMapsScreen(
     allCreatures: List<CreatureEntity>,
@@ -140,141 +113,92 @@ fun DataMapsScreen(
     modifier: Modifier = Modifier,
     initialMapId: String = "the_island"
 ) {
-    // Handle physical/virtual back navigation cleanly
     BackHandler(onBack = onBack)
 
     val context = LocalContext.current
-
-    // Active selected map
     var selectedMapId by remember { mutableStateOf(initialMapId) }
-    val currentMap = remember(selectedMapId) {
-        ArkMapRegistry.getMapById(selectedMapId)
-    }
+    val currentMap = remember(selectedMapId) { ArkMapRegistry.getMapById(selectedMapId) }
 
-    // ASA vs ASE version switch
     var preferAsa by remember { mutableStateOf(true) }
-
-    // Map Category filter: All (31), Official ASA (14), Custom / Modded (17)
     var categoryFilter by remember { mutableStateOf(ArkMapCategory.ALL) }
-
-    // Search query for maps
     var mapSearchQuery by remember { mutableStateOf("") }
     var isMapSearchVisible by remember { mutableStateOf(false) }
-
-    // Active data layer: Creatures, Resources, Explorer, Regions, Waypoints (WP)
     var activeLayer by remember { mutableStateOf(ArkDataMapLayer.SPAWN) }
 
-    // Filtered maps list
+    val officialMapsCount = remember { ArkMapRegistry.ALL_MAPS.count { it.category == ArkMapCategory.OFFICIAL } }
+    val customMapsCount = remember { ArkMapRegistry.ALL_MAPS.count { it.category == ArkMapCategory.MODDED } }
+
     val displayedMaps = remember(categoryFilter, mapSearchQuery) {
         val base = when (categoryFilter) {
             ArkMapCategory.ALL -> ArkMapRegistry.ALL_MAPS
-            ArkMapCategory.OFFICIAL -> ArkMapRegistry.ALL_MAPS.filter {
-                it.category == ArkMapCategory.OFFICIAL ||
-                it.id == "lost_colony" ||
-                it.id == "astraeos"
-            }
-            ArkMapCategory.MODDED -> ArkMapRegistry.ALL_MAPS.filter {
-                it.category == ArkMapCategory.MODDED
-            }
+            ArkMapCategory.OFFICIAL -> ArkMapRegistry.ALL_MAPS.filter { it.category == ArkMapCategory.OFFICIAL }
+            ArkMapCategory.MODDED -> ArkMapRegistry.ALL_MAPS.filter { it.category == ArkMapCategory.MODDED }
         }
-        if (mapSearchQuery.isBlank()) {
-            base
-        } else {
-            base.filter {
-                it.displayName.contains(mapSearchQuery, ignoreCase = true) ||
+        if (mapSearchQuery.isBlank()) base
+        else base.filter {
+            it.displayName.contains(mapSearchQuery, ignoreCase = true) ||
                 it.shortName.contains(mapSearchQuery, ignoreCase = true) ||
                 it.id.contains(mapSearchQuery, ignoreCase = true)
-            }
         }
     }
 
-    // Creatures that spawn naturally on this map
+    val mapTelemetry = remember(selectedMapId) { MapDataCatalog.getTelemetryForMap(selectedMapId) }
+
     val mapCreatures = remember(selectedMapId, allCreatures) {
         allCreatures.filter { creature ->
             DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(creature, selectedMapId).isNotEmpty()
         }.ifEmpty {
-            // If modded map has no explicit spawns yet, fallback to all modded or core creatures
-            if (currentMap.category == ArkMapCategory.MODDED) {
-                allCreatures.filter { it.isModded }
-            } else {
-                allCreatures.take(15)
-            }
+            if (currentMap.category == ArkMapCategory.MODDED) allCreatures.filter { it.isModded }
+            else allCreatures.take(15)
         }
     }
 
-    // Active selected creature for Creature Map layer
     var selectedCreatureId by remember(selectedMapId, mapCreatures) {
         mutableStateOf(mapCreatures.firstOrNull()?.id ?: allCreatures.firstOrNull()?.id ?: "")
     }
-
     val selectedCreature = remember(selectedCreatureId, allCreatures) {
         allCreatures.find { it.id == selectedCreatureId } ?: mapCreatures.firstOrNull()
     }
-
-    // Spawns for the selected creature on this map
     val creatureSpawns = remember(selectedCreature, selectedMapId) {
-        if (selectedCreature != null) {
-            DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(selectedCreature, selectedMapId)
-        } else {
-            emptyList()
-        }
+        selectedCreature?.let { DinosaurSpawnData.getSpawnLocationsForCreatureAndMap(it, selectedMapId) } ?: emptyList()
     }
 
-    // Resources points for this map
-    val resourcePoints = remember(selectedMapId) {
-        MapDataCatalog.getResourcePointsForMap(selectedMapId)
+    val resourcePoints = remember(selectedMapId, preferAsa) {
+        val all = MapDataCatalog.getResourcePointsForMap(selectedMapId)
+        all.filter { MapDataCatalog.matchesEdition(it.editionSupport, preferAsa) }.ifEmpty { all }
+    }
+    val explorerPoints = remember(selectedMapId, preferAsa) {
+        val all = MapDataCatalog.getExplorerPointsForMap(selectedMapId)
+        all.filter { MapDataCatalog.matchesEdition(it.editionSupport, preferAsa) }.ifEmpty { all }
+    }
+    val regionZones = remember(selectedMapId, preferAsa) {
+        val all = MapDataCatalog.getRegionZonesForMap(selectedMapId)
+        all.filter { MapDataCatalog.matchesEdition(it.editionSupport, preferAsa) }.ifEmpty { all }
     }
 
-    // Explorer points for this map
-    val explorerPoints = remember(selectedMapId) {
-        MapDataCatalog.getExplorerPointsForMap(selectedMapId)
-    }
-
-    // Regions for this map
-    val regionZones = remember(selectedMapId) {
-        MapDataCatalog.getRegionZonesForMap(selectedMapId)
-    }
-
-    // Resource sub-filter: "All", "Metal", "Crystal", "Obsidian", "Oil", "Silica Pearls", "Beaver Dam", "Element"
     var resourceFilter by remember { mutableStateOf("All") }
     val filteredResourcePoints = remember(resourcePoints, resourceFilter) {
         if (resourceFilter == "All") resourcePoints
         else resourcePoints.filter { it.resourceType.equals(resourceFilter, ignoreCase = true) }
     }
 
-    // Explorer sub-filter: "All", "Helena Note", "Artifact Cave", "Obelisk"
     var explorerFilter by remember { mutableStateOf("All") }
     val filteredExplorerPoints = remember(explorerPoints, explorerFilter) {
         if (explorerFilter == "All") explorerPoints
         else explorerPoints.filter { it.category.contains(explorerFilter, ignoreCase = true) }
     }
 
-    // Selected items for bottom detail sheet
-    var selectedSpawnRegion by remember(selectedMapId, creatureSpawns) {
-        mutableStateOf(creatureSpawns.firstOrNull())
-    }
-    var selectedResourcePoint by remember(selectedMapId, resourcePoints) {
-        mutableStateOf(resourcePoints.firstOrNull())
-    }
-    var selectedExplorerPoint by remember(selectedMapId, explorerPoints) {
-        mutableStateOf(explorerPoints.firstOrNull())
-    }
-    var selectedRegionZone by remember(selectedMapId, regionZones) {
-        mutableStateOf(regionZones.firstOrNull())
-    }
-
-    // Custom waypoint crosshair placed on the map (Lat, Lon)
+    var selectedSpawnRegion by remember(selectedMapId, creatureSpawns) { mutableStateOf(creatureSpawns.firstOrNull()) }
+    var selectedResourcePoint by remember(selectedMapId, filteredResourcePoints) { mutableStateOf(filteredResourcePoints.firstOrNull()) }
+    var selectedExplorerPoint by remember(selectedMapId, filteredExplorerPoints) { mutableStateOf(filteredExplorerPoints.firstOrNull()) }
+    var selectedRegionZone by remember(selectedMapId, regionZones) { mutableStateOf(regionZones.firstOrNull()) }
     var customWaypoint by remember { mutableStateOf<Pair<Float, Float>?>(null) }
 
-    // Pulsing animation for map radar markers
     val infiniteTransition = rememberInfiniteTransition(label = "data_map_pulse")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 0.85f,
         targetValue = 1.25f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
+        animationSpec = infiniteRepeatable(animation = tween(1200, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse),
         label = "data_map_scale"
     )
 
@@ -286,7 +210,6 @@ fun DataMapsScreen(
             .navigationBarsPadding()
             .testTag("data_maps_screen")
     ) {
-        // TOP APP BAR
         DataMapsTopAppBar(
             currentMapName = currentMap.displayName,
             activeLayer = activeLayer,
@@ -294,7 +217,6 @@ fun DataMapsScreen(
             onSearchToggle = { isMapSearchVisible = !isMapSearchVisible }
         )
 
-        // MAP SEARCH BAR (Optional collapse)
         AnimatedVisibility(visible = isMapSearchVisible) {
             Column(
                 modifier = Modifier
@@ -307,29 +229,19 @@ fun DataMapsScreen(
                     onValueChange = { mapSearchQuery = it },
                     placeholder = {
                         Text(
-                            text = "Search all 31 maps (e.g. Dragontopia, Island, Forglar)...",
+                            text = "Search all ${ArkMapRegistry.ALL_MAPS.size} maps (e.g. Dragontopia, Astraeos, Lost Colony)...",
                             fontSize = 11.sp,
                             fontFamily = FontFamily.Monospace,
                             color = ParchmentTan.copy(alpha = 0.7f)
                         )
                     },
                     leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = null,
-                            tint = ArkAmber,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = ArkAmber, modifier = Modifier.size(18.dp))
                     },
                     trailingIcon = {
                         if (mapSearchQuery.isNotBlank()) {
                             IconButton(onClick = { mapSearchQuery = "" }) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Clear",
-                                    tint = ParchmentTan,
-                                    modifier = Modifier.size(16.dp)
-                                )
+                                Icon(imageVector = Icons.Default.Close, contentDescription = "Clear", tint = ParchmentTan, modifier = Modifier.size(16.dp))
                             }
                         }
                     },
@@ -350,7 +262,6 @@ fun DataMapsScreen(
             }
         }
 
-        // SCROLLABLE BODY CONTENT
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -358,27 +269,26 @@ fun DataMapsScreen(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // SECTION 1: MAP CATEGORY TABS & HORIZONTAL MAP SELECTOR
+            // SECTION 1: MAP CATEGORY CHIPS & HORIZONTAL MAP SELECTOR
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = JournalLeatherSurface),
                     shape = RoundedCornerShape(8.dp),
-                    border = CardDefaults.outlinedCardBorder().copy(
-                        brush = SolidColor(InkBrown.copy(alpha = 0.6f))
-                    )
+                    border = CardDefaults.outlinedCardBorder().copy(brush = SolidColor(InkBrown.copy(alpha = 0.6f)))
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
-                        // Category Tabs: All (31), Official ASA (14), Custom Maps (17)
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             FilterChip(
                                 selected = categoryFilter == ArkMapCategory.ALL,
                                 onClick = { categoryFilter = ArkMapCategory.ALL },
-                                label = { Text("All Maps (31)", fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
+                                label = { Text("All Maps (${ArkMapRegistry.ALL_MAPS.size})", fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = ArkAmber,
                                     selectedLabelColor = JournalLeatherDark,
@@ -390,7 +300,7 @@ fun DataMapsScreen(
                             FilterChip(
                                 selected = categoryFilter == ArkMapCategory.OFFICIAL,
                                 onClick = { categoryFilter = ArkMapCategory.OFFICIAL },
-                                label = { Text("Official ASA (14)", fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
+                                label = { Text("Official DLC ($officialMapsCount)", fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = ArkAmber,
                                     selectedLabelColor = JournalLeatherDark,
@@ -402,7 +312,7 @@ fun DataMapsScreen(
                             FilterChip(
                                 selected = categoryFilter == ArkMapCategory.MODDED,
                                 onClick = { categoryFilter = ArkMapCategory.MODDED },
-                                label = { Text("Custom (17)", fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
+                                label = { Text("Custom ($customMapsCount)", fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = StampModded,
                                     selectedLabelColor = Color.White,
@@ -415,7 +325,6 @@ fun DataMapsScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        // Horizontal list of maps
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -436,16 +345,10 @@ fun DataMapsScreen(
                                         )
                                     },
                                     leadingIcon = {
-                                        if (map.id == "dragontopia") {
-                                            Text("🐉", fontSize = 11.sp)
-                                        } else if (map.category == ArkMapCategory.MODDED) {
-                                            Text("🧩", fontSize = 11.sp)
-                                        } else {
-                                            Icon(
-                                                imageVector = Icons.Default.Explore,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(12.dp)
-                                            )
+                                        when {
+                                            map.id == "dragontopia" -> Text("🐉", fontSize = 11.sp)
+                                            map.category == ArkMapCategory.MODDED -> Text("🧩", fontSize = 11.sp)
+                                            else -> Icon(imageVector = Icons.Default.Explore, contentDescription = null, modifier = Modifier.size(12.dp))
                                         }
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
@@ -454,9 +357,7 @@ fun DataMapsScreen(
                                         containerColor = JournalLeatherDark,
                                         labelColor = ParchmentLight
                                     ),
-                                    modifier = Modifier
-                                        .height(36.dp)
-                                        .testTag("map_chip_${map.id}")
+                                    modifier = Modifier.height(36.dp).testTag("map_chip_${map.id}")
                                 )
                             }
                         }
@@ -468,11 +369,9 @@ fun DataMapsScreen(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = ParchmentTan.copy(alpha = 0.90f)),
+                    colors = CardDefaults.cardColors(containerColor = ParchmentTan.copy(alpha = 0.92f)),
                     shape = RoundedCornerShape(8.dp),
-                    border = CardDefaults.outlinedCardBorder().copy(
-                        brush = SolidColor(InkBrown.copy(alpha = 0.5f))
-                    )
+                    border = CardDefaults.outlinedCardBorder().copy(brush = SolidColor(InkBrown.copy(alpha = 0.5f)))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Row(
@@ -492,46 +391,34 @@ fun DataMapsScreen(
                                         fontSize = 15.sp,
                                         color = InkBlack
                                     )
-                                    if (currentMap.id == "dragontopia") {
-                                        Box(
-                                            modifier = Modifier
-                                                .background(StampModded, RoundedCornerShape(4.dp))
-                                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                                        ) {
-                                            Text(
-                                                text = "DRAGONTOPIA MOD",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 9.sp,
-                                                color = Color.White
-                                            )
-                                        }
-                                    } else if (currentMap.category == ArkMapCategory.MODDED) {
-                                        Box(
-                                            modifier = Modifier
-                                                .background(Color(0xFF5C6BC0), RoundedCornerShape(4.dp))
-                                                .padding(horizontal = 5.dp, vertical = 2.dp)
-                                        ) {
-                                            Text(
-                                                text = "CUSTOM MAP",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 8.sp,
-                                                color = Color.White
-                                            )
-                                        }
+                                    val (badgeText, badgeColor) = when {
+                                        currentMap.category == ArkMapCategory.MODDED -> "CUSTOM MAP" to StampModded
+                                        currentMap.id == "the_island" -> "OFFICIAL CORE" to Color(0xFF2E7D32)
+                                        else -> "OFFICIAL DLC" to Color(0xFF1565C0)
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .background(badgeColor, RoundedCornerShape(4.dp))
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = badgeText,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 8.sp,
+                                            color = Color.White
+                                        )
                                     }
                                 }
                                 Text(
-                                    text = currentMap.mapTheme,
+                                    text = "${currentMap.mapTheme} • ${currentMap.era}",
                                     fontSize = 10.sp,
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = ArkAmber
+                                    color = InkBrown
                                 )
                             }
 
-                            // ASA vs ASE VERSION TOGGLE
                             Row(
                                 modifier = Modifier
                                     .background(JournalLeatherDark, RoundedCornerShape(6.dp))
@@ -573,19 +460,18 @@ fun DataMapsScreen(
                             }
                         }
 
-                        // Version note (e.g. Genesis 2, Crystal Isles, Fjordur, Lost Island)
                         if (currentMap.id in listOf("crystal_isles", "genesis_2", "fjordur", "lost_island")) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "ℹ️ When officially added to ASA the ASA map will be added. (For now using ${currentMap.displayName} Map from ASE)",
+                                text = "When officially added to ASA the ASA map will be added. (For now using ${currentMap.displayName} Map from ASE)",
                                 fontSize = 9.sp,
                                 fontFamily = FontFamily.Monospace,
                                 color = InkBrown
                             )
-                        } else if (currentMap.id == "dragontopia") {
+                        } else if (!preferAsa && currentMap.id in listOf("lost_colony", "dragontopia", "astraeos")) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "🐉 Dragontopia Ascended: Features floating celestial peaks, volcanic wyrm trenches, and mythical dragon nesting grounds.",
+                                text = "${currentMap.displayName} is an ASA Official DLC expansion; displaying ASA telemetry while ASE view is selected.",
                                 fontSize = 9.sp,
                                 fontFamily = FontFamily.Monospace,
                                 color = InkBrown
@@ -595,16 +481,18 @@ fun DataMapsScreen(
                 }
             }
 
-            // SECTION 3: DATA MAP LAYERS SELECTOR
-            // 🦖 Creatures | ⛏️ Resources | 📜 Explorer | 🗺️ Regions | 📍 Waypoints (WP)
+            // SECTION 3: DEEP DIVE MAP TELEMETRY (ASE & ASA)
+            item {
+                MapTelemetryDeepDiveCard(telemetry = mapTelemetry, mapInfo = currentMap, preferAsa = preferAsa)
+            }
+
+            // SECTION 4: DATA MAP LAYERS SELECTOR
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = JournalLeatherSurface),
                     shape = RoundedCornerShape(8.dp),
-                    border = CardDefaults.outlinedCardBorder().copy(
-                        brush = SolidColor(ArkAmber.copy(alpha = 0.5f))
-                    )
+                    border = CardDefaults.outlinedCardBorder().copy(brush = SolidColor(ArkAmber.copy(alpha = 0.5f)))
                 ) {
                     Column(modifier = Modifier.padding(8.dp)) {
                         Text(
@@ -647,19 +535,15 @@ fun DataMapsScreen(
                                         containerColor = JournalLeatherDark,
                                         labelColor = ParchmentLight
                                     ),
-                                    modifier = Modifier
-                                        .height(36.dp)
-                                        .testTag(tag)
+                                    modifier = Modifier.height(36.dp).testTag(tag)
                                 )
                             }
                         }
 
-                        // SUB-LAYER CONTROLS
                         Spacer(modifier = Modifier.height(6.dp))
 
                         when (activeLayer) {
                             ArkDataMapLayer.SPAWN -> {
-                                // Creature selector row
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -667,25 +551,13 @@ fun DataMapsScreen(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = "Creature:",
-                                        fontSize = 10.sp,
-                                        fontFamily = FontFamily.Monospace,
-                                        color = ParchmentTan,
-                                        modifier = Modifier.padding(end = 4.dp)
-                                    )
+                                    Text(text = "Creature:", fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = ParchmentTan, modifier = Modifier.padding(end = 4.dp))
                                     mapCreatures.forEach { creature ->
                                         val isSel = creature.id == selectedCreatureId
                                         FilterChip(
                                             selected = isSel,
                                             onClick = { selectedCreatureId = creature.id },
-                                            label = {
-                                                Text(
-                                                    text = creature.name,
-                                                    fontSize = 10.sp,
-                                                    fontFamily = FontFamily.Monospace
-                                                )
-                                            },
+                                            label = { Text(text = creature.name, fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = TekCyan,
                                                 selectedLabelColor = JournalLeatherDark,
@@ -697,28 +569,18 @@ fun DataMapsScreen(
                                     }
                                 }
                             }
-
                             ArkDataMapLayer.RESOURCE -> {
-                                // Resource type filter chips
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     listOf("All", "Metal", "Crystal", "Obsidian", "Oil", "Silica Pearls", "Beaver Dam", "Element").forEach { res ->
-                                        val isSel = resourceFilter == res
                                         FilterChip(
-                                            selected = isSel,
+                                            selected = resourceFilter == res,
                                             onClick = { resourceFilter = res },
-                                            label = {
-                                                Text(
-                                                    text = res,
-                                                    fontSize = 10.sp,
-                                                    fontFamily = FontFamily.Monospace
-                                                )
-                                            },
+                                            label = { Text(text = res, fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = ArkAmber,
                                                 selectedLabelColor = JournalLeatherDark,
@@ -730,28 +592,18 @@ fun DataMapsScreen(
                                     }
                                 }
                             }
-
                             ArkDataMapLayer.EXPLORER -> {
-                                // Explorer category filter chips
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    listOf("All", "Helena Note", "Artifact Cave", "Obelisk").forEach { exp ->
-                                        val isSel = explorerFilter == exp
+                                    listOf("All", "Helena Note", "Artifact Cave", "Obelisk", "Tek Terminal").forEach { exp ->
                                         FilterChip(
-                                            selected = isSel,
+                                            selected = explorerFilter == exp,
                                             onClick = { explorerFilter = exp },
-                                            label = {
-                                                Text(
-                                                    text = exp,
-                                                    fontSize = 10.sp,
-                                                    fontFamily = FontFamily.Monospace
-                                                )
-                                            },
+                                            label = { Text(text = exp, fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = ArkAmber,
                                                 selectedLabelColor = JournalLeatherDark,
@@ -763,352 +615,275 @@ fun DataMapsScreen(
                                     }
                                 }
                             }
-
-                            ArkDataMapLayer.REGIONS -> {
-                                Text(
-                                    text = "🗺️ Showing canonical biomes, climate temperatures & hazard ratings.",
-                                    fontSize = 10.sp,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = ParchmentTan
-                                )
-                            }
-
-                            ArkDataMapLayer.WAYPOINTS -> {
-                                Text(
-                                    text = "📍 Showing in-game (Name)_WP waypoint texture. Tap anywhere on map to read GPS coordinate.",
-                                    fontSize = 10.sp,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = TekCyan
-                                )
-                            }
-
+                            ArkDataMapLayer.REGIONS -> Text(
+                                text = "Showing canonical biomes, climate temperatures & hazard ratings.",
+                                fontSize = 10.sp,
+                                fontFamily = FontFamily.Monospace,
+                                color = ParchmentTan
+                            )
+                            ArkDataMapLayer.WAYPOINTS -> Text(
+                                text = "Showing in-game ${currentMap.shortName}_WP waypoint texture. Tap anywhere on map to read GPS coordinate.",
+                                fontSize = 10.sp,
+                                fontFamily = FontFamily.Monospace,
+                                color = TekCyan
+                            )
                             else -> Unit
                         }
                     }
                 }
             }
 
-            // SECTION 4: THE INTERACTIVE MAP CANVAS VIEWPORT
+            // SECTION 5: INTERACTIVE MAP CANVAS VIEWPORT WITH GPS AXIS NUMBERS
             item {
+                val primaryUrl = if (activeLayer == ArkDataMapLayer.WAYPOINTS) currentMap.getWaypointMapUrl() else currentMap.getMapImageUrl(preferAsa)
+                val altUrl = if (preferAsa) currentMap.aseMapUrl else (currentMap.asaMapUrl ?: currentMap.aseMapUrl)
+                var reloadKey by remember(primaryUrl) { mutableStateOf(0) }
+                var useAltUrl by remember(primaryUrl) { mutableStateOf(false) }
+                val activeImageUrl = if (useAltUrl) altUrl else primaryUrl
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("data_map_viewport_card"),
                     colors = CardDefaults.cardColors(containerColor = JournalLeatherDark),
                     shape = RoundedCornerShape(8.dp),
-                    border = CardDefaults.outlinedCardBorder().copy(
-                        brush = SolidColor(ArkAmber.copy(alpha = 0.6f))
-                    )
+                    border = CardDefaults.outlinedCardBorder().copy(brush = SolidColor(ArkAmber.copy(alpha = 0.6f)))
                 ) {
                     Column(modifier = Modifier.padding(8.dp)) {
-                        // Map Image with Interactive Overlay
                         BoxWithConstraints(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .aspectRatio(1.0f) // Ark maps are standard square aspect ratio
+                                .aspectRatio(1.0f)
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(Color(0xFF1E242B))
                         ) {
                             val boxWidth = maxWidth
                             val boxHeight = maxHeight
 
-                            // Active map image URL:
-                            // If Waypoint layer selected, use associated (Name)_WP texture!
-                            // Otherwise use getMapImageUrl(preferAsa)
-                            val activeImageUrl = if (activeLayer == ArkDataMapLayer.WAYPOINTS) {
-                                currentMap.getWaypointMapUrl()
-                            } else {
-                                currentMap.getMapImageUrl(preferAsa)
+                            key(activeImageUrl, reloadKey) {
+                                SubcomposeAsyncImage(
+                                    model = ImageRequest.Builder(context)
+                                        .data(activeImageUrl)
+                                        .addHeader("User-Agent", "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36")
+                                        .addHeader("Referer", "https://ark.wiki.gg/")
+                                        .addHeader("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+                                        .allowHardware(false)
+                                        .crossfade(true)
+                                        .build(),
+                                    contentDescription = "${currentMap.displayName} Data Map",
+                                    contentScale = ContentScale.FillBounds,
+                                    loading = {
+                                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                CircularProgressIndicator(color = ArkAmber, modifier = Modifier.size(28.dp))
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                Text("Loading ${currentMap.displayName} Cartography...", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = ParchmentTan)
+                                            }
+                                        }
+                                    },
+                                    error = {
+                                        if (currentMap.localFallbackResId != null) {
+                                            Image(
+                                                painter = painterResource(id = currentMap.localFallbackResId),
+                                                contentDescription = "${currentMap.displayName} Map",
+                                                contentScale = ContentScale.FillBounds,
+                                                modifier = Modifier.fillMaxSize()
+                                            )
+                                        } else {
+                                            Box(
+                                                modifier = Modifier.fillMaxSize().background(Color(currentMap.primaryColorHex).copy(alpha = 0.35f)),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(16.dp)) {
+                                                    Icon(imageVector = Icons.Default.Explore, contentDescription = null, tint = ArkAmber, modifier = Modifier.size(36.dp))
+                                                    Spacer(modifier = Modifier.height(6.dp))
+                                                    Text("${currentMap.displayName} Data Grid", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = ParchmentLight)
+                                                    Spacer(modifier = Modifier.height(6.dp))
+                                                    OutlinedButton(
+                                                        onClick = {
+                                                            if (!useAltUrl && altUrl != primaryUrl) useAltUrl = true
+                                                            else {
+                                                                useAltUrl = false
+                                                                reloadKey++
+                                                            }
+                                                        },
+                                                        shape = RoundedCornerShape(4.dp),
+                                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                                        modifier = Modifier.height(30.dp)
+                                                    ) {
+                                                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reload Map", tint = ArkAmber, modifier = Modifier.size(12.dp))
+                                                        Spacer(modifier = Modifier.width(4.dp))
+                                                        Text(if (!useAltUrl && altUrl != primaryUrl) "USE ALT EDITION MAP" else "RETRY LOAD", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = ParchmentLight)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .pointerInput(selectedMapId) {
+                                            detectTapGestures { offset ->
+                                                val lon = (offset.x / size.width) * 100f
+                                                val lat = (offset.y / size.height) * 100f
+                                                customWaypoint = Pair(lat, lon)
+                                            }
+                                        }
+                                )
                             }
 
-                            // 1. BASE MAP IMAGE (Async Coil)
-                            SubcomposeAsyncImage(
-                                model = ImageRequest.Builder(context)
-                                    .data(activeImageUrl)
-                                    .crossfade(true)
-                                    .build(),
-                                contentDescription = "${currentMap.displayName} Data Map",
-                                contentScale = ContentScale.FillBounds,
-                                loading = {
-                                    Box(
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            CircularProgressIndicator(
-                                                color = ArkAmber,
-                                                modifier = Modifier.size(28.dp)
-                                            )
-                                            Spacer(modifier = Modifier.height(6.dp))
-                                            Text(
-                                                text = "Loading ${currentMap.displayName} Cartography...",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 9.sp,
-                                                color = ParchmentTan
-                                            )
-                                        }
-                                    }
-                                },
-                                error = {
-                                    // Fallback to local drawable if available, or textured placeholder
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .background(Color(currentMap.primaryColorHex).copy(alpha = 0.35f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            modifier = Modifier.padding(16.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Explore,
-                                                contentDescription = null,
-                                                tint = ArkAmber,
-                                                modifier = Modifier.size(36.dp)
-                                            )
-                                            Spacer(modifier = Modifier.height(6.dp))
-                                            Text(
-                                                text = "${currentMap.displayName} Data Grid",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 12.sp,
-                                                color = ParchmentLight
-                                            )
-                                            Text(
-                                                text = "ark.wiki.gg/wiki/${currentMap.displayName.replace(" ", "_")}",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 8.sp,
-                                                color = ParchmentTan
-                                            )
-                                        }
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .pointerInput(Unit) {
-                                        detectTapGestures { offset ->
-                                            // Convert tap pixel offset to in-game Lat / Lon (0.0 to 100.0)
-                                            val lon = (offset.x / size.width) * 100f
-                                            val lat = (offset.y / size.height) * 100f
-                                            customWaypoint = Pair(lat, lon)
-                                        }
-                                    }
-                            )
-
-                            // 2. COORDINATE GRID OVERLAY (Standard 10 to 90 Ark GPS Lines)
+                            // 10°-90° Coordinate Grid + Axis Labels
                             Canvas(modifier = Modifier.fillMaxSize()) {
                                 val w = size.width
                                 val h = size.height
-
-                                // Draw subtle GPS coordinate grid lines every 10%
                                 for (i in 1..9) {
                                     val x = (w / 10f) * i
                                     val y = (h / 10f) * i
-
-                                    // Vertical lines (Longitude)
-                                    drawLine(
-                                        color = Color.White.copy(alpha = 0.12f),
-                                        start = Offset(x, 0f),
-                                        end = Offset(x, h),
-                                        strokeWidth = 1f
-                                    )
-                                    // Horizontal lines (Latitude)
-                                    drawLine(
-                                        color = Color.White.copy(alpha = 0.12f),
-                                        start = Offset(0f, y),
-                                        end = Offset(w, y),
-                                        strokeWidth = 1f
-                                    )
+                                    drawLine(color = Color.White.copy(alpha = 0.14f), start = Offset(x, 0f), end = Offset(x, h), strokeWidth = 1f)
+                                    drawLine(color = Color.White.copy(alpha = 0.14f), start = Offset(0f, y), end = Offset(w, y), strokeWidth = 1f)
                                 }
                             }
+                            for (i in 1..9) {
+                                val labelVal = "${i * 10}"
+                                val xOff = boxWidth * (i / 10f) - 7.dp
+                                val yOff = boxHeight * (i / 10f) - 6.dp
+                                Text(
+                                    text = labelVal,
+                                    fontSize = 8.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = Color.White.copy(alpha = 0.7f),
+                                    modifier = Modifier.offset(x = xOff, y = 2.dp).background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(2.dp)).padding(horizontal = 2.dp)
+                                )
+                                Text(
+                                    text = labelVal,
+                                    fontSize = 8.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = Color.White.copy(alpha = 0.7f),
+                                    modifier = Modifier.offset(x = 2.dp, y = yOff).background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(2.dp)).padding(horizontal = 2.dp)
+                                )
+                            }
 
-                            // 3. LAYER SPECIFIC MARKERS
+                            // Layer Pins
                             when (activeLayer) {
-                                ArkDataMapLayer.SPAWN -> {
-                                    // Plot creature spawns
-                                    creatureSpawns.forEach { spawn ->
-                                        val isSel = selectedSpawnRegion?.id == spawn.id
-                                        val xOffset = boxWidth * (spawn.longitude / 100f)
-                                        val yOffset = boxHeight * (spawn.latitude / 100f)
-
+                                ArkDataMapLayer.SPAWN -> creatureSpawns.forEach { spawn ->
+                                    val isSel = selectedSpawnRegion?.id == spawn.id
+                                    Box(
+                                        modifier = Modifier
+                                            .offset(x = boxWidth * (spawn.longitude / 100f) - 12.dp, y = boxHeight * (spawn.latitude / 100f) - 12.dp)
+                                            .size(24.dp)
+                                            .clickable { selectedSpawnRegion = spawn },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Box(modifier = Modifier.size(24.dp).scale(if (isSel) pulseScale * 1.2f else 1f).clip(CircleShape).background(if (isSel) ArkAmber.copy(alpha = 0.5f) else TekCyan.copy(alpha = 0.35f)))
+                                        Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(if (isSel) ArkAmber else TekCyan).border(1.dp, Color.White, CircleShape))
+                                    }
+                                }
+                                ArkDataMapLayer.RESOURCE -> filteredResourcePoints.forEach { res ->
+                                    val isSel = selectedResourcePoint?.id == res.id
+                                    Box(
+                                        modifier = Modifier
+                                            .offset(x = boxWidth * (res.longitude / 100f) - 12.dp, y = boxHeight * (res.latitude / 100f) - 12.dp)
+                                            .size(24.dp)
+                                            .clickable { selectedResourcePoint = res },
+                                        contentAlignment = Alignment.Center
+                                    ) {
                                         Box(
                                             modifier = Modifier
-                                                .offset(x = xOffset - 12.dp, y = yOffset - 12.dp)
-                                                .size(24.dp)
-                                                .clickable { selectedSpawnRegion = spawn },
+                                                .size(if (isSel) 20.dp else 14.dp)
+                                                .scale(if (isSel) pulseScale else 1f)
+                                                .clip(CircleShape)
+                                                .background(Color(res.primaryColorHex))
+                                                .border(1.5.dp, Color.White, CircleShape),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            // Glowing pulse ring
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(24.dp)
-                                                    .scale(if (isSel) pulseScale * 1.2f else 1.0f)
-                                                    .clip(CircleShape)
-                                                    .background(
-                                                        if (isSel) ArkAmber.copy(alpha = 0.5f)
-                                                        else TekCyan.copy(alpha = 0.35f)
-                                                    )
-                                            )
-                                            // Center icon/pin
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(10.dp)
-                                                    .clip(CircleShape)
-                                                    .background(if (isSel) ArkAmber else TekCyan)
-                                                    .border(1.dp, Color.White, CircleShape)
+                                            Text(
+                                                text = when (res.resourceType) {
+                                                    "Metal" -> "⛏"
+                                                    "Obsidian" -> "◆"
+                                                    "Crystal" -> "✦"
+                                                    "Oil" -> "💧"
+                                                    "Silica Pearls" -> "⚪"
+                                                    "Beaver Dam" -> "🪵"
+                                                    "Element" -> "⚡"
+                                                    else -> "•"
+                                                },
+                                                fontSize = if (isSel) 9.sp else 7.sp,
+                                                color = Color.White
                                             )
                                         }
                                     }
                                 }
-
-                                ArkDataMapLayer.RESOURCE -> {
-                                    // Plot resource points
-                                    filteredResourcePoints.forEach { res ->
-                                        val isSel = selectedResourcePoint?.id == res.id
-                                        val xOffset = boxWidth * (res.longitude / 100f)
-                                        val yOffset = boxHeight * (res.latitude / 100f)
-
+                                ArkDataMapLayer.EXPLORER -> filteredExplorerPoints.forEach { exp ->
+                                    val isSel = selectedExplorerPoint?.id == exp.id
+                                    Box(
+                                        modifier = Modifier
+                                            .offset(x = boxWidth * (exp.longitude / 100f) - 12.dp, y = boxHeight * (exp.latitude / 100f) - 12.dp)
+                                            .size(24.dp)
+                                            .clickable { selectedExplorerPoint = exp },
+                                        contentAlignment = Alignment.Center
+                                    ) {
                                         Box(
                                             modifier = Modifier
-                                                .offset(x = xOffset - 12.dp, y = yOffset - 12.dp)
-                                                .size(24.dp)
-                                                .clickable { selectedResourcePoint = res },
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(if (isSel) 20.dp else 14.dp)
-                                                    .scale(if (isSel) pulseScale else 1.0f)
-                                                    .clip(CircleShape)
-                                                    .background(Color(res.primaryColorHex))
-                                                    .border(1.5.dp, Color.White, CircleShape),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(
-                                                    text = when (res.resourceType) {
-                                                        "Metal" -> "⛏"
-                                                        "Obsidian" -> "◆"
-                                                        "Crystal" -> "✦"
-                                                        "Oil" -> "💧"
-                                                        "Silica Pearls" -> "⚪"
-                                                        "Beaver Dam" -> "🪵"
-                                                        "Element" -> "⚡"
-                                                        else -> "•"
-                                                    },
-                                                    fontSize = if (isSel) 9.sp else 7.sp,
-                                                    color = Color.White
+                                                .size(if (isSel) 22.dp else 16.dp)
+                                                .scale(if (isSel) pulseScale else 1f)
+                                                .clip(RoundedCornerShape(4.dp))
+                                                .background(
+                                                    when (exp.category) {
+                                                        "Artifact Cave" -> Color(0xFFE53935)
+                                                        "Obelisk", "Tek Terminal" -> Color(0xFF00ACC1)
+                                                        else -> ArkAmber
+                                                    }
                                                 )
-                                            }
-                                        }
-                                    }
-                                }
-
-                                ArkDataMapLayer.EXPLORER -> {
-                                    // Plot explorer notes and artifact caves
-                                    filteredExplorerPoints.forEach { exp ->
-                                        val isSel = selectedExplorerPoint?.id == exp.id
-                                        val xOffset = boxWidth * (exp.longitude / 100f)
-                                        val yOffset = boxHeight * (exp.latitude / 100f)
-
-                                        Box(
-                                            modifier = Modifier
-                                                .offset(x = xOffset - 12.dp, y = yOffset - 12.dp)
-                                                .size(24.dp)
-                                                .clickable { selectedExplorerPoint = exp },
+                                                .border(1.dp, Color.White, RoundedCornerShape(4.dp)),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(if (isSel) 22.dp else 16.dp)
-                                                    .scale(if (isSel) pulseScale else 1.0f)
-                                                    .clip(RoundedCornerShape(4.dp))
-                                                    .background(
-                                                        when (exp.category) {
-                                                            "Artifact Cave" -> Color(0xFFE53935)
-                                                            "Obelisk" -> Color(0xFF00ACC1)
-                                                            else -> ArkAmber
-                                                        }
-                                                    )
-                                                    .border(1.dp, Color.White, RoundedCornerShape(4.dp)),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(
-                                                    text = when (exp.category) {
-                                                        "Artifact Cave" -> "🏛"
-                                                        "Obelisk" -> "🗼"
-                                                        else -> "📜"
-                                                    },
-                                                    fontSize = if (isSel) 10.sp else 8.sp
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-
-                                ArkDataMapLayer.REGIONS -> {
-                                    // Plot region biome zones
-                                    regionZones.forEach { reg ->
-                                        val isSel = selectedRegionZone?.id == reg.id
-                                        val xOffset = boxWidth * (reg.longitude / 100f)
-                                        val yOffset = boxHeight * (reg.latitude / 100f)
-
-                                        Box(
-                                            modifier = Modifier
-                                                .offset(x = xOffset - 14.dp, y = yOffset - 14.dp)
-                                                .size(28.dp)
-                                                .clickable { selectedRegionZone = reg },
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(if (isSel) 22.dp else 16.dp)
-                                                    .scale(if (isSel) pulseScale else 1.0f)
-                                                    .clip(CircleShape)
-                                                    .background(Color(reg.primaryColorHex))
-                                                    .border(1.5.dp, Color.White, CircleShape),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text("🌲", fontSize = if (isSel) 10.sp else 8.sp)
-                                            }
-                                        }
-                                    }
-                                }
-
-                                ArkDataMapLayer.WAYPOINTS -> {
-                                    // Custom user waypoint pin placed by tapping
-                                    customWaypoint?.let { (lat, lon) ->
-                                        val xOffset = boxWidth * (lon / 100f)
-                                        val yOffset = boxHeight * (lat / 100f)
-
-                                        Box(
-                                            modifier = Modifier
-                                                .offset(x = xOffset - 14.dp, y = yOffset - 14.dp)
-                                                .size(28.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(26.dp)
-                                                    .scale(pulseScale)
-                                                    .clip(CircleShape)
-                                                    .background(TekCyan.copy(alpha = 0.4f))
-                                            )
-                                            Icon(
-                                                imageVector = Icons.Default.LocationOn,
-                                                contentDescription = "User Waypoint",
-                                                tint = Color.Red,
-                                                modifier = Modifier.size(22.dp)
+                                            Text(
+                                                text = when (exp.category) {
+                                                    "Artifact Cave" -> "🏛"
+                                                    "Obelisk", "Tek Terminal" -> "🗼"
+                                                    else -> "📜"
+                                                },
+                                                fontSize = if (isSel) 10.sp else 8.sp
                                             )
                                         }
                                     }
                                 }
-
+                                ArkDataMapLayer.REGIONS -> regionZones.forEach { reg ->
+                                    val isSel = selectedRegionZone?.id == reg.id
+                                    Box(
+                                        modifier = Modifier
+                                            .offset(x = boxWidth * (reg.longitude / 100f) - 14.dp, y = boxHeight * (reg.latitude / 100f) - 14.dp)
+                                            .size(28.dp)
+                                            .clickable { selectedRegionZone = reg },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(if (isSel) 22.dp else 16.dp)
+                                                .scale(if (isSel) pulseScale else 1f)
+                                                .clip(CircleShape)
+                                                .background(Color(reg.primaryColorHex))
+                                                .border(1.5.dp, Color.White, CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text("🗺", fontSize = if (isSel) 10.sp else 8.sp)
+                                        }
+                                    }
+                                }
+                                ArkDataMapLayer.WAYPOINTS -> customWaypoint?.let { (lat, lon) ->
+                                    Box(
+                                        modifier = Modifier
+                                            .offset(x = boxWidth * (lon / 100f) - 14.dp, y = boxHeight * (lat / 100f) - 14.dp)
+                                            .size(28.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Box(modifier = Modifier.size(26.dp).scale(pulseScale).clip(CircleShape).background(TekCyan.copy(alpha = 0.4f)))
+                                        Icon(imageVector = Icons.Default.LocationOn, contentDescription = "User Waypoint", tint = Color.Red, modifier = Modifier.size(22.dp))
+                                    }
+                                }
                                 else -> Unit
                             }
                         }
 
-                        // GPS Coordinate readout footer on the map
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1117,76 +892,97 @@ fun DataMapsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "COORD: Lat 10°-90° | Lon 10°-90°",
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                color = ParchmentTan
-                            )
+                            Text(text = "GRID: Lat 10°-90° | Lon 10°-90°", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = ParchmentTan)
                             customWaypoint?.let { (lat, lon) ->
-                                Text(
-                                    text = "TARGET: Lat %.1f | Lon %.1f".format(lat, lon),
-                                    fontSize = 9.sp,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TekCyan
-                                )
-                            } ?: Text(
-                                text = "MAP: ${currentMap.shortName} (${if (preferAsa) "ASA" else "ASE"})",
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                color = ArkAmber
-                            )
+                                Text(text = "PIN: Lat %.1f | Lon %.1f".format(lat, lon), fontSize = 9.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = TekCyan)
+                            } ?: Text(text = "${currentMap.shortName} (${if (preferAsa) "ASA" else "ASE"})", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = ArkAmber)
                         }
                     }
                 }
             }
 
-            // SECTION 5: INSPECTION DETAIL CARD FOR SELECTED ITEM
+            // SECTION 6: DETAIL CARD + QUICK INDEX ROWS FOR CURRENT LAYER
             item {
                 when (activeLayer) {
                     ArkDataMapLayer.SPAWN -> {
-                        SpawnRegionDetailCard(
-                            spawn = selectedSpawnRegion,
-                            creature = selectedCreature,
-                            onCopyCommand = { cmd ->
-                                copyToClipboard(context, cmd, "Spawn command copied!")
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            SpawnRegionDetailCard(
+                                spawn = selectedSpawnRegion,
+                                creature = selectedCreature,
+                                onCopyCommand = { copyToClipboard(context, it, "Spawn command copied!") }
+                            )
+                            creatureSpawns.forEach { sp ->
+                                DataMapIndexRow(
+                                    title = sp.regionName,
+                                    subtitle = "${sp.biome} • ${sp.density.label}",
+                                    lat = sp.latitude,
+                                    lon = sp.longitude,
+                                    accentColor = TekCyan,
+                                    isSelected = selectedSpawnRegion?.id == sp.id,
+                                    onClick = { selectedSpawnRegion = sp }
+                                )
                             }
-                        )
+                        }
                     }
-
                     ArkDataMapLayer.RESOURCE -> {
-                        ResourcePointDetailCard(
-                            resource = selectedResourcePoint,
-                            onCopyCoords = { coords ->
-                                copyToClipboard(context, coords, "GPS coordinates copied!")
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ResourcePointDetailCard(
+                                resource = selectedResourcePoint,
+                                onCopyCoords = { copyToClipboard(context, it, "GPS coordinates copied!") }
+                            )
+                            filteredResourcePoints.forEach { res ->
+                                DataMapIndexRow(
+                                    title = res.name,
+                                    subtitle = "${res.resourceType} • ${res.density}",
+                                    lat = res.latitude,
+                                    lon = res.longitude,
+                                    accentColor = Color(res.primaryColorHex),
+                                    isSelected = selectedResourcePoint?.id == res.id,
+                                    onClick = { selectedResourcePoint = res }
+                                )
                             }
-                        )
+                        }
                     }
-
                     ArkDataMapLayer.EXPLORER -> {
-                        ExplorerPointDetailCard(
-                            explorer = selectedExplorerPoint,
-                            onCopyCoords = { coords ->
-                                copyToClipboard(context, coords, "Cave/Note coordinates copied!")
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ExplorerPointDetailCard(
+                                explorer = selectedExplorerPoint,
+                                onCopyCoords = { copyToClipboard(context, it, "Cave/Note coordinates copied!") }
+                            )
+                            filteredExplorerPoints.forEach { exp ->
+                                DataMapIndexRow(
+                                    title = exp.title,
+                                    subtitle = "${exp.category}${exp.artifactName?.let { " • $it" } ?: ""}",
+                                    lat = exp.latitude,
+                                    lon = exp.longitude,
+                                    accentColor = if (exp.category == "Artifact Cave") Color(0xFFE53935) else ArkAmber,
+                                    isSelected = selectedExplorerPoint?.id == exp.id,
+                                    onClick = { selectedExplorerPoint = exp }
+                                )
                             }
-                        )
+                        }
                     }
-
                     ArkDataMapLayer.REGIONS -> {
-                        RegionZoneDetailCard(region = selectedRegionZone)
-                    }
-
-                    ArkDataMapLayer.WAYPOINTS -> {
-                        WaypointOverlayDetailCard(
-                            customWaypoint = customWaypoint,
-                            mapInfo = currentMap,
-                            onCopyTeleport = { cmd ->
-                                copyToClipboard(context, cmd, "Teleport command copied!")
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            RegionZoneDetailCard(region = selectedRegionZone)
+                            regionZones.forEach { reg ->
+                                DataMapIndexRow(
+                                    title = reg.name,
+                                    subtitle = "${reg.tempRange} • ${reg.hazardRating}",
+                                    lat = reg.latitude,
+                                    lon = reg.longitude,
+                                    accentColor = Color(reg.primaryColorHex),
+                                    isSelected = selectedRegionZone?.id == reg.id,
+                                    onClick = { selectedRegionZone = reg }
+                                )
                             }
-                        )
+                        }
                     }
-
+                    ArkDataMapLayer.WAYPOINTS -> WaypointOverlayDetailCard(
+                        customWaypoint = customWaypoint,
+                        mapInfo = currentMap,
+                        onCopyTeleport = { copyToClipboard(context, it, "Teleport command copied!") }
+                    )
                     else -> Unit
                 }
             }
@@ -1194,9 +990,6 @@ fun DataMapsScreen(
     }
 }
 
-/**
- * Top App Bar for the Data Maps screen.
- */
 @Composable
 private fun DataMapsTopAppBar(
     currentMapName: String,
@@ -1215,627 +1008,34 @@ private fun DataMapsTopAppBar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(
                 onClick = onBack,
-                modifier = Modifier
-                    .size(48.dp)
-                    .testTag("data_maps_back_button")
+                modifier = Modifier.size(48.dp).testTag("data_maps_back_button")
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back to Dinodex",
-                    tint = ArkAmber
-                )
+                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to Dinodex", tint = ArkAmber)
             }
             Spacer(modifier = Modifier.width(4.dp))
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "ARK DATA MAPS",
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 14.sp,
-                        color = ParchmentLight
-                    )
+                    Text(text = "ARK DATA MAPS", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 14.sp, color = ParchmentLight)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .background(ArkAmber, RoundedCornerShape(3.dp))
-                            .padding(horizontal = 4.dp, vertical = 1.dp)
-                    ) {
-                        Text(
-                            text = activeLayer.name,
-                            fontSize = 8.sp,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            color = JournalLeatherDark
-                        )
+                    Box(modifier = Modifier.background(ArkAmber, RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.dp)) {
+                        Text(text = activeLayer.name, fontSize = 8.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = JournalLeatherDark)
                     }
                 }
-                Text(
-                    text = "Official & Modded Cartography • ark.wiki.gg/wiki/Data_maps",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 9.sp,
-                    color = ParchmentTan
-                )
+                Text(text = "$currentMapName • ark.wiki.gg/wiki/Data_maps", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = ParchmentTan)
             }
         }
 
         IconButton(
             onClick = onSearchToggle,
-            modifier = Modifier
-                .size(48.dp)
-                .testTag("data_maps_toggle_search_button")
+            modifier = Modifier.size(48.dp).testTag("data_maps_toggle_search_button")
         ) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = "Search Maps",
-                tint = ArkAmber
-            )
-        }
-    }
-}
-
-/**
- * Details card for a creature spawn region.
- */
-@Composable
-private fun SpawnRegionDetailCard(
-    spawn: SpawnRegion?,
-    creature: CreatureEntity?,
-    onCopyCommand: (String) -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = ParchmentTan.copy(alpha = 0.90f)),
-        shape = RoundedCornerShape(8.dp),
-        border = CardDefaults.outlinedCardBorder().copy(
-            brush = SolidColor(InkBrown.copy(alpha = 0.4f))
-        )
-    ) {
-        if (spawn != null && creature != null) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = spawn.regionName.uppercase(),
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 13.sp,
-                            color = InkBlack
-                        )
-                        Text(
-                            text = "Dino: ${creature.name} (${creature.speciesName})",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
-                            color = ArkAmber,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                when (spawn.density) {
-                                    SpawnDensity.VERY_HIGH -> Color(0xFF2E7D32)
-                                    SpawnDensity.HIGH -> Color(0xFF388E3C)
-                                    SpawnDensity.MEDIUM -> Color(0xFFF57C00)
-                                    SpawnDensity.LOW -> Color(0xFF7B1FA2)
-                                    SpawnDensity.RARE -> Color(0xFFD32F2F)
-                                },
-                                RoundedCornerShape(4.dp)
-                            )
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
-                    ) {
-                        Text(
-                            text = spawn.density.label.uppercase(),
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 8.sp,
-                            color = Color.White
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "GPS: Lat %.1f | Lon %.1f".format(spawn.latitude, spawn.longitude),
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = InkBlack
-                    )
-                    Text(
-                        text = "Biome: ${spawn.biome}",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        color = InkBrown
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = spawn.survivorTip,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = InkBlack
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    OutlinedButton(
-                        onClick = { onCopyCommand(creature.spawnCommand) },
-                        shape = RoundedCornerShape(4.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        modifier = Modifier.height(30.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = null,
-                            modifier = Modifier.size(12.dp),
-                            tint = InkBrown
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "COPY SPAWN CMD",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp,
-                            color = InkBrown
-                        )
-                    }
-                }
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Select a creature or spawn zone marker on the map to inspect habitat details.",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    color = InkBrown,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-    }
-}
-
-/**
- * Details card for an authentic Ark resource node.
- */
-@Composable
-private fun ResourcePointDetailCard(
-    resource: MapResourcePoint?,
-    onCopyCoords: (String) -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = ParchmentTan.copy(alpha = 0.90f)),
-        shape = RoundedCornerShape(8.dp),
-        border = CardDefaults.outlinedCardBorder().copy(
-            brush = SolidColor(InkBrown.copy(alpha = 0.4f))
-        )
-    ) {
-        if (resource != null) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = resource.name.uppercase(),
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 13.sp,
-                            color = InkBlack
-                        )
-                        Text(
-                            text = "Deposit Type: ${resource.resourceType} • ${resource.density}",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
-                            color = Color(resource.primaryColorHex),
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .background(Color(resource.primaryColorHex), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
-                    ) {
-                        Text(
-                            text = resource.resourceType.uppercase(),
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 8.sp,
-                            color = Color.White
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "GPS Coordinates: Lat %.1f | Lon %.1f".format(resource.latitude, resource.longitude),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = InkBlack
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Harvesting Tip: ${resource.harvestTip}",
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = InkBlack
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    OutlinedButton(
-                        onClick = { onCopyCoords("Lat %.1f Lon %.1f".format(resource.latitude, resource.longitude)) },
-                        shape = RoundedCornerShape(4.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        modifier = Modifier.height(30.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = null,
-                            modifier = Modifier.size(12.dp),
-                            tint = InkBrown
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "COPY GPS COORDS",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp,
-                            color = InkBrown
-                        )
-                    }
-                }
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Select a resource marker to view mining yields and harvesting strategies.",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    color = InkBrown
-                )
-            }
-        }
-    }
-}
-
-/**
- * Details card for an Explorer Note, Artifact Cave, or Obelisk.
- */
-@Composable
-private fun ExplorerPointDetailCard(
-    explorer: MapExplorerPoint?,
-    onCopyCoords: (String) -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = ParchmentTan.copy(alpha = 0.90f)),
-        shape = RoundedCornerShape(8.dp),
-        border = CardDefaults.outlinedCardBorder().copy(
-            brush = SolidColor(InkBrown.copy(alpha = 0.4f))
-        )
-    ) {
-        if (explorer != null) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = explorer.title.uppercase(),
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 13.sp,
-                            color = InkBlack
-                        )
-                        Text(
-                            text = "Category: ${explorer.category} • Rec: ${explorer.recommendedTame}",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
-                            color = ArkAmber,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    if (explorer.artifactName != null) {
-                        Box(
-                            modifier = Modifier
-                                .background(Color(0xFFE53935), RoundedCornerShape(4.dp))
-                                .padding(horizontal = 6.dp, vertical = 3.dp)
-                        ) {
-                            Text(
-                                text = explorer.artifactName.uppercase(),
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 8.sp,
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "GPS Coordinates: Lat %.1f | Lon %.1f".format(explorer.latitude, explorer.longitude),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = InkBlack
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = explorer.journalExcerpt,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = InkBlack
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    OutlinedButton(
-                        onClick = { onCopyCoords("Lat %.1f Lon %.1f".format(explorer.latitude, explorer.longitude)) },
-                        shape = RoundedCornerShape(4.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        modifier = Modifier.height(30.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = null,
-                            modifier = Modifier.size(12.dp),
-                            tint = InkBrown
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "COPY CAVE / NOTE GPS",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp,
-                            color = InkBrown
-                        )
-                    }
-                }
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Select an explorer note or artifact cave marker on the map to inspect lore and tribute details.",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    color = InkBrown
-                )
-            }
-        }
-    }
-}
-
-/**
- * Details card for a Region / Biome zone.
- */
-@Composable
-private fun RegionZoneDetailCard(region: MapRegionZone?) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = ParchmentTan.copy(alpha = 0.90f)),
-        shape = RoundedCornerShape(8.dp),
-        border = CardDefaults.outlinedCardBorder().copy(
-            brush = SolidColor(InkBrown.copy(alpha = 0.4f))
-        )
-    ) {
-        if (region != null) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = region.name.uppercase(),
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 13.sp,
-                            color = InkBlack
-                        )
-                        Text(
-                            text = "Climate: ${region.tempRange} • Hazard: ${region.hazardRating}",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
-                            color = ArkAmber,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .background(Color(region.primaryColorHex), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
-                    ) {
-                        Text(
-                            text = region.hazardRating.uppercase(),
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 8.sp,
-                            color = Color.White
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "Biome Classification: ${region.biomes}",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = InkBlack
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = region.description,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = InkBlack
-                )
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Select a region marker on the map to inspect biome weather and survival advice.",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    color = InkBrown
-                )
-            }
-        }
-    }
-}
-
-/**
- * Details card for the Waypoint (WP) Map overlay with coordinate telemetry.
- */
-@Composable
-private fun WaypointOverlayDetailCard(
-    customWaypoint: Pair<Float, Float>?,
-    mapInfo: ArkMapInfo,
-    onCopyTeleport: (String) -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = ParchmentTan.copy(alpha = 0.90f)),
-        shape = RoundedCornerShape(8.dp),
-        border = CardDefaults.outlinedCardBorder().copy(
-            brush = SolidColor(InkBrown.copy(alpha = 0.4f))
-        )
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                text = "IN-GAME (NAME)_WP WAYPOINT OVERLAY",
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Black,
-                fontSize = 12.sp,
-                color = InkBlack
-            )
-            Text(
-                text = "Texture: ${mapInfo.displayName}_WP.png (wiki.gg/Data_maps)",
-                fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
-                color = ArkAmber,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            if (customWaypoint != null) {
-                val (lat, lon) = customWaypoint
-                Text(
-                    text = "TARGET GPS COORDINATES: Lat %.1f | Lon %.1f".format(lat, lon),
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
-                    color = InkBlack
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Tap any other position on the map to calibrate crosshairs to that terrain spot.",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 9.sp,
-                    color = InkBrown
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            val cmd = "cheat SetPlayerPos %.0f %.0f 1000".format(
-                                (lon - 50f) * 8000f,
-                                (lat - 50f) * 8000f
-                            )
-                            onCopyTeleport(cmd)
-                        },
-                        shape = RoundedCornerShape(4.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        modifier = Modifier.height(30.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = null,
-                            modifier = Modifier.size(12.dp),
-                            tint = InkBrown
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "COPY TELEPORT CMD",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp,
-                            color = InkBrown
-                        )
-                    }
-                }
-            } else {
-                Text(
-                    text = "👉 Tap anywhere directly on the map above to drop a GPS waypoint marker and read out exact in-game Lat / Lon coordinates.",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    color = InkBrown
-                )
-            }
+            Icon(imageVector = Icons.Default.Search, contentDescription = "Search Maps", tint = ArkAmber)
         }
     }
 }
 
 private fun copyToClipboard(context: Context, text: String, message: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    val clip = ClipData.newPlainText("Ark Cartography", text)
-    clipboard.setPrimaryClip(clip)
+    clipboard.setPrimaryClip(ClipData.newPlainText("Ark Cartography", text))
     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 }

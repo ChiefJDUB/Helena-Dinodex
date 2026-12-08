@@ -684,6 +684,22 @@ private fun MapFilterCard(
                                 color = StampModded
                             )
                         }
+                    } else if (map.id in listOf("lost_colony", "astraeos", "dragontopia") || map.era.contains("DLC", ignoreCase = true) || map.era.contains("Expansion", ignoreCase = true)) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Box(
+                            modifier = Modifier
+                                .background(TekCyan.copy(alpha = 0.14f), RoundedCornerShape(3.dp))
+                                .border(0.5.dp, TekCyan.copy(alpha = 0.5f), RoundedCornerShape(3.dp))
+                                .padding(horizontal = 4.dp, vertical = 1.dp)
+                        ) {
+                            Text(
+                                text = "OFFICIAL DLC",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 8.sp,
+                                color = TekCyan
+                            )
+                        }
                     }
                 }
 

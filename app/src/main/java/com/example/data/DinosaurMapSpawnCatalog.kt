@@ -2,9 +2,7 @@ package com.example.data
 
 /**
  * Spatially mapped spawn locations and authentic GPS coordinates for Ark dinosaurs across
- * all 12 official/expansion maps and 6 premier modded community maps (The Island, Scorched Earth,
- * The Center, Aberration, Extinction, Ragnarok, Valguero, Genesis 1 & 2, Crystal Isles, Lost Island,
- * Fjordur, Astraeos, Forglar, The Volcano, Svartalfheim, Caballus, Shigo Islands).
+ * all 15 Official/DLC maps and 20 Custom community maps from ASE to ASA.
  */
 object DinosaurMapSpawnCatalog {
 
@@ -26,16 +24,9 @@ object DinosaurMapSpawnCatalog {
             "lost_island" -> getLostIslandSpawns(id, diet, creatureName)
             "fjordur", "fjordor" -> getFjordurSpawns(id, diet, creatureName)
             "astraeos" -> getAstraeosSpawns(id, diet, creatureName)
-            "forglar", "forglar_part_1", "forglar_part_2" -> getForglarSpawns(id, diet, creatureName)
-            "the_volcano", "volcano" -> getVolcanoSpawns(id, diet, creatureName)
-            "svartalfheim" -> getSvartalfheimSpawns(id, diet, creatureName)
-            "caballus" -> getCaballusSpawns(id, diet, creatureName)
-            "shigo_islands" -> getShigoIslandsSpawns(id, diet, creatureName)
             "lost_colony" -> getLostColonySpawns(id, diet, creatureName)
-            "thaloria" -> getThaloriaSpawns(id, diet, creatureName)
-            "aquaria", "aquatica" -> getAquariaSpawns(id, diet, creatureName)
             "dragontopia" -> getDragontopiaSpawns(id, diet, creatureName)
-            else -> getGenericFallbackSpawns(mapId, id, diet, creatureName)
+            else -> CustomMapSpawnCatalog.getSpawnsForCustomMap(mapId, id, diet, creatureName)
         }
     }
 
@@ -510,126 +501,86 @@ object DinosaurMapSpawnCatalog {
     }
 
     // ==========================================
-    // 13. ASTRAEOS (MODDED REALM)
+    // 13. ASTRAEOS (ASA OFFICIAL DLC)
     // ==========================================
     private fun getAstraeosSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("ast_sp_1", "astraeos", "Mount Olympus Summit Peaks", 42.0f, 45.0f, SpawnDensity.HIGH, "Mythic Alpine", "Mount Olympus", "Extreme Altitude", "High altitude crags where apex predators and flyers roost."),
-            spawn("ast_sp_2", "astraeos", "Spartan Coastal Plains", 60.0f, 35.0f, SpawnDensity.HIGH, "Aegean Pastures", "Olive Groves", "Moderate Threat", "Broad sunlit Mediterranean plains with heavy herbivore herds."),
-            spawn("ast_sp_3", "astraeos", "Aegean Coral Archipelago", 75.0f, 25.0f, SpawnDensity.MEDIUM, "Reef Basin", "Coral Atoll", "Aquatic", "Warm turquoise lagoons populated by marine predators.")
-        )
+        val isAquatic = CustomMapSpawnCatalog.isAquaticCreature(id, diet)
+        val isFlyer = CustomMapSpawnCatalog.isDragonOrFlyer(id)
+        val isHerbivore = diet.contains("herbivore")
+        return when {
+            isAquatic -> listOf(
+                spawn("ast_aq_1", "astraeos", "Aegean Coral Archipelago", 75.0f, 25.0f, SpawnDensity.HIGH, "Reef Basin", "Coral Atoll", "Aquatic Threat", "$name patrols turquoise reefs and submerged Greek colonnades."),
+                spawn("ast_aq_2", "astraeos", "Therma Abyssal Sea Trench", 64.0f, 78.0f, SpawnDensity.MEDIUM, "Marine Trench", "Deep Sea", "Extreme Depth", "Deep seabed trenches harboring oversized pelagic hunters.")
+            )
+            isFlyer -> listOf(
+                spawn("ast_fl_1", "astraeos", "Mount Olympus Summit Peaks", 42.0f, 45.0f, SpawnDensity.VERY_HIGH, "Mythic Alpine", "Mount Olympus", "Extreme Altitude", "$name roosts along dizzying marble cliff-sides and cyclopean ruins."),
+                spawn("ast_fl_2", "astraeos", "Tartarus Volcanic Rim", 18.0f, 74.0f, SpawnDensity.HIGH, "Obsidian Caldera", "Volcanic Isle", "Lethal Heat", "Thermal updrafts draw high-level aerial predators.")
+            )
+            isHerbivore -> listOf(
+                spawn("ast_hb_1", "astraeos", "Spartan Olive Plains", 60.0f, 35.0f, SpawnDensity.VERY_HIGH, "Aegean Pastures", "Olive Groves", "Moderate Threat", "Sunlit pastoral meadows frequented by grazing $name herds."),
+                spawn("ast_hb_2", "astraeos", "River Arcadia Aqueducts", 55.0f, 42.0f, SpawnDensity.HIGH, "Riverbanks", "Verdant Valley", "Low Hazard", "Freshwater valleys ideal for taming herbivores safely.")
+            )
+            else -> listOf(
+                spawn("ast_sp_1", "astraeos", "Mount Olympus Foothills", 44.0f, 48.0f, SpawnDensity.HIGH, "Mythic Highlands", "Alpine Crags", "High Threat", "$name hunts along marble colonnades overlooking the valley."),
+                spawn("ast_sp_2", "astraeos", "Spartan Coastal Plains", 60.0f, 35.0f, SpawnDensity.HIGH, "Aegean Pastures", "Olive Groves", "Moderate Threat", "Broad Mediterranean plains with plentiful prey herds.")
+            )
+        }
     }
 
     // ==========================================
-    // 14. FORGLAR (MODDED REALM)
-    // ==========================================
-    private fun getForglarSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("for_sp_1", "forglar", "Enchanted Mist Highlands", 38.0f, 42.0f, SpawnDensity.HIGH, "Highland Mist", "Enchanted Forest", "Mystic Aura", "Lush emerald highlands shrouded in perpetual morning fog."),
-            spawn("for_sp_2", "forglar", "Elderwood Primordial Vale", 58.0f, 52.0f, SpawnDensity.HIGH, "Primordial Canopy", "Deep Vale", "High Threat", "Dense ancient redwoods harboring aggressive carnivores."),
-            spawn("for_sp_3", "forglar", "Crystalline Coastline", 72.0f, 68.0f, SpawnDensity.MEDIUM, "Glow Beach", "Crystal Coast", "Low Danger", "Peaceful sandy shores with glowing night flora.")
-        )
-    }
-
-    // ==========================================
-    // 15. THE VOLCANO (MODDED REALM)
-    // ==========================================
-    private fun getVolcanoSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("volc_sp_1", "the_volcano", "Central Magma Caldera", 45.0f, 50.0f, SpawnDensity.VERY_HIGH, "Active Eruption", "Volcano Caldera", "Lethal Heat", "Boiling lava rivers and fiery predators."),
-            spawn("volc_sp_2", "the_volcano", "Sulfur Badlands & Ash Hills", 35.0f, 38.0f, SpawnDensity.HIGH, "Ash Fields", "Sulfur Desolation", "Extreme Hazard", "Dense deposits of obsidian and iron ore."),
-            spawn("volc_sp_3", "the_volcano", "Obsidian Beach Coastline", 65.0f, 60.0f, SpawnDensity.HIGH, "Black Glass Shores", "Coastline", "Moderate", "Coastal beaches with easy water access for taming pens.")
-        )
-    }
-
-    // ==========================================
-    // 16. SVARTALFHEIM (MODDED REALM)
-    // ==========================================
-    private fun getSvartalfheimSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("svart_sp_1", "svartalfheim", "Dwarven Gate Mountain Foothills", 40.0f, 48.0f, SpawnDensity.HIGH, "Dwarven Realm", "Mountain Gate", "High Danger", "Strict no-flyer zone; prepare ground caravans."),
-            spawn("svart_sp_2", "svartalfheim", "Gold Cavern Glade", 55.0f, 62.0f, SpawnDensity.HIGH, "Aurum Caverns", "Golden Meadow", "Moderate Threat", "Home to subterranean gold veins and tough wild beasts."),
-            spawn("svart_sp_3", "svartalfheim", "Southern Pine Fjords", 68.0f, 38.0f, SpawnDensity.MEDIUM, "Pine Basin", "Boreal Coast", "Chilly Climate", "Dense pine woods with ample timber and stone.")
-        )
-    }
-
-    // ==========================================
-    // 17. CABALLUS (MODDED REALM)
-    // ==========================================
-    private fun getCaballusSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("cab_sp_1", "caballus", "Golden Equine Steppes", 50.0f, 50.0f, SpawnDensity.VERY_HIGH, "Great Plains", "Open Steppes", "Moderate Danger", "Vast grassy savannas with wild horses and grazing dinosaurs."),
-            spawn("cab_sp_2", "caballus", "Acropolis Marble Ruins", 32.0f, 65.0f, SpawnDensity.HIGH, "Classical Ridge", "Ancient Ruins", "High Threat", "Ancient pillars where predators patrol."),
-            spawn("cab_sp_3", "caballus", "White Chalk Sea Bluffs", 70.0f, 30.0f, SpawnDensity.MEDIUM, "Coastal Bluff", "Chalk Cliffs", "Low Hazard", "Overlooks the sea with gentle sea breezes.")
-        )
-    }
-
-    // ==========================================
-    // 18. SHIGO ISLANDS (MODDED REALM)
-    // ==========================================
-    private fun getShigoIslandsSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("shigo_sp_1", "shigo_islands", "Emerald Atoll Lagoon", 45.0f, 40.0f, SpawnDensity.HIGH, "Island Chain", "Tropical Atoll", "Low Threat", "Crystal clear waters with abundant beach life."),
-            spawn("shigo_sp_2", "shigo_islands", "Shipwreck Bay Deep Trench", 65.0f, 65.0f, SpawnDensity.HIGH, "Abyssal Shelf", "Sunken Cove", "Aquatic Threat", "Sunken galleons and deep water predators."),
-            spawn("shigo_sp_3", "shigo_islands", "Pirate Peak Volcano", 28.0f, 32.0f, SpawnDensity.HIGH, "Volcanic Island", "Island Peak", "High Danger", "Fiery volcanic pinnacle at the north edge of the archipelago.")
-        )
-    }
-
-    // ==========================================
-    // 19. LOST COLONY (ASA SCI-FI REALM)
+    // 14. LOST COLONY (ASA OFFICIAL DLC)
     // ==========================================
     private fun getLostColonySpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("lc_sp_1", "lost_colony", "Orbital Drop Zone & Derelict Hangars", 24.5f, 36.2f, SpawnDensity.VERY_HIGH, "Colony Ruins", "Tech Complex", "Extreme Hazard", "Derelict landing pads where mutated cybernetic predators and apex hunters stalk."),
-            spawn("lc_sp_2", "lost_colony", "Terraforming Bio-Dome Gamma", 52.0f, 58.4f, SpawnDensity.HIGH, "Bio-Sanctuary", "Lush Artificial Jungle", "Moderate Danger", "Controlled atmosphere dome with abundant herbivore grazers and ancient trees."),
-            spawn("lc_sp_3", "lost_colony", "Overgrown Reactor Cooling Trench", 68.2f, 42.0f, SpawnDensity.HIGH, "Irradiated Basin", "Elemental Trench", "High Threat", "Radiation hazards require Hazard Suit; home to mutated theropods and drakes."),
-            spawn("lc_sp_4", "lost_colony", "Exo-Plains & Relay Spire", 38.0f, 74.5f, SpawnDensity.MEDIUM, "Highland Radio", "Windblown Savannah", "Moderate", "Open grasslands suitable for trapping large carnivores with metal gates.")
-        )
+        val isAquatic = CustomMapSpawnCatalog.isAquaticCreature(id, diet)
+        val isHerbivore = diet.contains("herbivore")
+        return when {
+            isAquatic -> listOf(
+                spawn("lc_aq_1", "lost_colony", "Sub-Glacial Fjord Shelf", 76.0f, 66.0f, SpawnDensity.HIGH, "Thermal Sea", "Geothermal Fjord", "Aquatic Cold", "$name hunts in unfrozen waters heated by deep reactor vents.")
+            )
+            isHerbivore -> listOf(
+                spawn("lc_hb_1", "lost_colony", "Terraforming Bio-Dome Gamma", 52.0f, 58.4f, SpawnDensity.VERY_HIGH, "Bio-Sanctuary", "Lush Artificial Jungle", "Moderate Danger", "Controlled dome climate sustaining thick $name grazing herds."),
+                spawn("lc_hb_2", "lost_colony", "Exo-Plains & Relay Spire", 38.0f, 74.5f, SpawnDensity.MEDIUM, "Highland Savannah", "Windblown Steppe", "Moderate", "Wide frost-steppe meadows outside citadel walls.")
+            )
+            else -> listOf(
+                spawn("lc_sp_1", "lost_colony", "Arat Prime Citadel & Drop Hangars", 24.5f, 36.2f, SpawnDensity.VERY_HIGH, "Colony Ruins", "Frost Citadel", "Extreme Hazard", "$name stalks derelict landing pads and gothic fortress approaches."),
+                spawn("lc_sp_2", "lost_colony", "Overgrown Reactor Cooling Trench", 68.2f, 42.0f, SpawnDensity.HIGH, "Irradiated Basin", "Elemental Trench", "High Threat", "Hazard protection recommended along glowing Element trenches."),
+                spawn("lc_sp_3", "lost_colony", "Terraforming Bio-Dome Perimeter", 52.0f, 58.4f, SpawnDensity.MEDIUM, "Dome Jungle", "Bio-Dome Edge", "Moderate Danger", "Flanks herbivore herds feeding inside the heated dome.")
+            )
+        }
     }
 
     // ==========================================
-    // 20. THALORIA (ASA FANTASY REALM)
-    // ==========================================
-    private fun getThaloriaSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("tha_sp_1", "thaloria", "Crystal Spire Citadel Valleys", 31.0f, 45.0f, SpawnDensity.VERY_HIGH, "Citadel Vale", "Crystal Glades", "High Danger", "Floating crystalline peaks where Imperial and Ridge Dragons nest."),
-            spawn("tha_sp_2", "thaloria", "Mystic Elven Redwood Groves", 58.5f, 32.0f, SpawnDensity.HIGH, "Ancient Canopy", "Enchanted Redwoods", "High Threat", "Massive sequoia trees frequented by Deinotherium, Pygmy Dragons, and stealth stalkers."),
-            spawn("tha_sp_3", "thaloria", "Whisper Mist Highlands", 42.0f, 68.0f, SpawnDensity.HIGH, "Highland Mist", "Alpine Heath", "Moderate Danger", "Rolling purple-heather hills with grazing sauropods and ceratopsians."),
-            spawn("tha_sp_4", "thaloria", "Dragon Roost Caldera", 22.0f, 78.0f, SpawnDensity.RARE, "Wyvern Peaks", "Volcanic Crag", "Extreme Threat", "Lava-rimmed nesting pits where wild dragons protect fertile eggs.")
-        )
-    }
-
-    // ==========================================
-    // 21. AQUARIA (ASA OCEANIC DEEP REALM)
-    // ==========================================
-    private fun getAquariaSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("aqu_sp_1", "aquaria", "Abyssal Mariana Trench (800m+)", 72.0f, 52.0f, SpawnDensity.VERY_HIGH, "Oceanic Abyss", "Bottomless Trench", "Crushing Pressure", "Pitch-black depths where the Abyssal Leviathan, Giant Isopods, and Mosasaurs roam."),
-            spawn("aqu_sp_2", "aquaria", "Submerged Atlantis Sea Dome Alpha", 38.5f, 44.0f, SpawnDensity.HIGH, "Sunken Dome", "Oxygen Biosphere", "Safe Enclave", "Massive pressurized glass dome providing air for terrestrial breeding and taming pens."),
-            spawn("aqu_sp_3", "aquaria", "Bioluminescent Kelp Forest", 48.0f, 26.5f, SpawnDensity.HIGH, "Glowing Forest", "Deep Kelp", "Moderate Danger", "Towering glowing kelp reeds teeming with Sirenocetus pods and Helicoprion."),
-            spawn("aqu_sp_4", "aquaria", "Coral Sanctuary Atolls & Shallows", 26.0f, 64.0f, SpawnDensity.HIGH, "Reef Shallows", "Barrier Reef", "Low Hazard", "Warm shallow turquoise waters populated by Barnacle Platform Tortoises and Hydrodrakes.")
-        )
-    }
-
-    // ==========================================
-    // 22. DRAGONTOPIA (MYTHICAL DRAGON REALM)
+    // 15. DRAGONTOPIA (ASA OFFICIAL DLC)
     // ==========================================
     private fun getDragontopiaSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("drag_sp_1", "dragontopia", "Floating Apex Dragon Eyrie", 28.0f, 42.0f, SpawnDensity.VERY_HIGH, "Celestial Roosts", "Floating Peaks", "Extreme Hazard", "Soaring spires where Imperial and Celestial Dragons fly through element clouds."),
-            spawn("drag_sp_2", "dragontopia", "Volcanic Ridge Roost Caldera", 65.5f, 30.0f, SpawnDensity.HIGH, "Inferno Trench", "Volcanic Ridge", "High Threat", "Active sulfur craters inhabited by Ridge Fire Dragons and Magma Wyrms."),
-            spawn("drag_sp_3", "dragontopia", "Ancient Redwood Dragon Nesting Grounds", 52.0f, 68.0f, SpawnDensity.HIGH, "Ancient Canopy", "Redwood Valley", "High Danger", "Towering forest where Forest Drakes and Pygmy Dragons nest among colossal hollow trunks."),
-            spawn("drag_sp_4", "dragontopia", "Shadow Chasm Caverns", 80.0f, 48.0f, SpawnDensity.MEDIUM, "Subterranean Void", "Abyssal Chasm", "Lethal Ambush", "Pitch-black cavern depths where Nether Shadow Drakes stalk unsuspecting survivors.")
-        )
-    }
-
-    // ==========================================
-    // GENERIC FALLBACK SPATIAL LOCATOR
-    // ==========================================
-    private fun getGenericFallbackSpawns(mapId: String, id: String, diet: String, name: String): List<SpawnRegion> {
-        return listOf(
-            spawn("gen_fb_1", mapId, "Central Lowlands & River Plains", 52.0f, 48.0f, SpawnDensity.HIGH, "Indigenous Spawns", "River Valley", "Moderate Threat", "Confirmed wild spawns along central water corridors."),
-            spawn("gen_fb_2", mapId, "Highland Ridge Perimeter", 38.0f, 62.0f, SpawnDensity.MEDIUM, "Highland Territory", "Alpine Foothills", "High Threat", "Higher level specimens frequently patrol these elevated crags.")
-        )
+        val isAquatic = CustomMapSpawnCatalog.isAquaticCreature(id, diet)
+        return when {
+            id.contains("imperial") -> listOf(
+                spawn("drag_imp_1", "dragontopia", "Floating Apex Dragon Eyrie", 28.0f, 42.0f, SpawnDensity.VERY_HIGH, "Celestial Roosts", "Floating Peaks", "Extreme Hazard", "Imperial Dragons glide between element-charged floating spires."),
+                spawn("drag_imp_2", "dragontopia", "Crystal Eyrie Pinnacles", 38.0f, 75.0f, SpawnDensity.HIGH, "Cloud Canopies", "Sky Pinnacles", "High Threat", "Circle upper thunderstorm clouds during rain.")
+            )
+            id.contains("ridge") -> listOf(
+                spawn("drag_rid_1", "dragontopia", "Volcanic Ridge Roost Caldera", 65.5f, 30.0f, SpawnDensity.VERY_HIGH, "Inferno Trench", "Volcanic Ridge", "High Threat", "Active sulfur craters defended fiercely by Ridge Fire Dragons."),
+                spawn("drag_rid_2", "dragontopia", "Dragon Forge Magma Shelf", 70.0f, 36.0f, SpawnDensity.HIGH, "Basalt Shelf", "Magma Slope", "Lethal Heat", "Hot updrafts surround volcanic obsidian veins.")
+            )
+            id.contains("nether") -> listOf(
+                spawn("drag_net_1", "dragontopia", "Shadow Chasm Caverns", 80.0f, 48.0f, SpawnDensity.HIGH, "Subterranean Void", "Abyssal Chasm", "Lethal Ambush", "Pitch-black depths where Nether Shadow Drakes cloak along cavern walls.")
+            )
+            id.contains("forest") || id.contains("pygmy") -> listOf(
+                spawn("drag_for_1", "dragontopia", "Ancient Redwood Dragon Nesting Grounds", 52.0f, 68.0f, SpawnDensity.VERY_HIGH, "Ancient Canopy", "Redwood Valley", "Moderate Threat", "$name nests among towering hollow trunks and flowering glens."),
+                spawn("drag_for_2", "dragontopia", "Sylvan Hollow Brook", 48.0f, 62.0f, SpawnDensity.HIGH, "Enchanted Brook", "Mossy Woodlands", "Low Threat", "Gentle streams bordered by giant bee hives.")
+            )
+            id.contains("glacial") -> listOf(
+                spawn("drag_gla_1", "dragontopia", "Frozen Permafrost Pinnacles", 19.0f, 52.0f, SpawnDensity.HIGH, "Glacial Roosts", "Frozen Peak", "Extreme Cold", "Wear high-tier Fur Armor when facing Glacial Frost Dragons.")
+            )
+            isAquatic -> listOf(
+                spawn("drag_aq_1", "dragontopia", "Draconic Gorge Sea Channel", 84.0f, 74.0f, SpawnDensity.HIGH, "Coastal Trench", "Abyssal Gorge", "Aquatic", "$name hunts below towering sea cliffs bordering Dragontopia.")
+            )
+            else -> listOf(
+                spawn("drag_sp_1", "dragontopia", "Floating Apex Dragon Eyrie", 28.0f, 42.0f, SpawnDensity.HIGH, "Celestial Roosts", "Floating Peaks", "Extreme Hazard", "$name inhabits the sunlit plateaus beneath floating spires."),
+                spawn("drag_sp_2", "dragontopia", "Volcanic Ridge Foothills", 65.5f, 30.0f, SpawnDensity.HIGH, "Inferno Foothills", "Volcanic Ridge", "High Threat", "Rugged ridges rich in sulfur, metal, and carnivores."),
+                spawn("drag_sp_3", "dragontopia", "Sylvan Redwood Canopy", 52.0f, 68.0f, SpawnDensity.HIGH, "Ancient Canopy", "Redwood Valley", "Moderate Threat", "Towering ancient forest harboring diverse wildlife.")
+            )
+        }
     }
 }

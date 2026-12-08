@@ -87,6 +87,7 @@ import com.example.data.CreatureEntity
 import com.example.data.DinosaurSpawnData
 import com.example.data.MapDataCatalog
 import com.example.data.MapExplorerPoint
+import com.example.data.MapRegionZone
 import com.example.data.MapResourcePoint
 import com.example.data.SpawnDensity
 import com.example.data.SpawnRegion
@@ -143,6 +144,10 @@ fun InteractiveSpawnMapSection(
         MapDataCatalog.getExplorerPointsForMap(selectedMapId)
     }
 
+    val regionZones = remember(selectedMapId) {
+        MapDataCatalog.getRegionZonesForMap(selectedMapId)
+    }
+
     var selectedRegion by remember(creature, selectedMapId) {
         mutableStateOf<SpawnRegion?>(mapSpawnLocations.firstOrNull())
     }
@@ -153,6 +158,10 @@ fun InteractiveSpawnMapSection(
 
     var selectedExplorer by remember(selectedMapId) {
         mutableStateOf<MapExplorerPoint?>(explorerPoints.firstOrNull())
+    }
+
+    var selectedBiomeZone by remember(selectedMapId) {
+        mutableStateOf<MapRegionZone?>(regionZones.firstOrNull())
     }
 
     var showListView by remember { mutableStateOf(false) }
@@ -421,7 +430,9 @@ fun InteractiveSpawnMapSection(
                                     ArkDataMapLayer.SPAWN -> if (mapSpawnLocations.isNotEmpty()) "${mapSpawnLocations.size} ZONES CONFIRMED" else "NON-INDIGENOUS"
                                     ArkDataMapLayer.RESOURCE -> "${resourcePoints.size} RESOURCE VEINS"
                                     ArkDataMapLayer.EXPLORER -> "${explorerPoints.size} EXPEDITION WAYPOINTS"
-                                    ArkDataMapLayer.TOPOGRAPHIC, ArkDataMapLayer.REGIONS, ArkDataMapLayer.WAYPOINTS -> "CONTOUR GRID ACTIVE"
+                                    ArkDataMapLayer.REGIONS -> "${regionZones.size} BIOME REGIONS"
+                                    ArkDataMapLayer.WAYPOINTS -> "${currentMapInfo.shortName.uppercase()}_WP GRID"
+                                    ArkDataMapLayer.TOPOGRAPHIC -> "CONTOUR GRID ACTIVE"
                                 },
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 8.sp,
@@ -770,8 +781,87 @@ fun InteractiveSpawnMapSection(
                         ArkExplorerTelemetryCard(explorer = exp)
                     }
                 }
-                ArkDataMapLayer.TOPOGRAPHIC, ArkDataMapLayer.REGIONS, ArkDataMapLayer.WAYPOINTS -> {
-                    // Topographic Elevation & Hazard Map Layer
+                ArkDataMapLayer.REGIONS -> {
+                    ThemedCartographicMapCanvas(
+                        mapInfo = currentMapInfo,
+                        preferAsa = preferAsaMap,
+                        dataLayer = activeDataLayer,
+                        regionZones = regionZones,
+                        selectedRegionZone = selectedBiomeZone,
+                        onSelectRegionZone = { selectedBiomeZone = it }
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    if (regionZones.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            regionZones.forEach { zone ->
+                                val isSelected = selectedBiomeZone?.id == zone.id
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = { selectedBiomeZone = zone },
+                                    label = {
+                                        Text(
+                                            text = "${zone.name} (${zone.tempRange})",
+                                            fontSize = 8.sp,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = Color(zone.primaryColorHex),
+                                        selectedLabelColor = Color.White,
+                                        containerColor = ParchmentDark.copy(alpha = 0.3f),
+                                        labelColor = InkBrown
+                                    ),
+                                    modifier = Modifier.height(22.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                    }
+
+                    selectedBiomeZone?.let { zone ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(ParchmentLight.copy(alpha = 0.95f), RoundedCornerShape(6.dp))
+                                .border(1.dp, Color(zone.primaryColorHex), RoundedCornerShape(6.dp))
+                                .padding(10.dp)
+                        ) {
+                            Column {
+                                Text(
+                                    text = "${zone.name.uppercase()} • ${zone.hazardRating.uppercase()}",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 11.sp,
+                                    color = InkBlack
+                                )
+                                Text(
+                                    text = "CLIMATE: ${zone.tempRange} • BIOME: ${zone.biomes} • LAT ${zone.latitude}° / LON ${zone.longitude}°",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(zone.primaryColorHex)
+                                )
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = zone.description,
+                                    fontSize = 10.sp,
+                                    fontFamily = FontFamily.SansSerif,
+                                    color = InkBrown,
+                                    lineHeight = 14.sp
+                                )
+                            }
+                        }
+                    }
+                }
+                ArkDataMapLayer.WAYPOINTS, ArkDataMapLayer.TOPOGRAPHIC -> {
                     ThemedCartographicMapCanvas(
                         mapInfo = currentMapInfo,
                         preferAsa = preferAsaMap,
@@ -783,7 +873,35 @@ fun InteractiveSpawnMapSection(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    ArkTopographicTelemetryCard(mapInfo = currentMapInfo)
+                    if (activeDataLayer == ArkDataMapLayer.WAYPOINTS) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(ParchmentLight.copy(alpha = 0.95f), RoundedCornerShape(6.dp))
+                                .border(1.dp, TekCyan, RoundedCornerShape(6.dp))
+                                .padding(10.dp)
+                        ) {
+                            Column {
+                                Text(
+                                    text = "${currentMapInfo.displayName.uppercase()} (NAME)_WP WAYPOINT GRID",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 11.sp,
+                                    color = InkBlack
+                                )
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = "Overlay Texture: ${currentMapInfo.getWaypointMapUrl().substringAfterLast('/')}",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TekCyan
+                                )
+                            }
+                        }
+                    } else {
+                        ArkTopographicTelemetryCard(mapInfo = currentMapInfo)
+                    }
                 }
             }
         }
@@ -902,11 +1020,18 @@ fun ThemedCartographicMapCanvas(
     onSelectResource: (MapResourcePoint) -> Unit = {},
     explorerPoints: List<MapExplorerPoint> = emptyList(),
     selectedExplorer: MapExplorerPoint? = null,
-    onSelectExplorer: (MapExplorerPoint) -> Unit = {}
+    onSelectExplorer: (MapExplorerPoint) -> Unit = {},
+    regionZones: List<MapRegionZone> = emptyList(),
+    selectedRegionZone: MapRegionZone? = null,
+    onSelectRegionZone: (MapRegionZone) -> Unit = {}
 ) {
     val mapAccent = Color(mapInfo.primaryColorHex)
     val mapSecondary = Color(mapInfo.secondaryColorHex)
-    val primaryMapUrl = mapInfo.getMapImageUrl(preferAsa)
+    val primaryMapUrl = when (dataLayer) {
+        ArkDataMapLayer.WAYPOINTS -> mapInfo.getWaypointMapUrl()
+        ArkDataMapLayer.TOPOGRAPHIC -> mapInfo.topographicMapUrl ?: mapInfo.getMapImageUrl(preferAsa)
+        else -> mapInfo.getMapImageUrl(preferAsa)
+    }
     val alternativeMapUrl = if (preferAsa) mapInfo.aseMapUrl else (mapInfo.asaMapUrl ?: mapInfo.aseMapUrl)
     var reloadKey by remember(primaryMapUrl) { mutableStateOf(0) }
     var useAlternativeUrl by remember(primaryMapUrl) { mutableStateOf(false) }
@@ -1067,7 +1192,7 @@ fun ThemedCartographicMapCanvas(
             val mapHeight = maxHeight
 
             when (dataLayer) {
-                ArkDataMapLayer.SPAWN, ArkDataMapLayer.TOPOGRAPHIC, ArkDataMapLayer.REGIONS, ArkDataMapLayer.WAYPOINTS -> {
+                ArkDataMapLayer.SPAWN, ArkDataMapLayer.TOPOGRAPHIC, ArkDataMapLayer.WAYPOINTS -> {
                     locations.forEach { region ->
                         val isSelected = selectedRegion?.id == region.id
                         val markerColor = when (region.density) {
@@ -1086,6 +1211,22 @@ fun ThemedCartographicMapCanvas(
                             color = markerColor,
                             isSelected = isSelected,
                             onClick = { onSelectRegion(region) },
+                            modifier = Modifier.offset(x = offsetX, y = offsetY)
+                        )
+                    }
+                }
+                ArkDataMapLayer.REGIONS -> {
+                    regionZones.forEach { zone ->
+                        val isSelected = selectedRegionZone?.id == zone.id
+                        val normalizedX = (zone.longitude / 100f).coerceIn(0.05f, 0.95f)
+                        val normalizedY = (zone.latitude / 100f).coerceIn(0.05f, 0.95f)
+                        val offsetX = mapWidth * normalizedX - 14.dp
+                        val offsetY = mapHeight * normalizedY - 14.dp
+
+                        PulsingSpawnMarker(
+                            color = Color(zone.primaryColorHex),
+                            isSelected = isSelected,
+                            onClick = { onSelectRegionZone(zone) },
                             modifier = Modifier.offset(x = offsetX, y = offsetY)
                         )
                     }

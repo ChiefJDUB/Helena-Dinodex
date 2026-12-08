@@ -321,13 +321,13 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `map selection catalog includes 12 ASE and ASA maps and maps creature locations accurately`() {
+    fun `map selection catalog includes 15 Official DLC and ASA maps and maps creature locations accurately`() {
         val allMaps = com.example.data.ArkMapRegistry.ALL_MAPS
-        assertTrue("Must contain at least 12 official and modded maps", allMaps.size >= 12)
-        assertEquals("Must contain 12 official canonical maps", 12, allMaps.count { it.category == com.example.data.ArkMapCategory.OFFICIAL })
-        assertTrue("Contains modded maps from wiki", allMaps.any { it.category == com.example.data.ArkMapCategory.MODDED })
+        assertTrue("Must contain at least 35 official and custom maps", allMaps.size >= 35)
+        assertEquals("Must contain 15 official canonical and DLC maps", 15, allMaps.count { it.category == com.example.data.ArkMapCategory.OFFICIAL })
+        assertTrue("Contains custom community maps", allMaps.any { it.category == com.example.data.ArkMapCategory.MODDED })
 
-        // Verify key DLC and modded maps
+        // Verify key Official DLC & expansion maps
         assertTrue("Contains Scorched Earth", allMaps.any { it.id == "scorched_earth" })
         assertTrue("Contains The Center", allMaps.any { it.id == "the_center" })
         assertTrue("Contains Aberration", allMaps.any { it.id == "aberration" })
@@ -337,8 +337,10 @@ class ExampleRobolectricTest {
         assertTrue("Contains Genesis 1", allMaps.any { it.id == "genesis_1" })
         assertTrue("Contains Genesis 2", allMaps.any { it.id == "genesis_2" })
         assertTrue("Contains Fjordur", allMaps.any { it.id == "fjordur" })
-        assertTrue("Contains Astraeos (Modded)", allMaps.any { it.id == "astraeos" })
-        assertTrue("Contains Forglar (Modded)", allMaps.any { it.id == "forglar" })
+        assertTrue("Contains Lost Colony (Official DLC)", allMaps.any { it.id == "lost_colony" && it.category == com.example.data.ArkMapCategory.OFFICIAL })
+        assertTrue("Contains Astraeos (Official DLC)", allMaps.any { it.id == "astraeos" && it.category == com.example.data.ArkMapCategory.OFFICIAL })
+        assertTrue("Contains Dragontopia (Official DLC)", allMaps.any { it.id == "dragontopia" && it.category == com.example.data.ArkMapCategory.OFFICIAL })
+        assertTrue("Contains Forglar (Custom)", allMaps.any { it.id == "forglar" && it.category == com.example.data.ArkMapCategory.MODDED })
 
         val allCreatures = PreloadedDinoData.getAllInitialCreatures()
 
@@ -1979,11 +1981,13 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `verify all 14 ASA maps and all 16 custom maps selection are available in ArkMapRegistry`() {
+    fun `verify all 15 official ASA DLC maps and all custom maps selection are available in ArkMapRegistry`() {
         val asaOfficial = com.example.data.ArkMapRegistry.getAllAsaOfficialMaps()
         val customMaps = com.example.data.ArkMapRegistry.getAllCustomMaps()
+        assertEquals("Must have 15 Official ASA & DLC maps", 15, asaOfficial.size)
+        assertEquals("Must have 20 Custom maps", 20, customMaps.size)
 
-        // 1. Verify 14 ASA maps
+        // 1. Verify 15 Official ASA & DLC maps
         val requiredAsaMaps = listOf(
             "The Island",
             "Scorched Earth",
@@ -1998,16 +2002,18 @@ class ExampleRobolectricTest {
             "Astraeos",
             "Crystal Isles",
             "Fjordor",
-            "Lost Island"
+            "Lost Island",
+            "Dragontopia"
         )
         requiredAsaMaps.forEach { mapName ->
             val found = asaOfficial.find { it.displayName.equals(mapName, ignoreCase = true) || it.shortName.equals(mapName, ignoreCase = true) }
-            assertNotNull("ASA map '$mapName' must be present in ASA official maps", found)
+            assertNotNull("ASA Official map '$mapName' must be present in ASA official maps", found)
+            assertEquals("Map '$mapName' must be OFFICIAL", com.example.data.ArkMapCategory.OFFICIAL, found?.category)
             val resolved = com.example.data.ArkMapRegistry.getMapById(mapName)
             assertEquals("Resolving '$mapName' must match map ID ${found?.id}", found?.id, resolved.id)
         }
 
-        // 2. Verify 16 Custom Maps
+        // 2. Verify Custom Maps
         val requiredCustomMaps = listOf(
             "Thaloria",
             "The Volcano",
@@ -2029,6 +2035,7 @@ class ExampleRobolectricTest {
         requiredCustomMaps.forEach { customMapName ->
             val found = customMaps.find { it.displayName.equals(customMapName, ignoreCase = true) || it.shortName.equals(customMapName, ignoreCase = true) }
             assertNotNull("Custom map '$customMapName' must be present in Custom maps list", found)
+            assertEquals("Custom map '$customMapName' must be MODDED", com.example.data.ArkMapCategory.MODDED, found?.category)
             val resolved = com.example.data.ArkMapRegistry.getMapById(customMapName)
             assertEquals("Resolving '$customMapName' must match custom map ID ${found?.id}", found?.id, resolved.id)
         }
@@ -2037,20 +2044,22 @@ class ExampleRobolectricTest {
     @Test
     fun `testDataMapsCatalogAndWaypointUrls`() {
         val allMaps = com.example.data.ArkMapRegistry.ALL_MAPS
-        assertTrue("Must have at least 31 total maps registered", allMaps.size >= 31)
+        assertEquals("Must have 35 total maps registered", 35, allMaps.size)
 
         // 1. Every map must have an associated (Name)_WP waypoint texture
         allMaps.forEach { map ->
             val wpUrl = map.getWaypointMapUrl()
             assertTrue("Map '${map.displayName}' must have non-empty waypoint URL", wpUrl.isNotBlank())
-            assertTrue("Map '${map.displayName}' waypoint URL must be valid", wpUrl.startsWith("http"))
+            assertTrue("Map '${map.displayName}' waypoint URL must end with _WP.png", wpUrl.contains("_WP.png"))
         }
 
-        // 2. Dragontopia Map must be registered in Custom Maps
+        // 2. Dragontopia, Astraeos, and Lost Colony must be Official DLC maps
+        listOf("dragontopia", "astraeos", "lost_colony").forEach { dlcId ->
+            val dlc = com.example.data.ArkMapRegistry.getMapById(dlcId)
+            assertEquals("Official DLC '$dlcId' must be OFFICIAL", com.example.data.ArkMapCategory.OFFICIAL, dlc.category)
+        }
+
         val dragontopia = com.example.data.ArkMapRegistry.getMapById("dragontopia")
-        assertNotNull("Dragontopia map must be registered", dragontopia)
-        assertEquals("dragontopia", dragontopia.id)
-        assertEquals("Dragontopia", dragontopia.displayName)
         assertTrue("Dragontopia must have WP waypoint map attached", dragontopia.getWaypointMapUrl().contains("Dragontopia_WP.png"))
         assertTrue("Dragontopia must have ASA map URL", dragontopia.asaMapUrl?.isNotBlank() == true)
         assertTrue("Dragontopia must have ASE map URL", dragontopia.aseMapUrl.isNotBlank())
@@ -2077,6 +2086,7 @@ class ExampleRobolectricTest {
         assertTrue("Must contain Glacial Frost Dragon", creatureIds.contains("dragontopia_glacial_dragon"))
 
         dragontopiaCreatures.forEach { dragon ->
+            assertFalse("Official DLC Dragon '${dragon.name}' must have isModded == false", dragon.isModded)
             assertTrue("Dragon '${dragon.name}' must have complete dossier/photo URL", dragon.dossierUrl?.isNotBlank() == true)
             assertTrue("Dragon '${dragon.name}' must have valid spawn command", dragon.spawnCommand.isNotBlank())
             assertTrue("Dragon '${dragon.name}' must have special abilities listed", dragon.specialAbilities.isNotBlank())
@@ -2112,6 +2122,33 @@ class ExampleRobolectricTest {
         val dragExplorer = com.example.data.MapDataCatalog.getExplorerPointsForMap("dragontopia")
         assertTrue("Dragontopia must have explorer points", dragExplorer.isNotEmpty())
         assertTrue("Must contain Artifact Cave", dragExplorer.any { it.category == "Artifact Cave" })
+    }
+
+    @Test
+    fun `deep dive verifies all 15 official DLC and 20 custom maps have complete ASE ASA data layers and biome accurate spawns`() {
+        val allMaps = com.example.data.ArkMapRegistry.ALL_MAPS
+        allMaps.forEach { map ->
+            val resources = com.example.data.MapDataCatalog.getResourcePointsForMap(map.id)
+            val explorer = com.example.data.MapDataCatalog.getExplorerPointsForMap(map.id)
+            val regions = com.example.data.MapDataCatalog.getRegionZonesForMap(map.id)
+            val telemetry = com.example.data.MapDataCatalog.getTelemetryForMap(map.id)
+
+            assertTrue("Map '${map.displayName}' must have Resource Map entries", resources.isNotEmpty())
+            assertTrue("Map '${map.displayName}' must have Explorer Map entries", explorer.isNotEmpty())
+            assertTrue("Map '${map.displayName}' must have Region Map biomes", regions.isNotEmpty())
+            assertTrue("Map '${map.displayName}' must have non-blank telemetry size", telemetry.mapSizeSqKm.isNotBlank())
+            assertTrue("Map '${map.displayName}' must have boss arenas listed", telemetry.bossArenas.isNotBlank())
+        }
+
+        // Verify aquatic creatures map strictly to aquatic biomes on Astraeos, Thaloria, and Dragontopia
+        val astraeosShark = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("megalodon", "astraeos", "Carnivore", "Megalodon")
+        assertTrue("Megalodon on Astraeos must spawn in marine zones", astraeosShark.all { it.biome.contains("Atoll") || it.biome.contains("Sea") })
+
+        val dragontopiaFrost = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("dragontopia_glacial_dragon", "dragontopia", "Carnivore", "Glacial Frost Dragon")
+        assertTrue("Glacial Frost Dragon must spawn in Permafrost Pinnacles", dragontopiaFrost.any { it.regionName.contains("Permafrost") })
+
+        val svartalfheimFlyer = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("argentavis", "svartalfheim", "Carnivore", "Argentavis")
+        assertTrue("No-flyer Svartalfheim must return no flyer spawns", svartalfheimFlyer.isEmpty())
     }
 }
 
