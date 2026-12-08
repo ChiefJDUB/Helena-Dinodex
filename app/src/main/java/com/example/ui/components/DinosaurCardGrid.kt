@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.CreatureEntity
 import com.example.ui.theme.ArkAmber
+import com.example.ui.theme.ArkAmberLight
 import com.example.ui.theme.HealthColor
 import com.example.ui.theme.InkBlack
 import com.example.ui.theme.InkBrown
@@ -114,7 +115,17 @@ fun DinosaurCardGrid(
 ) {
     var previewCreature by remember { mutableStateOf<CreatureEntity?>(null) }
     var isSearchExpanded by remember { mutableStateOf(searchQuery.isNotBlank()) }
+    var showFilterDialog by remember { mutableStateOf(false) }
+
     val showSearchInput = isSearchExpanded || searchQuery.isNotBlank()
+
+    val isMapFiltered = selectedMap != "All" && selectedMap.isNotBlank()
+    val isDietFiltered = selectedDiet != "All" && selectedDiet.isNotBlank()
+    val isModFiltered = selectedModOrigin != "All" && selectedModOrigin.isNotBlank()
+    val activeFilterCount = (if (isMapFiltered) 1 else 0) +
+            (if (isDietFiltered) 1 else 0) +
+            (if (isModFiltered) 1 else 0) +
+            (if (favoritesOnly) 1 else 0)
 
     val currentPreview = previewCreature
     if (currentPreview != null) {
@@ -124,320 +135,251 @@ fun DinosaurCardGrid(
         )
     }
 
+    if (showFilterDialog) {
+        DinosaurFilterDialog(
+            selectedMap = selectedMap,
+            onSelectMap = onSelectMap,
+            selectedDiet = selectedDiet,
+            onSelectDiet = onSelectDiet,
+            selectedModOrigin = selectedModOrigin,
+            onSelectModOrigin = onSelectModOrigin,
+            favoritesOnly = favoritesOnly,
+            onToggleFavoritesOnly = onToggleFavoritesOnly,
+            favoriteCount = favoriteCount,
+            onResetAllFilters = {
+                if (favoritesOnly) onToggleFavoritesOnly()
+                onSelectMap("All")
+                onSelectDiet("All")
+                onSelectModOrigin("All")
+            },
+            onDismiss = { showFilterDialog = false }
+        )
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(JournalLeatherDark)
     ) {
-        // 1. TOP SEARCH BAR CONTAINER (Collapsed into a Search Button by default unless active query)
+        // 1. TOP BAR: FILTER BUTTON ON THE LEFT + SEARCH BUTTON ON THE RIGHT
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
-            if (!showSearchInput) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Filter Button on the Left Side of Search
                 OutlinedButton(
-                    onClick = { isSearchExpanded = true },
+                    onClick = { showFilterDialog = true },
                     shape = RoundedCornerShape(8.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, ArkAmber.copy(alpha = 0.65f)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = JournalLeatherCard,
-                        contentColor = ParchmentLight
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (activeFilterCount > 0) 1.5.dp else 1.dp,
+                        if (activeFilterCount > 0) ArkAmber else ArkAmber.copy(alpha = 0.65f)
                     ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (activeFilterCount > 0) ArkAmber.copy(alpha = 0.18f) else JournalLeatherCard,
+                        contentColor = if (activeFilterCount > 0) ArkAmber else ParchmentLight
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier
-                        .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .testTag("open_grid_search_button")
+                        .testTag("open_grid_filter_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Search dinosaurs",
+                        imageVector = Icons.Default.FilterList,
+                        contentDescription = "Open Filters",
                         tint = ArkAmber,
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "SEARCH DINOSAURS...",
+                        text = if (activeFilterCount > 0) "FILTERS ($activeFilterCount)" else "FILTERS",
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp,
-                        color = ParchmentTan
+                        fontSize = 11.sp,
+                        letterSpacing = 0.5.sp,
+                        color = if (activeFilterCount > 0) ArkAmber else ParchmentTan
                     )
                 }
-            } else {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = onSearchQueryChange,
-                    placeholder = {
-                        Text(
-                            text = "Search dinosaurs by name, species, diet, mod...",
-                            color = InkFaded,
-                            fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
-                            tint = ArkAmber,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    },
-                    trailingIcon = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (searchQuery.isNotEmpty()) {
-                                IconButton(
-                                    onClick = { onSearchQueryChange("") },
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .testTag("clear_grid_search_button")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = "Clear search",
-                                        tint = ParchmentDark,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                            IconButton(
-                                onClick = {
-                                    onSearchQueryChange("")
-                                    isSearchExpanded = false
-                                },
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .testTag("close_grid_search_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Close search bar",
-                                    tint = ArkAmber,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+
+                // Search Control on the Right Side of Filter
+                Box(modifier = Modifier.weight(1f)) {
+                    if (!showSearchInput) {
+                        OutlinedButton(
+                            onClick = { isSearchExpanded = true },
+                            shape = RoundedCornerShape(8.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, ArkAmber.copy(alpha = 0.65f)),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = JournalLeatherCard,
+                                contentColor = ParchmentLight
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("open_grid_search_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Search dinosaurs",
+                                tint = ArkAmber,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "SEARCH...",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                letterSpacing = 1.sp,
+                                color = ParchmentTan
+                            )
                         }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(8.dp),
+                    } else {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = onSearchQueryChange,
+                            placeholder = {
+                                Text(
+                                    text = "Search by name, diet, mod...",
+                                    color = InkFaded,
+                                    fontSize = 12.sp,
+                                    fontFamily = FontFamily.SansSerif
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = "Search",
+                                    tint = ArkAmber,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            },
+                            trailingIcon = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    if (searchQuery.isNotEmpty()) {
+                                        IconButton(
+                                            onClick = { onSearchQueryChange("") },
+                                            modifier = Modifier
+                                                .size(36.dp)
+                                                .testTag("clear_grid_search_button")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = "Clear search",
+                                                tint = ParchmentDark,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            onSearchQueryChange("")
+                                            isSearchExpanded = false
+                                        },
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .testTag("close_grid_search_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Close search bar",
+                                            tint = ArkAmber,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("grid_search_input"),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = ParchmentLight,
+                                unfocusedTextColor = ParchmentLight,
+                                focusedBorderColor = ArkAmber,
+                                unfocusedBorderColor = InkBrown.copy(alpha = 0.6f),
+                                focusedContainerColor = JournalLeatherCard,
+                                unfocusedContainerColor = JournalLeatherCard
+                            )
+                        )
+                    }
+                }
+            }
+
+            // Compact Active Filter Strip (Shown only when active filters exist)
+            if (activeFilterCount > 0) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("grid_search_input"),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = ParchmentLight,
-                        unfocusedTextColor = ParchmentLight,
-                        focusedBorderColor = ArkAmber,
-                        unfocusedBorderColor = InkBrown.copy(alpha = 0.6f),
-                        focusedContainerColor = JournalLeatherCard,
-                        unfocusedContainerColor = JournalLeatherCard
-                    )
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // 2. QUICK FILTER CHIPS (Favorites, Types, Mod Origin)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // FAVORITES FILTER CHIP
-                FilterChip(
-                    selected = favoritesOnly,
-                    onClick = onToggleFavoritesOnly,
-                    label = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = if (favoritesOnly) Icons.Default.Star else Icons.Outlined.StarOutline,
-                                contentDescription = null,
-                                tint = if (favoritesOnly) JournalLeatherDark else ArkAmber,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Favorites ($favoriteCount)",
-                                fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = ArkAmber,
-                        selectedLabelColor = JournalLeatherDark,
-                        containerColor = JournalLeatherCard,
-                        labelColor = ArkAmber
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = favoritesOnly,
-                        borderColor = ArkAmber,
-                        selectedBorderColor = ArkAmber
-                    ),
-                    modifier = Modifier
-                        .height(30.dp)
-                        .testTag("filter_favorites_chip")
-                )
-
-                // DIET / TYPE CHIPS (All Ark Diet Types)
-                com.example.ui.viewmodel.JournalViewModel.ALL_DIET_FILTERS.forEach { diet ->
-                    val isSelected = selectedDiet == diet
-                    val chipColor = when {
-                        diet.contains("Carnivore") || diet.contains("Blood") -> StampCarnivore
-                        diet.contains("Herbivore") || diet.contains("Chitin") -> StampHerbivore
-                        diet.contains("Piscivore") -> TekCyan
-                        diet.contains("Omnivore") || diet.contains("Carrion") || diet.contains("Mineral") -> ArkAmber
-                        else -> ArkAmber
-                    }
-                    val safeTag = diet.lowercase().replace(" / ", "_").replace(" ", "_")
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { onSelectDiet(if (isSelected && diet != "All") "All" else diet) },
-                        label = {
-                            Text(
-                                text = if (diet == "All") "All Diets" else diet,
-                                fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = chipColor,
-                            selectedLabelColor = if (chipColor == TekCyan || chipColor == ArkAmber) JournalLeatherDark else Color.White,
-                            containerColor = JournalLeatherCard,
-                            labelColor = ParchmentTan
-                        ),
-                        modifier = Modifier
-                            .height(30.dp)
-                            .testTag("filter_diet_$safeTag")
-                    )
-                }
-
-                // MOD ORIGIN CHIPS
-                listOf("Official Only", "Modded Only").forEach { origin ->
-                    val isSelected = selectedModOrigin == origin
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { onSelectModOrigin(if (isSelected) "All" else origin) },
-                        label = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (origin.contains("Modded")) {
-                                    Icon(
-                                        imageVector = Icons.Default.Extension,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(11.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(3.dp))
-                                }
-                                Text(
-                                    text = origin,
-                                    fontSize = 11.sp,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                )
-                            }
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = if (origin.contains("Modded")) StampModded else TekCyan,
-                            selectedLabelColor = JournalLeatherDark,
-                            containerColor = JournalLeatherCard,
-                            labelColor = ParchmentTan
-                        ),
-                        modifier = Modifier.height(30.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // 3. MAP FILTER CHIPS ROW (All 17+ Ark Maps)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(end = 2.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Explore,
-                        contentDescription = null,
-                        tint = ArkAmber,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(3.dp))
                     Text(
-                        text = "MAP:",
-                        fontSize = 10.sp,
+                        text = "ACTIVE:",
                         fontFamily = FontFamily.Monospace,
+                        fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
                         color = ArkAmber
                     )
-                }
 
-                listOf(
-                    "All Maps",
-                    "The Island",
-                    "Scorched Earth",
-                    "The Center",
-                    "Aberration",
-                    "Extinction",
-                    "Genesis Part 1",
-                    "Genesis Part 2",
-                    "Lost Colony",
-                    "Ragnarok",
-                    "Valguero",
-                    "Astraeos",
-                    "Crystal Isles",
-                    "Lost Island",
-                    "Fjordor",
-                    "Thaloria",
-                    "The Volcano",
-                    "Aquatica"
-                ).forEach { mapName ->
-                    val isSelected = (selectedMap == "All" && mapName == "All Maps") ||
-                            selectedMap.equals(mapName, ignoreCase = true) ||
-                            (mapName == "Fjordor" && (selectedMap.equals("fjordur", ignoreCase = true) || selectedMap.equals("fjordor", ignoreCase = true))) ||
-                            (mapName == "Aquatica" && (selectedMap.equals("aquaria", ignoreCase = true) || selectedMap.equals("aquatica", ignoreCase = true)))
+                    if (isMapFiltered) {
+                        ActiveFilterBadge(
+                            label = "Map: $selectedMap",
+                            onClear = { onSelectMap("All") }
+                        )
+                    }
 
-                    FilterChip(
-                        selected = isSelected,
+                    if (isDietFiltered) {
+                        ActiveFilterBadge(
+                            label = "Diet: $selectedDiet",
+                            onClear = { onSelectDiet("All") }
+                        )
+                    }
+
+                    if (isModFiltered) {
+                        ActiveFilterBadge(
+                            label = selectedModOrigin,
+                            onClear = { onSelectModOrigin("All") }
+                        )
+                    }
+
+                    if (favoritesOnly) {
+                        ActiveFilterBadge(
+                            label = "Favorites ($favoriteCount)",
+                            onClear = onToggleFavoritesOnly
+                        )
+                    }
+
+                    androidx.compose.material3.TextButton(
                         onClick = {
-                            if (mapName == "All Maps") {
-                                onSelectMap("All")
-                            } else {
-                                onSelectMap(if (isSelected) "All" else mapName)
-                            }
+                            if (favoritesOnly) onToggleFavoritesOnly()
+                            onSelectMap("All")
+                            onSelectDiet("All")
+                            onSelectModOrigin("All")
                         },
-                        label = {
-                            Text(
-                                text = mapName,
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = ArkAmber,
-                            selectedLabelColor = Color.White,
-                            containerColor = JournalLeatherCard,
-                            labelColor = ParchmentTan
-                        ),
-                        modifier = Modifier
-                            .height(26.dp)
-                            .testTag("filter_map_${mapName.lowercase().replace(" ", "_")}")
-                    )
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                        modifier = Modifier.height(24.dp)
+                    ) {
+                        Text(
+                            text = "CLEAR ALL",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ArkAmberLight
+                        )
+                    }
                 }
             }
+
+            // Status Subtitle Row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -456,9 +398,9 @@ fun DinosaurCardGrid(
                     color = InkFaded
                 )
 
-                if (searchQuery.isNotBlank() || selectedDiet != "All" || selectedModOrigin != "All" || favoritesOnly) {
+                if (activeFilterCount > 0 || searchQuery.isNotBlank()) {
                     Text(
-                        text = "Filtered",
+                        text = "Filtered Results",
                         fontSize = 10.sp,
                         fontFamily = FontFamily.Monospace,
                         color = ArkAmber,
@@ -905,6 +847,37 @@ fun DinosaurJournalCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ActiveFilterBadge(
+    label: String,
+    onClear: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .background(JournalLeatherCard, RoundedCornerShape(4.dp))
+            .border(1.dp, ArkAmber.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+            .clickable { onClear() }
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = label,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontSize = 9.5.sp,
+                color = ParchmentLight
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Clear $label",
+                tint = ArkAmber,
+                modifier = Modifier.size(11.dp)
+            )
         }
     }
 }

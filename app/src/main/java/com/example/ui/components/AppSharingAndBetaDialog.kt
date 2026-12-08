@@ -478,110 +478,7 @@ Hey survivors! Test out our custom Ark Ascended Dinodex app:
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // SECTION 3: OFFICIAL AI STUDIO SHARING LINK
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = CardDefaults.cardColors(containerColor = JournalLeatherDark),
-                    border = CardDefaults.outlinedCardBorder().copy(
-                        brush = androidx.compose.ui.graphics.SolidColor(TekCyan.copy(alpha = 0.4f))
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Link,
-                                contentDescription = null,
-                                tint = TekCyan,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "3. OFFICIAL AI STUDIO PROJECT LINK",
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Black,
-                                fontSize = 11.sp,
-                                color = Color.White
-                            )
-                        }
 
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Text(
-                            text = "This is the valid AI Studio project URL for this applet. Anyone with access can view the project in AI Studio:",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.5.sp,
-                            color = ParchmentTan,
-                            lineHeight = 13.sp
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
-                                .border(1.dp, TekCyan.copy(alpha = 0.3f), RoundedCornerShape(4.dp))
-                                .padding(horizontal = 8.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = aiStudioAppletUrl,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp,
-                                color = TekCyan,
-                                maxLines = 1
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    clipboard.setPrimaryClip(ClipData.newPlainText("AI Studio Link", aiStudioAppletUrl))
-                                    Toast.makeText(context, "Copied AI Studio project link!", Toast.LENGTH_SHORT).show()
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = TekCyan, contentColor = JournalLeatherDark),
-                                shape = RoundedCornerShape(4.dp),
-                                modifier = Modifier.weight(1f).testTag("copy_aistudio_url_button")
-                            ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(13.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Copy Link", fontSize = 10.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-                            }
-
-                            Button(
-                                onClick = {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(aiStudioAppletUrl)).apply {
-                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                                    }
-                                    try {
-                                        context.startActivity(intent)
-                                    } catch (e: Exception) {
-                                        Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-                                    }
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = ArkAmber, contentColor = JournalLeatherDark),
-                                shape = RoundedCornerShape(4.dp),
-                                modifier = Modifier.weight(1f).testTag("open_aistudio_url_button")
-                            ) {
-                                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(13.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Open Link", fontSize = 10.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
 
                 // SECTION 4: ONE-TAP DISCORD INVITE MESSAGE GENERATOR
                 Card(
@@ -606,7 +503,7 @@ Hey survivors! Test out our custom Ark Ascended Dinodex app:
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "4. READY-TO-POST DISCORD INVITE",
+                                text = "3. READY-TO-POST DISCORD INVITE",
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Black,
                                 fontSize = 11.sp,

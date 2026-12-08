@@ -40,7 +40,9 @@ import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Palette
@@ -181,6 +183,7 @@ fun JournalScreen(
     var showModImportDialog by remember { mutableStateOf(false) }
     var showFuseyDialog by remember { mutableStateOf(false) }
     var showSpawnMapModal by remember { mutableStateOf(false) }
+    var showDataMapsScreen by remember { mutableStateOf(false) }
     var showDiscordDialog by remember { mutableStateOf(false) }
     var showCashAppDialog by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
@@ -224,7 +227,8 @@ fun JournalScreen(
                 onTriggerSync = { viewModel.triggerFullWikiAndSteamOverride() },
                 onOpenDiscord = { showDiscordDialog = true },
                 onOpenCashApp = { showCashAppDialog = true },
-                onOpenDinodexCover = onOpenDinodexCover
+                onOpenDinodexCover = onOpenDinodexCover,
+                onOpenDataMaps = { showDataMapsScreen = true }
             )
 
             // Filter Chips Carousel (Shown in Single Page mode)
@@ -489,6 +493,14 @@ fun JournalScreen(
             onDismiss = { showCreatorApprovalsDialog = false }
         )
     }
+
+    // Dedicated Full-Screen Data Maps Section (Official Wiki Data Maps & Custom Maps)
+    if (showDataMapsScreen) {
+        DataMapsScreen(
+            allCreatures = allCreatures,
+            onBack = { showDataMapsScreen = false }
+        )
+    }
 }
 
 @Composable
@@ -512,7 +524,8 @@ fun JournalTopAppBar(
     onTriggerSync: () -> Unit,
     onOpenDiscord: () -> Unit,
     onOpenCashApp: () -> Unit,
-    onOpenDinodexCover: () -> Unit = {}
+    onOpenDinodexCover: () -> Unit = {},
+    onOpenDataMaps: () -> Unit = {}
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     var showCompletedRefreshBanner by remember { mutableStateOf(false) }
@@ -733,6 +746,39 @@ fun JournalTopAppBar(
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("sync_creatures_button")
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(
+                                    text = "Maps",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = ParchmentLight
+                                )
+                                Text(
+                                    text = "Official & Custom Data Maps (WP, Resources, Caves)",
+                                    fontSize = 10.sp,
+                                    color = ParchmentTan
+                                )
+                            }
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Explore,
+                                contentDescription = "Ark Data Maps",
+                                tint = ArkAmber
+                            )
+                        },
+                        onClick = {
+                            isMenuExpanded = false
+                            onOpenDataMaps()
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("open_data_maps_button")
                     )
 
                     DropdownMenuItem(

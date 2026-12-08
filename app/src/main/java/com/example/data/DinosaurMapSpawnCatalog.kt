@@ -26,7 +26,7 @@ object DinosaurMapSpawnCatalog {
             "lost_island" -> getLostIslandSpawns(id, diet, creatureName)
             "fjordur", "fjordor" -> getFjordurSpawns(id, diet, creatureName)
             "astraeos" -> getAstraeosSpawns(id, diet, creatureName)
-            "forglar" -> getForglarSpawns(id, diet, creatureName)
+            "forglar", "forglar_part_1", "forglar_part_2" -> getForglarSpawns(id, diet, creatureName)
             "the_volcano", "volcano" -> getVolcanoSpawns(id, diet, creatureName)
             "svartalfheim" -> getSvartalfheimSpawns(id, diet, creatureName)
             "caballus" -> getCaballusSpawns(id, diet, creatureName)
@@ -34,6 +34,7 @@ object DinosaurMapSpawnCatalog {
             "lost_colony" -> getLostColonySpawns(id, diet, creatureName)
             "thaloria" -> getThaloriaSpawns(id, diet, creatureName)
             "aquaria", "aquatica" -> getAquariaSpawns(id, diet, creatureName)
+            "dragontopia" -> getDragontopiaSpawns(id, diet, creatureName)
             else -> getGenericFallbackSpawns(mapId, id, diet, creatureName)
         }
     }
@@ -607,6 +608,18 @@ object DinosaurMapSpawnCatalog {
             spawn("aqu_sp_2", "aquaria", "Submerged Atlantis Sea Dome Alpha", 38.5f, 44.0f, SpawnDensity.HIGH, "Sunken Dome", "Oxygen Biosphere", "Safe Enclave", "Massive pressurized glass dome providing air for terrestrial breeding and taming pens."),
             spawn("aqu_sp_3", "aquaria", "Bioluminescent Kelp Forest", 48.0f, 26.5f, SpawnDensity.HIGH, "Glowing Forest", "Deep Kelp", "Moderate Danger", "Towering glowing kelp reeds teeming with Sirenocetus pods and Helicoprion."),
             spawn("aqu_sp_4", "aquaria", "Coral Sanctuary Atolls & Shallows", 26.0f, 64.0f, SpawnDensity.HIGH, "Reef Shallows", "Barrier Reef", "Low Hazard", "Warm shallow turquoise waters populated by Barnacle Platform Tortoises and Hydrodrakes.")
+        )
+    }
+
+    // ==========================================
+    // 22. DRAGONTOPIA (MYTHICAL DRAGON REALM)
+    // ==========================================
+    private fun getDragontopiaSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
+        return listOf(
+            spawn("drag_sp_1", "dragontopia", "Floating Apex Dragon Eyrie", 28.0f, 42.0f, SpawnDensity.VERY_HIGH, "Celestial Roosts", "Floating Peaks", "Extreme Hazard", "Soaring spires where Imperial and Celestial Dragons fly through element clouds."),
+            spawn("drag_sp_2", "dragontopia", "Volcanic Ridge Roost Caldera", 65.5f, 30.0f, SpawnDensity.HIGH, "Inferno Trench", "Volcanic Ridge", "High Threat", "Active sulfur craters inhabited by Ridge Fire Dragons and Magma Wyrms."),
+            spawn("drag_sp_3", "dragontopia", "Ancient Redwood Dragon Nesting Grounds", 52.0f, 68.0f, SpawnDensity.HIGH, "Ancient Canopy", "Redwood Valley", "High Danger", "Towering forest where Forest Drakes and Pygmy Dragons nest among colossal hollow trunks."),
+            spawn("drag_sp_4", "dragontopia", "Shadow Chasm Caverns", 80.0f, 48.0f, SpawnDensity.MEDIUM, "Subterranean Void", "Abyssal Chasm", "Lethal Ambush", "Pitch-black cavern depths where Nether Shadow Drakes stalk unsuspecting survivors.")
         )
     }
 

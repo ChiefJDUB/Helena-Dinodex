@@ -421,7 +421,7 @@ fun InteractiveSpawnMapSection(
                                     ArkDataMapLayer.SPAWN -> if (mapSpawnLocations.isNotEmpty()) "${mapSpawnLocations.size} ZONES CONFIRMED" else "NON-INDIGENOUS"
                                     ArkDataMapLayer.RESOURCE -> "${resourcePoints.size} RESOURCE VEINS"
                                     ArkDataMapLayer.EXPLORER -> "${explorerPoints.size} EXPEDITION WAYPOINTS"
-                                    ArkDataMapLayer.TOPOGRAPHIC -> "CONTOUR GRID ACTIVE"
+                                    ArkDataMapLayer.TOPOGRAPHIC, ArkDataMapLayer.REGIONS, ArkDataMapLayer.WAYPOINTS -> "CONTOUR GRID ACTIVE"
                                 },
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 8.sp,
@@ -770,7 +770,7 @@ fun InteractiveSpawnMapSection(
                         ArkExplorerTelemetryCard(explorer = exp)
                     }
                 }
-                ArkDataMapLayer.TOPOGRAPHIC -> {
+                ArkDataMapLayer.TOPOGRAPHIC, ArkDataMapLayer.REGIONS, ArkDataMapLayer.WAYPOINTS -> {
                     // Topographic Elevation & Hazard Map Layer
                     ThemedCartographicMapCanvas(
                         mapInfo = currentMapInfo,
@@ -1067,7 +1067,7 @@ fun ThemedCartographicMapCanvas(
             val mapHeight = maxHeight
 
             when (dataLayer) {
-                ArkDataMapLayer.SPAWN, ArkDataMapLayer.TOPOGRAPHIC -> {
+                ArkDataMapLayer.SPAWN, ArkDataMapLayer.TOPOGRAPHIC, ArkDataMapLayer.REGIONS, ArkDataMapLayer.WAYPOINTS -> {
                     locations.forEach { region ->
                         val isSelected = selectedRegion?.id == region.id
                         val markerColor = when (region.density) {

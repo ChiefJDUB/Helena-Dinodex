@@ -1977,7 +1977,144 @@ class ExampleRobolectricTest {
         assertEquals("DevTeam", submission.submittedBy)
         assertEquals("v2.0", submission.creatorVersionTag)
     }
+
+    @Test
+    fun `verify all 14 ASA maps and all 16 custom maps selection are available in ArkMapRegistry`() {
+        val asaOfficial = com.example.data.ArkMapRegistry.getAllAsaOfficialMaps()
+        val customMaps = com.example.data.ArkMapRegistry.getAllCustomMaps()
+
+        // 1. Verify 14 ASA maps
+        val requiredAsaMaps = listOf(
+            "The Island",
+            "Scorched Earth",
+            "The Center",
+            "Aberration",
+            "Extinction",
+            "Genesis 1",
+            "Genesis 2",
+            "Lost Colony",
+            "Ragnarok",
+            "Valguero",
+            "Astraeos",
+            "Crystal Isles",
+            "Fjordor",
+            "Lost Island"
+        )
+        requiredAsaMaps.forEach { mapName ->
+            val found = asaOfficial.find { it.displayName.equals(mapName, ignoreCase = true) || it.shortName.equals(mapName, ignoreCase = true) }
+            assertNotNull("ASA map '$mapName' must be present in ASA official maps", found)
+            val resolved = com.example.data.ArkMapRegistry.getMapById(mapName)
+            assertEquals("Resolving '$mapName' must match map ID ${found?.id}", found?.id, resolved.id)
+        }
+
+        // 2. Verify 16 Custom Maps
+        val requiredCustomMaps = listOf(
+            "Thaloria",
+            "The Volcano",
+            "Bjarnheim",
+            "Lost Protocol",
+            "Tharat Ancient Sands",
+            "Forglar part 1",
+            "Forglar Part 2",
+            "Atlantis",
+            "Svartalfheim",
+            "Islands Of Epoch",
+            "Emerald Isles",
+            "Asarik - Asain Lands",
+            "Vintal",
+            "ARK Ice Age",
+            "Amissa",
+            "Althemia"
+        )
+        requiredCustomMaps.forEach { customMapName ->
+            val found = customMaps.find { it.displayName.equals(customMapName, ignoreCase = true) || it.shortName.equals(customMapName, ignoreCase = true) }
+            assertNotNull("Custom map '$customMapName' must be present in Custom maps list", found)
+            val resolved = com.example.data.ArkMapRegistry.getMapById(customMapName)
+            assertEquals("Resolving '$customMapName' must match custom map ID ${found?.id}", found?.id, resolved.id)
+        }
+    }
+
+    @Test
+    fun `testDataMapsCatalogAndWaypointUrls`() {
+        val allMaps = com.example.data.ArkMapRegistry.ALL_MAPS
+        assertTrue("Must have at least 31 total maps registered", allMaps.size >= 31)
+
+        // 1. Every map must have an associated (Name)_WP waypoint texture
+        allMaps.forEach { map ->
+            val wpUrl = map.getWaypointMapUrl()
+            assertTrue("Map '${map.displayName}' must have non-empty waypoint URL", wpUrl.isNotBlank())
+            assertTrue("Map '${map.displayName}' waypoint URL must be valid", wpUrl.startsWith("http"))
+        }
+
+        // 2. Dragontopia Map must be registered in Custom Maps
+        val dragontopia = com.example.data.ArkMapRegistry.getMapById("dragontopia")
+        assertNotNull("Dragontopia map must be registered", dragontopia)
+        assertEquals("dragontopia", dragontopia.id)
+        assertEquals("Dragontopia", dragontopia.displayName)
+        assertTrue("Dragontopia must have WP waypoint map attached", dragontopia.getWaypointMapUrl().contains("Dragontopia_WP.png"))
+        assertTrue("Dragontopia must have ASA map URL", dragontopia.asaMapUrl?.isNotBlank() == true)
+        assertTrue("Dragontopia must have ASE map URL", dragontopia.aseMapUrl.isNotBlank())
+
+        // 3. ASA vs ASE switcher
+        val island = com.example.data.ArkMapRegistry.getMapById("the_island")
+        val asaUrl = island.getMapImageUrl(preferAsa = true)
+        val aseUrl = island.getMapImageUrl(preferAsa = false)
+        assertTrue("Island ASA map URL must end in map_ASA.jpg", asaUrl.contains("The_Island_map_ASA.jpg"))
+        assertTrue("Island ASE map URL must end in Map.jpg", aseUrl.contains("The_Island_Map.jpg"))
+    }
+
+    @Test
+    fun `testDragontopiaCreaturesAndDossiers`() {
+        val dragontopiaCreatures = com.example.data.ASANewCreaturesAndModsData.getDragontopiaCreatures()
+        assertTrue("Must have at least 6 Dragontopia creatures", dragontopiaCreatures.size >= 6)
+
+        val creatureIds = dragontopiaCreatures.map { it.id }
+        assertTrue("Must contain Pygmy Dragon", creatureIds.contains("dragontopia_pygmy_dragon"))
+        assertTrue("Must contain Imperial Dragon", creatureIds.contains("dragontopia_imperial_dragon"))
+        assertTrue("Must contain Ridge Fire Dragon", creatureIds.contains("dragontopia_ridge_dragon"))
+        assertTrue("Must contain Nether Shadow Drake", creatureIds.contains("dragontopia_nether_drake"))
+        assertTrue("Must contain Forest Drake", creatureIds.contains("dragontopia_forest_drake"))
+        assertTrue("Must contain Glacial Frost Dragon", creatureIds.contains("dragontopia_glacial_dragon"))
+
+        dragontopiaCreatures.forEach { dragon ->
+            assertTrue("Dragon '${dragon.name}' must have complete dossier/photo URL", dragon.dossierUrl?.isNotBlank() == true)
+            assertTrue("Dragon '${dragon.name}' must have valid spawn command", dragon.spawnCommand.isNotBlank())
+            assertTrue("Dragon '${dragon.name}' must have special abilities listed", dragon.specialAbilities.isNotBlank())
+            assertEquals("Dragon '${dragon.name}' must have modId 'dragontopia'", "dragontopia", dragon.modId)
+
+            val nativeMap = com.example.data.DinosaurSpawnData.getPrimaryNativeMapForCreature(dragon)
+            assertEquals("Dragon '${dragon.name}' must resolve to Dragontopia map", "dragontopia", nativeMap.id)
+        }
+    }
+
+    @Test
+    fun `testDataMapLayersAndRegionZones`() {
+        val layers = com.example.data.ArkDataMapLayer.values()
+        assertTrue("Must contain SPAWN layer", layers.contains(com.example.data.ArkDataMapLayer.SPAWN))
+        assertTrue("Must contain RESOURCE layer", layers.contains(com.example.data.ArkDataMapLayer.RESOURCE))
+        assertTrue("Must contain EXPLORER layer", layers.contains(com.example.data.ArkDataMapLayer.EXPLORER))
+        assertTrue("Must contain REGIONS layer", layers.contains(com.example.data.ArkDataMapLayer.REGIONS))
+        assertTrue("Must contain WAYPOINTS layer", layers.contains(com.example.data.ArkDataMapLayer.WAYPOINTS))
+
+        // Dragontopia Region Zones
+        val dragRegions = com.example.data.MapDataCatalog.getRegionZonesForMap("dragontopia")
+        assertTrue("Dragontopia must have region zones", dragRegions.isNotEmpty())
+        assertTrue("Must have Celestial Apex Spire", dragRegions.any { it.name.contains("Celestial") })
+        assertTrue("Must have Inferno Roost Ridge", dragRegions.any { it.name.contains("Inferno") })
+
+        // Dragontopia Resources
+        val dragResources = com.example.data.MapDataCatalog.getResourcePointsForMap("dragontopia")
+        assertTrue("Dragontopia must have resources", dragResources.isNotEmpty())
+        assertTrue("Must contain Obsidian deposit", dragResources.any { it.resourceType == "Obsidian" })
+        assertTrue("Must contain Element deposit", dragResources.any { it.resourceType == "Element" })
+
+        // Dragontopia Explorer Points
+        val dragExplorer = com.example.data.MapDataCatalog.getExplorerPointsForMap("dragontopia")
+        assertTrue("Dragontopia must have explorer points", dragExplorer.isNotEmpty())
+        assertTrue("Must contain Artifact Cave", dragExplorer.any { it.category == "Artifact Cave" })
+    }
 }
+
 
 
 

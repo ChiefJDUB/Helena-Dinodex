@@ -67,6 +67,9 @@ object DinosaurSpawnData {
         val id = creature.id.lowercase()
         val mod = creature.modName.lowercase()
         return when {
+            id.contains("dragontopia") || mod.contains("dragontopia") ->
+                ArkMapRegistry.getMapById("dragontopia")
+
             id.contains("fasola") || id.contains("oasisaur") || id.contains("jerboa") || id.contains("thorny") || id.contains("morella") ->
                 ArkMapRegistry.getMapById("scorched_earth")
 
