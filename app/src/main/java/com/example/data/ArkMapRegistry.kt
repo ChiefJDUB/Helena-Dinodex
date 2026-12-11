@@ -313,7 +313,7 @@ object ArkMapRegistry {
             id = "dragontopia",
             displayName = "Dragontopia",
             shortName = "Dragontopia",
-            era = "ASA Official DLC Expansion",
+            era = "ASA Official Skyworld Expansion",
             isAsaReleased = true,
             hasAsaVersion = true,
             asaMapUrl = "https://ark.wiki.gg/images/Dragontopia_Map.jpg",
@@ -321,8 +321,8 @@ object ArkMapRegistry {
             topographicMapUrl = "https://ark.wiki.gg/images/Dragontopia_Topographic_Map.jpg",
             wpMapUrl = "https://ark.wiki.gg/images/Dragontopia_WP.png",
             localFallbackResId = null,
-            mapTheme = "Soaring Draconic Peaks, Roost Calderas & Mystic Eyries",
-            environmentDescription = "The official dragon sanctuary expansion continent featuring high-altitude floating spires, volcanic elder dragon caldera roosts, crystal caverns, and primeval wyvern canyons.",
+            mapTheme = "Fractured Skyworld, Elemental Sanctum & Runic Watchtowers",
+            environmentDescription = "Official paid non-canonical ASA skyworld expansion featuring 5 core floating biomes (Elder Tree Wilds, Stormspire Crags, Scarlet Frostlands, Ashbloom Peaks, Elemental Sanctum), temporary Golden Isles, customizable airships (Sloops & Brigantines), the Stone Army, and 12 mythical dragons.",
             primaryColorHex = 0xFFFF6F00, // Dragon Fire Amber
             secondaryColorHex = 0xFFFFB300,
             category = ArkMapCategory.OFFICIAL

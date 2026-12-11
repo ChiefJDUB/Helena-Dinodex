@@ -550,36 +550,66 @@ object DinosaurMapSpawnCatalog {
     }
 
     // ==========================================
-    // 15. DRAGONTOPIA (ASA OFFICIAL DLC)
+    // 15. DRAGONTOPIA (ASA OFFICIAL SKYWORLD DLC)
     // ==========================================
     private fun getDragontopiaSpawns(id: String, diet: String, name: String): List<SpawnRegion> {
         val isAquatic = CustomMapSpawnCatalog.isAquaticCreature(id, diet)
         return when {
-            id.contains("imperial") -> listOf(
-                spawn("drag_imp_1", "dragontopia", "Floating Apex Dragon Eyrie", 28.0f, 42.0f, SpawnDensity.VERY_HIGH, "Celestial Roosts", "Floating Peaks", "Extreme Hazard", "Imperial Dragons glide between element-charged floating spires."),
-                spawn("drag_imp_2", "dragontopia", "Crystal Eyrie Pinnacles", 38.0f, 75.0f, SpawnDensity.HIGH, "Cloud Canopies", "Sky Pinnacles", "High Threat", "Circle upper thunderstorm clouds during rain.")
+            id.contains("umbra") -> listOf(
+                spawn("drag_umb_1", "dragontopia", "Elemental Sanctum Night Skies", 50.0f, 48.0f, SpawnDensity.HIGH, "Apex Sky-Heart", "Elemental Sanctum", "Extreme Boss Hazard", "Umbra patrols high-altitude night skies around the Elemental Sanctum; approach with Cactus Broth and Drake Claw Grappler."),
+                spawn("drag_umb_2", "dragontopia", "Golden Isles Shifting Skyways", 78.0f, 68.0f, SpawnDensity.MEDIUM, "Cloud Corridors", "Golden Isles", "High Threat", "Lands briefly on drifting sky-isles at night, pairing with nearby Lumina for Eclipsar Synergy.")
             )
-            id.contains("ridge") -> listOf(
-                spawn("drag_rid_1", "dragontopia", "Volcanic Ridge Roost Caldera", 65.5f, 30.0f, SpawnDensity.VERY_HIGH, "Inferno Trench", "Volcanic Ridge", "High Threat", "Active sulfur craters defended fiercely by Ridge Fire Dragons."),
-                spawn("drag_rid_2", "dragontopia", "Dragon Forge Magma Shelf", 70.0f, 36.0f, SpawnDensity.HIGH, "Basalt Shelf", "Magma Slope", "Lethal Heat", "Hot updrafts surround volcanic obsidian veins.")
+            id.contains("lumina") -> listOf(
+                spawn("drag_lum_1", "dragontopia", "Elemental Sanctum Sunlit Ring", 48.0f, 45.0f, SpawnDensity.HIGH, "Solar Sky-Lane", "Elemental Sanctum", "Extreme Hazard", "Lumina soars serenely in daytime clouds; lower HP to ~20% to begin its aerial light-beacon trial."),
+                spawn("drag_lum_2", "dragontopia", "Stormspire Runic Watchtowers", 44.0f, 30.0f, SpawnDensity.HIGH, "Wind-Current Spires", "Stormspire Crags", "High Threat", "Patrols activated Runic Watchtowers and Solar Flare updrafts.")
             )
-            id.contains("nether") -> listOf(
-                spawn("drag_net_1", "dragontopia", "Shadow Chasm Caverns", 80.0f, 48.0f, SpawnDensity.HIGH, "Subterranean Void", "Abyssal Chasm", "Lethal Ambush", "Pitch-black depths where Nether Shadow Drakes cloak along cavern walls.")
+            id.contains("gargantar") -> listOf(
+                spawn("drag_gar_1", "dragontopia", "Stormspire Black-Stone Ridges", 46.0f, 32.0f, SpawnDensity.HIGH, "Cloud Fortress", "Stormspire Crags", "High Threat", "Massive Gargantar hover over jagged black-stone peaks, inhaling loose stone and timber."),
+                spawn("drag_gar_2", "dragontopia", "Elemental Sanctum Airspace", 54.0f, 52.0f, SpawnDensity.MEDIUM, "Sanctum Outskirts", "Elemental Sanctum", "Extreme Hazard", "Roams cloud lanes near Stone Army patrols; bring Brigantine Alchemy Cannons or siege traps.")
             )
-            id.contains("forest") || id.contains("pygmy") -> listOf(
-                spawn("drag_for_1", "dragontopia", "Ancient Redwood Dragon Nesting Grounds", 52.0f, 68.0f, SpawnDensity.VERY_HIGH, "Ancient Canopy", "Redwood Valley", "Moderate Threat", "$name nests among towering hollow trunks and flowering glens."),
-                spawn("drag_for_2", "dragontopia", "Sylvan Hollow Brook", 48.0f, 62.0f, SpawnDensity.HIGH, "Enchanted Brook", "Mossy Woodlands", "Low Threat", "Gentle streams bordered by giant bee hives.")
+            id.contains("xeranox") -> listOf(
+                spawn("drag_xer_1", "dragontopia", "Elemental Sanctum Outer Bastions", 52.0f, 44.0f, SpawnDensity.HIGH, "Sanctum Rim", "Elemental Sanctum", "Extreme Hazard", "Four-winged Xeranox ambush flyers from blind spots—watch its Kinetic Conversion stance."),
+                spawn("drag_xer_2", "dragontopia", "Stormspire Highland Ruins", 40.0f, 26.0f, SpawnDensity.MEDIUM, "Weathered Castles", "Stormspire Crags", "High Threat", "Perches atop weathered stone battlements surveying passing airships.")
             )
-            id.contains("glacial") -> listOf(
-                spawn("drag_gla_1", "dragontopia", "Frozen Permafrost Pinnacles", 19.0f, 52.0f, SpawnDensity.HIGH, "Glacial Roosts", "Frozen Peak", "Extreme Cold", "Wear high-tier Fur Armor when facing Glacial Frost Dragons.")
+            id.contains("khoron") -> listOf(
+                spawn("drag_kho_1", "dragontopia", "Stormspire Basalt & Stone Bastions", 48.0f, 28.0f, SpawnDensity.HIGH, "Highland Crags", "Stormspire Crags", "High Threat", "Two-headed Khoron trap careless riders inside raised stone domes while launching venom volleys."),
+                spawn("drag_kho_2", "dragontopia", "Ashbloom Caldera Foothills", 68.0f, 38.0f, SpawnDensity.MEDIUM, "Sulfur Slopes", "Ashbloom Peaks", "Lethal Heat", "Patrols rocky volcanic ridges bordering Ashbloom.")
+            )
+            id.contains("zuffin") -> listOf(
+                spawn("drag_zuf_1", "dragontopia", "Elder Tree Wilds Hollow Sanctuary", 32.0f, 52.0f, SpawnDensity.VERY_HIGH, "Blue-Veined Canopy", "Elder Tree Wilds", "Starter / Moderate", "Agile spiky Zuffin dart along hollow giant branches; crouch with Ghillie and Giant Bee Honey."),
+                spawn("drag_zuf_2", "dragontopia", "Golden Isles Dragon Nests", 78.0f, 68.0f, SpawnDensity.HIGH, "Golden Nesting Isles", "Golden Isles", "High Threat", "Sneaks near temporary Golden Isle dragon nests to pilfer fertilized eggs.")
+            )
+            id.contains("silvanor") -> listOf(
+                spawn("drag_sil_1", "dragontopia", "Elder Tree Wilds Canopy", 32.0f, 52.0f, SpawnDensity.VERY_HIGH, "Emerald Sanctuary", "Elder Tree Wilds", "Starter / Moderate", "Peaceful Silvanor glide gently between glowing blue-veined leaves and hollow-tree blooms."),
+                spawn("drag_sil_2", "dragontopia", "Elder Tree Springs & Groves", 36.0f, 58.0f, SpawnDensity.HIGH, "Wildflower Glade", "Elder Tree Wilds", "Low Threat", "Passive guardian that mends nearby wildlife unless provoked.")
+            )
+            id.contains("vitryon") -> listOf(
+                spawn("drag_vit_1", "dragontopia", "Stormspire Crags Gold Crystal Peaks", 45.0f, 28.0f, SpawnDensity.VERY_HIGH, "Charged Crags", "Stormspire Crags", "High Threat", "Shatters crackling golden orbs and fires homing stun lightning among Stormspire obsidian peaks."),
+                spawn("drag_vit_2", "dragontopia", "Amber Grove Storm Uplands", 42.0f, 34.0f, SpawnDensity.HIGH, "Amber Groves", "Stormspire Crags", "High Threat", "Rides heavy static updrafts above amber forests.")
+            )
+            id.contains("nanuqo") -> listOf(
+                spawn("drag_nan_1", "dragontopia", "Scarlet Frostlands Ice Spires", 20.0f, 36.0f, SpawnDensity.HIGH, "Glacial Chasm", "Scarlet Frostlands", "Extreme Cold", "Hoarfrost-winged Nanuqo conjure freezing rain above crimson flora and ice chasms; Fur Armor mandatory."),
+                spawn("drag_nan_2", "dragontopia", "Scarlet Tundra Snowfields", 24.0f, 42.0f, SpawnDensity.MEDIUM, "Crimson Snowfields", "Scarlet Frostlands", "Extreme Cold", "Freezes fast prey solid before delivering a shattering finisher bite.")
+            )
+            id.contains("pyraxus") -> listOf(
+                spawn("drag_pyr_1", "dragontopia", "Ashbloom Peaks Smoldering Caldera", 72.0f, 34.0f, SpawnDensity.VERY_HIGH, "Molten Caldera", "Ashbloom Peaks", "Lethal Heat", "Pyraxus rules the lava rivers and scarlet crystals of Ashbloom Peaks with spreading inferno fire."),
+                spawn("drag_pyr_2", "dragontopia", "Ashbloom Lava Cavern Rim", 74.0f, 32.0f, SpawnDensity.HIGH, "Volcanic Rim", "Ashbloom Peaks", "Extreme Heat", "Guarding molten ash-white cliffs bordering Stone Army outposts.")
+            )
+            id.contains("qilin") -> listOf(
+                spawn("drag_qil_1", "dragontopia", "Elder Tree Emerald Cliffs", 34.0f, 48.0f, SpawnDensity.MEDIUM, "Cloud-Rim Cliffs", "Elder Tree Wilds", "Starter / Moderate", "Noble wind-dancing Qilin sprint across cliff ledges and conjure shimmering wind bridges over chasms."),
+                spawn("drag_qil_2", "dragontopia", "Golden Isles Wind Currents", 76.0f, 64.0f, SpawnDensity.RARE, "Runic Skyways", "Golden Isles", "Moderate Threat", "Follows Runic Watchtower wind currents between floating islands.")
+            )
+            id.contains("drathorak") -> listOf(
+                spawn("drag_dra_1", "dragontopia", "Elemental Sanctum (Drathorak Arena)", 50.0f, 48.0f, SpawnDensity.RARE, "Collapsing Sky-Arena", "Elemental Sanctum", "Endgame Boss", "Colossal Dragon-God apex encounter; ignite all Runic Watchtowers & survive Sanctum Energy Shutdowns to enter the arena.")
             )
             isAquatic -> listOf(
-                spawn("drag_aq_1", "dragontopia", "Draconic Gorge Sea Channel", 84.0f, 74.0f, SpawnDensity.HIGH, "Coastal Trench", "Abyssal Gorge", "Aquatic", "$name hunts below towering sea cliffs bordering Dragontopia.")
+                spawn("drag_aq_1", "dragontopia", "Scarlet Frostlands Glacial Melt Basin", 22.0f, 42.0f, SpawnDensity.HIGH, "Glacial Melt Pool", "Scarlet Frostlands", "Aquatic Cold", "$name inhabits deep crystal meltwaters beneath the Scarlet Frostlands."),
+                spawn("drag_aq_2", "dragontopia", "Elder Tree Sanctuary Springs", 34.0f, 56.0f, SpawnDensity.MEDIUM, "Emerald Sky-Spring", "Elder Tree Wilds", "Aquatic", "$name swims within glowing aquifer lakes suspended in the Elder Tree Wilds.")
             )
             else -> listOf(
-                spawn("drag_sp_1", "dragontopia", "Floating Apex Dragon Eyrie", 28.0f, 42.0f, SpawnDensity.HIGH, "Celestial Roosts", "Floating Peaks", "Extreme Hazard", "$name inhabits the sunlit plateaus beneath floating spires."),
-                spawn("drag_sp_2", "dragontopia", "Volcanic Ridge Foothills", 65.5f, 30.0f, SpawnDensity.HIGH, "Inferno Foothills", "Volcanic Ridge", "High Threat", "Rugged ridges rich in sulfur, metal, and carnivores."),
-                spawn("drag_sp_3", "dragontopia", "Sylvan Redwood Canopy", 52.0f, 68.0f, SpawnDensity.HIGH, "Ancient Canopy", "Redwood Valley", "Moderate Threat", "Towering ancient forest harboring diverse wildlife.")
+                spawn("drag_sp_1", "dragontopia", "Elder Tree Wilds Canopy", 32.0f, 52.0f, SpawnDensity.HIGH, "Blue-Veined Canopy", "Elder Tree Wilds", "Starter / Moderate", "$name roams lush floating emerald islands beneath glowing tree sanctuaries."),
+                spawn("drag_sp_2", "dragontopia", "Stormspire Crags Highland Ruins", 45.0f, 28.0f, SpawnDensity.HIGH, "Black-Stone Crags", "Stormspire Crags", "High Threat", "Windy black-stone cliffs and amber groves contested by flying dragons and Stone Army scouts."),
+                spawn("drag_sp_3", "dragontopia", "Ashbloom Peaks Foothills", 70.0f, 36.0f, SpawnDensity.MEDIUM, "Ash-White Slopes", "Ashbloom Peaks", "Lethal Heat", "Volatile volcanic slopes bordering molten rivers and scarlet crystal clusters.")
             )
         }
     }

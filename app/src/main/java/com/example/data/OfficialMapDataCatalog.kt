@@ -127,12 +127,13 @@ object OfficialMapDataCatalog {
                 MapResourcePoint("li_res_6", "Crystal Grotto Spires", "Crystal", 38.0f, 34.0f, "Canyon Crystal Caves", "Walk-in caverns filled with harvestable crystal near Sinomacrops jungles.", 0xFF80DEEA)
             )
             "dragontopia" -> listOf(
-                MapResourcePoint("drag_res_1", "Dragon Forge Obsidian Caldera", "Obsidian", 66.0f, 32.0f, "Volcanic Glass Slabs", "Dense obsidian deposits bordering active Ridge Fire Dragon roosts.", 0xFF37474F, "ASA Only"),
-                MapResourcePoint("drag_res_2", "Celestial Spire Element Veins", "Element", 27.5f, 41.0f, "Pure Floating Shards", "Raw Element ore surging from high-altitude floating dragon spires.", 0xFF9C27B0, "ASA Only"),
-                MapResourcePoint("drag_res_3", "Crystal Eyrie Pinnacles", "Crystal", 38.0f, 75.0f, "Prismatic Crystal Spires", "Radiant crystal clusters used in Imperial & Frost Dragon saddle smithing.", 0xFF80DEEA, "ASA Only"),
-                MapResourcePoint("drag_res_4", "Gorge Floor Dragon Metal", "Metal", 55.0f, 48.0f, "Rich Iron Veins", "Heavy iron ore seams lining deep river gorges under floating islands.", 0xFFC0C0C0, "ASA Only"),
-                MapResourcePoint("drag_res_5", "Sulfur Basin Oil Seeps", "Oil", 72.0f, 64.0f, "Draconic Tar Pools", "Geothermal tar pits supplying steady oil near volcanic foothills.", 0xFF2E3440, "ASA Only"),
-                MapResourcePoint("drag_res_6", "Sylvan Brook Beaver Dams", "Beaver Dam", 48.0f, 62.0f, "Woodland Dams", "Peaceful Castoroides build oversized dams beneath Forest Drake roosts.", 0xFF8D6E63, "ASA Only")
+                MapResourcePoint("drag_res_1", "Ashbloom Caldera Obsidian & Scarlet Crystal", "Obsidian", 72.0f, 34.0f, "Volcanic Glass & Flame Ore", "Rich obsidian slabs and scarlet crystals flanking molten caldera rivers patrolled by Pyraxus.", 0xFF37474F, "ASA Only"),
+                MapResourcePoint("drag_res_2", "Elemental Sanctum Shutdown Element Veins", "Element", 50.0f, 48.0f, "Sanctum Energy Veins", "Periodic Energy Shutdowns drop purple corruption arcs so survivors can harvest Element veins and raid the Stone Army.", 0xFF9C27B0, "ASA Only"),
+                MapResourcePoint("drag_res_3", "Stormspire Crackling Gold Crystal", "Crystal", 45.0f, 28.0f, "Charged Storm Crystals", "Golden static crystals prized for Vitryon progression, Alchemy Cannons, and Runic airship upgrades.", 0xFF80DEEA, "ASA Only"),
+                MapResourcePoint("drag_res_4", "Stone Army Stronghold Pure Metal", "Metal", 62.0f, 44.0f, "Fortified Sky-Ore", "Dense iron seams along black-stone crags and conquered Stone Army floating outposts.", 0xFFC0C0C0, "ASA Only"),
+                MapResourcePoint("drag_res_5", "Ashbloom Geothermal Oil & Alchemy Tar", "Oil", 68.0f, 54.0f, "Airship & Alchemy Fuel", "Tar and oil pockets fueling Sloop/Brigantine thrusters and Potion Station brews.", 0xFF2E3440, "ASA Only"),
+                MapResourcePoint("drag_res_6", "Elder Tree Hollow Beaver Dams", "Beaver Dam", 33.0f, 56.0f, "Woodland Pastes & Sap", "Castoroides build dams inside emerald sky-springs shaded by Elder Tree Wilds.", 0xFF8D6E63, "ASA Only"),
+                MapResourcePoint("drag_res_7", "Scarlet Frostlands Chasm Silica Pearls", "Silica Pearls", 22.0f, 42.0f, "Glacial Melt Clams", "Sub-zero melt pools within Scarlet Frostlands yield high-purity Silica Pearls.", 0xFFE0E0E0, "ASA Only")
             )
             else -> null
         }
@@ -218,9 +219,10 @@ object OfficialMapDataCatalog {
                 MapExplorerPoint("li_exp_2", "Caverns of the Dinopithecus King", "Obelisk", 38.2f, 60.4f, null, "Rex / Dinopithecus", "Ancient central ruins where boss tributes open the Dinopithecus King arena.")
             )
             "dragontopia" -> listOf(
-                MapExplorerPoint("drag_exp_1", "Helena Walker: Dragon Sanctuary Note", "Helena Note", 32.0f, 45.0f, null, "Pygmy Dragon / Ridge Dragon", "Helena: 'A realm consecrated to dragons. The creatures here display intelligence far exceeding typical theropods.'", "ASA Only"),
-                MapExplorerPoint("drag_exp_2", "Cavern of the Dragon Monarch", "Artifact Cave", 70.0f, 28.0f, "Artifact of the Dragon Lord", "Nether Shadow Drake / Imperial Dragon", "Colossal subterranean sanctum with magma rivers and the tribute shrine.", "ASA Only"),
-                MapExplorerPoint("drag_exp_3", "Celestial Eyrie Obelisk", "Obelisk", 27.5f, 41.0f, null, "Imperial Dragon / Glacial Dragon", "Floating spire tribute shrine overlooking the Dragontopia skies.", "ASA Only")
+                MapExplorerPoint("drag_exp_1", "Elder Tree Sanctuary & Dragon Horn Shrine", "Helena Note", 32.0f, 52.0f, null, "Silvanor / Zuffin / Qilin", "Colossal hollow-tree sanctuary where survivors begin their Dragonrider's Bond and craft Alchemy potions.", "ASA Only"),
+                MapExplorerPoint("drag_exp_2", "Ashbloom Caldera Cavern", "Artifact Cave", 74.0f, 32.0f, "Artifact of the Dragon Lord", "Khoron / Gargantar / Pyraxus", "Volatile lava cave running beneath Ashbloom Peaks; guarded by Stone Army elites.", "ASA Only"),
+                MapExplorerPoint("drag_exp_3", "Runic Watchtower Relay Network", "Obelisk", 44.0f, 30.0f, null, "Lumina / Umbra / Vitryon", "Ancient skyworld towers that weave flight wind-currents and revive bonded dragons via Dragon Horn.", "ASA Only"),
+                MapExplorerPoint("drag_exp_4", "Elemental Sanctum (Drathorak Arena)", "Tek Terminal", 50.0f, 48.0f, "Dragon-God Drathorak Trophy", "Umbra + Lumina + Gargantar + Airship", "Apex floating sanctum unlocked after igniting Runic Watchtowers to challenge the Dragon-God Drathorak.", "ASA Only")
             )
             else -> null
         }
@@ -307,10 +309,12 @@ object OfficialMapDataCatalog {
                 MapRegionZone("li_reg_3", "Shoola Desert", 76.0f, 24.0f, "34°C - 48°C", "High Heat", "Arid Mesa & Oasis", "Southwestern desert packed with Wyvern nests, Oil Wells & Mantis.", 0xFFD87D2A)
             )
             "dragontopia" -> listOf(
-                MapRegionZone("drag_reg_1", "Celestial Apex Spire", 25.0f, 42.0f, "5°C - 14°C", "Extreme Hazard", "Floating Island Sanctuary & Element Cloud", "Home to Imperial Celestial Dragons gliding through element-charged air.", 0xFF7E57C2, "ASA Only"),
-                MapRegionZone("drag_reg_2", "Inferno Roost Ridge", 65.5f, 32.0f, "45°C - 60°C", "Lethal Threat", "Active Magma Chimneys & Dragon Caldera", "Ridge Fire Dragons defending volcanic nests and molten metal deposits.", 0xFFFF5722, "ASA Only"),
-                MapRegionZone("drag_reg_3", "Sylvan Redwood Glade", 52.0f, 68.0f, "16°C - 22°C", "Moderate Threat", "Enchanted Dragon Canopy", "Forest Drakes and Pygmy Dragons roaming massive hollow branches.", 0xFF43A047, "ASA Only"),
-                MapRegionZone("drag_reg_4", "Nether Abyssal Rift", 82.0f, 48.0f, "8°C - 15°C", "Extreme Ambush", "Deep Subterranean Void Trench", "Pitch black depths where Nether Shadow Drakes cloak and hunt.", 0xFF37474F, "ASA Only")
+                MapRegionZone("drag_reg_1", "Elder Tree Wilds", 32.0f, 52.0f, "16°C - 24°C", "Starter / Moderate", "Blue-Veined Canopy & Emerald Cliffs", "Glowing blue-veined canopy framing a colossal hollow-tree dragon sanctuary; home to Silvanor, Zuffin, and Qilin.", 0xFF2E7D32, "ASA Only"),
+                MapRegionZone("drag_reg_2", "Stormspire Crags", 45.0f, 28.0f, "10°C - 18°C", "High Threat", "Black-Stone Crags & Amber Groves", "Jagged obsidian cliffs, crackling golden crystals, and weathered highland castles ruled by Vitryon and Khoron.", 0xFFFFB300, "ASA Only"),
+                MapRegionZone("drag_reg_3", "Scarlet Frostlands", 20.0f, 36.0f, "-24°C - -4°C", "Extreme Cold", "Crimson Flora & Blue Ice Spires", "Freezing snowfields contrasting vivid crimson foliage against deep glacial chasms hunted by Nanuqo.", 0xFF00ACC1, "ASA Only"),
+                MapRegionZone("drag_reg_4", "Ashbloom Peaks", 72.0f, 34.0f, "42°C - 58°C", "Lethal Heat", "Volcanic Caldera & Scarlet Crystals", "Ash-white volcanic slopes split by molten lava rivers converging on a smoldering caldera ruled by Pyraxus.", 0xFFFF5722, "ASA Only"),
+                MapRegionZone("drag_reg_5", "Elemental Sanctum", 50.0f, 48.0f, "12°C - 36°C", "Extreme Boss Hazard", "Corrupted Skyworld Apex Heart", "Apex floating citadel triggering periodic Energy Shutdowns; Stone Army base, Umbra/Lumina/Xeranox airspace & Drathorak arena.", 0xFF7E57C2, "ASA Only"),
+                MapRegionZone("drag_reg_6", "Golden Isles & Skyways", 78.0f, 68.0f, "18°C - 26°C", "High Threat", "Temporary Floating Treasure Isles", "Shifting golden islands rich in gilded resources, rare dragon egg nests, and Runic wind-current lanes.", 0xFFFFD54F, "ASA Only")
             )
             else -> null
         }
@@ -332,7 +336,7 @@ object OfficialMapDataCatalog {
             "crystal_isles" -> ArkMapTelemetry("crystal_isles", "150 km²", "Official Free DLC", "ASA Upcoming (ASE Active)", 0, 3, 3, "Crystal Wyvern Queen", "Three passive-tame Crystal Wyvern variants, Floating Isles & Eldritch Element Nodes.")
             "fjordur" -> ArkMapTelemetry("fjordur", "140 km²", "Official Free DLC", "ASA Realm (ASE Active)", 200, 7, 3, "Beyla, Hati/Skoll, Steinbjorn, Fenrisulfr", "Multi-realm Norse expansion (Midgard, Asgard, Jotunheim, Vanaheim) with Desmodus & Andrew.")
             "lost_island" -> ArkMapTelemetry("lost_island", "150 km²", "Official Free DLC", "ASA Realm (ASE Active)", 0, 4, 3, "Dinopithecus King", "Ancient jungles & snow peaks introducing Sinomacrops glider pets & Amargasaurus.")
-            "dragontopia" -> ArkMapTelemetry("dragontopia", "110 km²", "N/A (ASA Official DLC)", "ASA Official DLC Expansion", 36, 4, 3, "Elder Dragon Sovereign", "Official ASA Dragon sanctuary expansion featuring Imperial, Ridge, Nether Shadow, Forest & Frost Dragons.")
+            "dragontopia" -> ArkMapTelemetry("dragontopia", "110+ km² (Skyworld)", "N/A (ASA Official DLC)", "ASA Official Skyworld Expansion", 36, 5, 6, "Drathorak (Dragon-God Arena), Stone Army Citadels", "Official ASA expansion adding 12 mythical dragons with Dragonrider's Bond skill trees, Dragon Horn, pilotable Sloop/Brigantine Airships with Alchemy Cannons, Potion Stations, Runic Watchtowers, Golden Isles & Sanctum Energy Shutdowns.")
             else -> null
         }
     }

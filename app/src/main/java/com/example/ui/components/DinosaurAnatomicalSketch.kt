@@ -1042,6 +1042,7 @@ private fun legacyUnusedFamilySketch(creature: CreatureEntity): Int? {
         id.contains("horse") || name.contains("horse") ||
         id.contains("marnii") || name.contains("marnii") ||
         id.contains("equus") || name.contains("equus") ||
+        id.contains("qilin") || name.contains("qilin") ||
         id.contains("pegasus") || name.contains("pegasus") ||
         id.contains("saber") || name.contains("saber") ||
         id.contains("direwolf") || name.contains("direwolf") ||
@@ -1071,6 +1072,17 @@ private fun legacyUnusedFamilySketch(creature: CreatureEntity): Int? {
         id.contains("hydrodrake") || name.contains("hydrodrake") ||
         id.contains("serpent") || name.contains("serpent") ||
         id.contains("glaucus") || name.contains("glaucus") ||
+        id.contains("umbra") || name.contains("umbra") ||
+        id.contains("lumina") || name.contains("lumina") ||
+        id.contains("gargantar") || name.contains("gargantar") ||
+        id.contains("xeranox") || name.contains("xeranox") ||
+        id.contains("khoron") || name.contains("khoron") ||
+        id.contains("zuffin") || name.contains("zuffin") ||
+        id.contains("silvanor") || name.contains("silvanor") ||
+        id.contains("vitryon") || name.contains("vitryon") ||
+        id.contains("nanuqo") || name.contains("nanuqo") ||
+        id.contains("pyraxus") || name.contains("pyraxus") ||
+        id.contains("drathorak") || name.contains("drathorak") ||
         id.contains("managarmr") || name.contains("managarmr") ->
             R.drawable.img_dossier_rockdrake
 

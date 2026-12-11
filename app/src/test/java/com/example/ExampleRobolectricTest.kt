@@ -900,11 +900,15 @@ class ExampleRobolectricTest {
         val glaucus = creatures.firstOrNull { it.id == "moro_draconis_glaucus" }
         assertNotNull("Draconis Glaucus must be present", glaucus)
 
-        // 4. Dragontopia & Tides of Fortune
-        val pygmy = creatures.firstOrNull { it.id == "dragontopia_pygmy_dragon" }
-        assertNotNull("Pygmy Dragon must be present", pygmy)
-        val imperial = creatures.firstOrNull { it.id == "dragontopia_imperial_dragon" }
-        assertNotNull("Imperial Dragon must be present", imperial)
+        // 4. Dragontopia Official ASA Skyworld DLC & Tides of Fortune
+        val umbra = creatures.firstOrNull { it.id == "dragontopia_umbra" }
+        assertNotNull("Dragontopia Umbra must be present", umbra)
+        val lumina = creatures.firstOrNull { it.id == "dragontopia_lumina" }
+        assertNotNull("Dragontopia Lumina must be present", lumina)
+        val qilin = creatures.firstOrNull { it.id == "dragontopia_qilin" }
+        assertNotNull("Dragontopia Qilin must be present", qilin)
+        val drathorak = creatures.firstOrNull { it.id == "dragontopia_drathorak" }
+        assertNotNull("Dragontopia Drathorak boss must be present", drathorak)
         val corsair = creatures.firstOrNull { it.id == "tides_corsair_megalodon" }
         assertNotNull("Dread Corsair Megalodon must be present", corsair)
         val seaSerpent = creatures.firstOrNull { it.id == "tides_sea_serpent" }
@@ -2075,15 +2079,26 @@ class ExampleRobolectricTest {
     @Test
     fun `testDragontopiaCreaturesAndDossiers`() {
         val dragontopiaCreatures = com.example.data.ASANewCreaturesAndModsData.getDragontopiaCreatures()
-        assertTrue("Must have at least 6 Dragontopia creatures", dragontopiaCreatures.size >= 6)
+        assertEquals("Must include all 12 official Dragontopia dragons", 12, dragontopiaCreatures.size)
 
+        val expectedIds = listOf(
+            "dragontopia_umbra",
+            "dragontopia_lumina",
+            "dragontopia_gargantar",
+            "dragontopia_xeranox",
+            "dragontopia_khoron",
+            "dragontopia_zuffin",
+            "dragontopia_silvanor",
+            "dragontopia_vitryon",
+            "dragontopia_nanuqo",
+            "dragontopia_pyraxus",
+            "dragontopia_qilin",
+            "dragontopia_drathorak"
+        )
         val creatureIds = dragontopiaCreatures.map { it.id }
-        assertTrue("Must contain Pygmy Dragon", creatureIds.contains("dragontopia_pygmy_dragon"))
-        assertTrue("Must contain Imperial Dragon", creatureIds.contains("dragontopia_imperial_dragon"))
-        assertTrue("Must contain Ridge Fire Dragon", creatureIds.contains("dragontopia_ridge_dragon"))
-        assertTrue("Must contain Nether Shadow Drake", creatureIds.contains("dragontopia_nether_drake"))
-        assertTrue("Must contain Forest Drake", creatureIds.contains("dragontopia_forest_drake"))
-        assertTrue("Must contain Glacial Frost Dragon", creatureIds.contains("dragontopia_glacial_dragon"))
+        expectedIds.forEach { expectedId ->
+            assertTrue("Must contain official Dragontopia creature '$expectedId'", creatureIds.contains(expectedId))
+        }
 
         dragontopiaCreatures.forEach { dragon ->
             assertFalse("Official DLC Dragon '${dragon.name}' must have isModded == false", dragon.isModded)
@@ -2106,22 +2121,27 @@ class ExampleRobolectricTest {
         assertTrue("Must contain REGIONS layer", layers.contains(com.example.data.ArkDataMapLayer.REGIONS))
         assertTrue("Must contain WAYPOINTS layer", layers.contains(com.example.data.ArkDataMapLayer.WAYPOINTS))
 
-        // Dragontopia Region Zones
+        // Dragontopia 5 Official Biomes + Golden Isles
         val dragRegions = com.example.data.MapDataCatalog.getRegionZonesForMap("dragontopia")
-        assertTrue("Dragontopia must have region zones", dragRegions.isNotEmpty())
-        assertTrue("Must have Celestial Apex Spire", dragRegions.any { it.name.contains("Celestial") })
-        assertTrue("Must have Inferno Roost Ridge", dragRegions.any { it.name.contains("Inferno") })
+        assertTrue("Dragontopia must have region zones", dragRegions.size >= 5)
+        assertTrue("Must have Elder Tree Wilds", dragRegions.any { it.name.contains("Elder Tree Wilds") })
+        assertTrue("Must have Stormspire Crags", dragRegions.any { it.name.contains("Stormspire Crags") })
+        assertTrue("Must have Scarlet Frostlands", dragRegions.any { it.name.contains("Scarlet Frostlands") })
+        assertTrue("Must have Ashbloom Peaks", dragRegions.any { it.name.contains("Ashbloom Peaks") })
+        assertTrue("Must have Elemental Sanctum", dragRegions.any { it.name.contains("Elemental Sanctum") })
 
         // Dragontopia Resources
         val dragResources = com.example.data.MapDataCatalog.getResourcePointsForMap("dragontopia")
         assertTrue("Dragontopia must have resources", dragResources.isNotEmpty())
         assertTrue("Must contain Obsidian deposit", dragResources.any { it.resourceType == "Obsidian" })
         assertTrue("Must contain Element deposit", dragResources.any { it.resourceType == "Element" })
+        assertTrue("Must contain Crystal deposit", dragResources.any { it.resourceType == "Crystal" })
 
-        // Dragontopia Explorer Points
+        // Dragontopia Explorer Points (Sanctuary, Artifact Cave, Runic Watchtowers, Drathorak Arena)
         val dragExplorer = com.example.data.MapDataCatalog.getExplorerPointsForMap("dragontopia")
         assertTrue("Dragontopia must have explorer points", dragExplorer.isNotEmpty())
         assertTrue("Must contain Artifact Cave", dragExplorer.any { it.category == "Artifact Cave" })
+        assertTrue("Must contain Drathorak Tek Terminal", dragExplorer.any { it.category == "Tek Terminal" && it.title.contains("Drathorak") })
     }
 
     @Test
@@ -2144,8 +2164,11 @@ class ExampleRobolectricTest {
         val astraeosShark = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("megalodon", "astraeos", "Carnivore", "Megalodon")
         assertTrue("Megalodon on Astraeos must spawn in marine zones", astraeosShark.all { it.biome.contains("Atoll") || it.biome.contains("Sea") })
 
-        val dragontopiaFrost = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("dragontopia_glacial_dragon", "dragontopia", "Carnivore", "Glacial Frost Dragon")
-        assertTrue("Glacial Frost Dragon must spawn in Permafrost Pinnacles", dragontopiaFrost.any { it.regionName.contains("Permafrost") })
+        val dragontopiaFrost = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("dragontopia_nanuqo", "dragontopia", "Carnivore", "Nanuqo")
+        assertTrue("Nanuqo must spawn in Scarlet Frostlands", dragontopiaFrost.any { it.biome.contains("Scarlet Frostlands") })
+
+        val dragontopiaVolcanic = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("dragontopia_pyraxus", "dragontopia", "Carnivore", "Pyraxus")
+        assertTrue("Pyraxus must spawn in Ashbloom Peaks", dragontopiaVolcanic.any { it.biome.contains("Ashbloom Peaks") })
 
         val svartalfheimFlyer = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("argentavis", "svartalfheim", "Carnivore", "Argentavis")
         assertTrue("No-flyer Svartalfheim must return no flyer spawns", svartalfheimFlyer.isEmpty())

@@ -51,4 +51,7 @@ interface CreatureDao {
 
     @Query("DELETE FROM creatures WHERE isModded = 1 AND modName = :modName")
     suspend fun deleteModdedByModName(modName: String)
+
+    @Query("DELETE FROM creatures WHERE id IN (:ids)")
+    suspend fun deleteCreaturesByIds(ids: List<String>)
 }

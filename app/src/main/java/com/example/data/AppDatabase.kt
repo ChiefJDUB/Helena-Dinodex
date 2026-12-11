@@ -118,6 +118,23 @@ abstract class AppDatabase : RoomDatabase() {
                             if (existingById.isEmpty()) {
                                 populateInitialData(database)
                             } else {
+                                val obsoleteDragontopiaIds = listOf(
+                                    "dragontopia_pygmy_dragon",
+                                    "dragontopia_imperial_dragon",
+                                    "dragontopia_ridge_dragon",
+                                    "dragontopia_nether_drake",
+                                    "dragontopia_forest_drake",
+                                    "dragontopia_glacial_dragon",
+                                    "gargantar"
+                                )
+                                val legacyMatches = obsoleteDragontopiaIds.filter { id ->
+                                    val exist = existingById[id]
+                                    exist != null && exist.iconKey != "creator_verified_dossier" && exist.iconKey != "custom_dossier"
+                                }
+                                if (legacyMatches.isNotEmpty()) {
+                                    database.creatureDao().deleteCreaturesByIds(legacyMatches)
+                                }
+
                                 val missingOrUpdated = initial.filter { candidate ->
                                     val exist = existingById[candidate.id]
                                     when {
@@ -126,7 +143,8 @@ abstract class AppDatabase : RoomDatabase() {
                                         candidate.isBlankDossier() && !exist.isBlankDossier() -> false
                                         else -> exist.dossierUrl != candidate.dossierUrl ||
                                             exist.spawnCommand != candidate.spawnCommand ||
-                                            exist.specialAbilities != candidate.specialAbilities
+                                            exist.specialAbilities != candidate.specialAbilities ||
+                                            exist.wildNotes != candidate.wildNotes
                                     }
                                 }.map { candidate ->
                                     val exist = existingById[candidate.id]
