@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -304,15 +306,29 @@ fun SpawnRegionDetailCard(
 @Composable
 fun ResourcePointDetailCard(
     resource: MapResourcePoint?,
-    onCopyCoords: (String) -> Unit
+    onCopyCoords: (String) -> Unit,
+    onCopyTeleport: ((String) -> Unit)? = null
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("resource_detail_card"),
         colors = CardDefaults.cardColors(containerColor = ParchmentTan.copy(alpha = 0.92f)),
         shape = RoundedCornerShape(8.dp),
         border = CardDefaults.outlinedCardBorder().copy(brush = SolidColor(InkBrown.copy(alpha = 0.4f)))
     ) {
         if (resource != null) {
+            val badgeEmoji = when (resource.resourceType) {
+                "Metal" -> "⛏"
+                "Obsidian" -> "◆"
+                "Polymer" -> "🧪"
+                "Crystal" -> "✦"
+                "Oil" -> "💧"
+                "Silica Pearls" -> "⚪"
+                "Beaver Dam" -> "🪵"
+                "Element" -> "⚡"
+                else -> "•"
+            }
             Column(modifier = Modifier.padding(12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -338,10 +354,10 @@ fun ResourcePointDetailCard(
                     Box(
                         modifier = Modifier
                             .background(Color(resource.primaryColorHex), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                            .padding(horizontal = 7.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = resource.resourceType.uppercase(),
+                            text = "$badgeEmoji ${resource.resourceType.uppercase()}",
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             fontSize = 8.sp,
@@ -370,17 +386,50 @@ fun ResourcePointDetailCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
                 ) {
+                    if (onCopyTeleport != null) {
+                        OutlinedButton(
+                            onClick = {
+                                val cmd = "cheat SetPlayerPos %.0f %.0f 15000".format(
+                                    (resource.longitude - 50f) * 8000f,
+                                    (resource.latitude - 50f) * 8000f
+                                )
+                                onCopyTeleport(cmd)
+                            },
+                            shape = RoundedCornerShape(4.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 40.dp)
+                                .testTag("copy_resource_teleport_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Explore,
+                                contentDescription = "Copy Teleport Command",
+                                modifier = Modifier.size(12.dp),
+                                tint = InkBrown
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "COPY TP",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 9.sp,
+                                color = InkBrown
+                            )
+                        }
+                    }
                     OutlinedButton(
                         onClick = { onCopyCoords("Lat %.1f Lon %.1f".format(resource.latitude, resource.longitude)) },
                         shape = RoundedCornerShape(4.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        modifier = Modifier.height(34.dp)
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 40.dp)
+                            .testTag("copy_resource_gps_button")
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
-                            contentDescription = null,
+                            contentDescription = "Copy GPS Coordinates",
                             modifier = Modifier.size(12.dp),
                             tint = InkBrown
                         )

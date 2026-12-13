@@ -12,25 +12,43 @@ object OfficialMapDataCatalog {
         return when (mapId) {
             "the_island" -> listOf(
                 MapResourcePoint("isl_res_1", "Grand Peak & Volcano Metal Veins", "Metal", 42.5f, 36.8f, "Rich Pure Veins", "Pair Ankylo with Argentavis carry; dense pure iron clusters ring the rim.", 0xFFC0C0C0),
-                MapResourcePoint("isl_res_2", "Volcano Caldera Obsidian", "Obsidian", 43.1f, 39.2f, "Abundant Solid Obsidian", "Watch caldera magma pools in ASA; harvest obsidian for polymer.", 0xFF37474F),
+                MapResourcePoint("isl_res_8", "Frozen Tooth Metal Ridges", "Metal", 34.4f, 56.2f, "High-Yield Pure Metal", "Abundant pure metal outcrops circling the central slope below the crystal crown.", 0xFFC0C0C0),
+                MapResourcePoint("isl_res_9", "Far's Peak Summit Metal", "Metal", 33.6f, 84.5f, "Rich Mountain Iron", "Dense northeastern mountain veins ideal for Argentavis + Ankylo mining runs.", 0xFFC0C0C0),
+                MapResourcePoint("isl_res_10", "Redwood Mountain Iron Deposits", "Metal", 57.8f, 41.2f, "Central Forest Ore", "Mid-map metal ridge overlooking the Redwoods; watch for Thylacoleos on nearby trunks.", 0xFFC0C0C0),
+                MapResourcePoint("isl_res_11", "Herbivore Island Metal Sanctuary", "Metal", 85.0f, 82.5f, "Starter Safe Metal", "Safe, carnivore-free southeastern island with starter pure metal boulders.", 0xFFC0C0C0),
+                MapResourcePoint("isl_res_2", "Volcano Caldera Obsidian", "Obsidian", 43.1f, 39.2f, "Abundant Solid Obsidian", "Watch caldera magma pools in ASA; harvest obsidian for Fabricator polymer.", 0xFF5C6BC0),
+                MapResourcePoint("isl_res_12", "Frozen Tooth Obsidian Rim", "Obsidian", 36.5f, 58.6f, "Dense Black Glass", "Concentrated obsidian boulders just below Frozen Tooth's crystal spires.", 0xFF5C6BC0),
+                MapResourcePoint("isl_res_13", "Far's Peak Obsidian Slopes", "Obsidian", 34.8f, 83.2f, "High-Altitude Obsidian", "Mine rich obsidian beside pure metal veins on Far's Peak upper ledges.", 0xFF5C6BC0),
+                MapResourcePoint("isl_res_14", "Whitesky Peak North Obsidian", "Obsidian", 27.4f, 24.8f, "Glacial Ridge Obsidian", "Bring Fur Armor and an Ankylo to harvest steep obsidian ridges.", 0xFF5C6BC0),
+                MapResourcePoint("isl_res_15", "Northwest Iceberg Kairuku Colony", "Polymer", 11.8f, 22.0f, "Abundant Organic Polymer", "Best ASA Island Organic Polymer farm: harvest Kairuku penguins with Pelagornis or wooden club.", 0xFF00897B),
+                MapResourcePoint("isl_res_16", "Whitesky Glacier Penguin Floes", "Polymer", 20.5f, 19.5f, "High-Yield Organic Polymer", "Dense Kairuku packs along icy western shelves near Blue Obelisk waters.", 0xFF00897B),
+                MapResourcePoint("isl_res_17", "Redwood & Swamp Hesperornis Pools", "Polymer", 61.5f, 42.5f, "Hesperornis Organic Polymer", "Wild ducks along interior ponds yield early Organic Polymer without freezing gear.", 0xFF00897B),
                 MapResourcePoint("isl_res_3", "Frozen Tooth Crystal Spires", "Crystal", 35.2f, 57.6f, "Massive Pure Clusters", "Essential for spyglasses, cryofridges, and greenhouse fabrication.", 0xFF80DEEA),
                 MapResourcePoint("isl_res_4", "Northern Iceberg Oil Rocks", "Oil", 11.2f, 21.5f, "Subsea & Ice Sheet Oil", "Smash surface oil nodes on ice floes or dive along northern shelves.", 0xFF2E3440),
-                MapResourcePoint("isl_res_5", "Hidden Lake Beaver Dams", "Beaver Dam", 22.4f, 68.3f, "Cementing Paste & Pearls", "Clear dams completely so Castoroides rebuild fresh paste caches.", 0xFF8D6E63),
+                MapResourcePoint("isl_res_5", "Hidden Lake Beaver Dams", "Beaver Dam", 22.4f, 68.3f, "Cementing Paste & Pearls", "Clear dams completely so Castoroides rebuild fresh paste caches for Hard Polymer.", 0xFF8D6E63),
                 MapResourcePoint("isl_res_6", "Southern Islets Silica Beds", "Silica Pearls", 83.0f, 40.0f, "Shallow & Trench Clams", "Gather safely in shallow southern coves or deep western pearl caves.", 0xFFE0E0E0),
                 MapResourcePoint("isl_res_7", "Blue Obelisk & Tek Cave Shards", "Element", 25.5f, 25.6f, "Overseer Boss Tribute", "Element on The Island is earned by defeating Broodmother, Megapithecus & Dragon.", 0xFF9C27B0)
             )
             "scorched_earth" -> listOf(
                 MapResourcePoint("se_res_1", "World's Scar Wyvern Trench", "Element", 64.0f, 21.0f, "Boss & Sulfur Rich", "Defeat the Manticore for Element; trench walls hold raw sulfur and crystal.", 0xFF9C27B0),
                 MapResourcePoint("se_res_2", "Mountains of Sorrow Metal", "Metal", 48.0f, 62.0f, "Rich Red-Rock Metal", "Use Wind Turbines near mountain peaks; avoid Rock Elemental ambushes.", 0xFFC0C0C0),
+                MapResourcePoint("se_res_8", "Northern Badlands Metal Ridges", "Metal", 29.5f, 42.0f, "Dense Canyon Iron", "High concentration of pure metal veins across rocky northern canyon ledges.", 0xFFC0C0C0),
+                MapResourcePoint("se_res_9", "Southern Canyon Metal Peaks", "Metal", 74.0f, 58.0f, "High-Yield Plateau Ore", "Accessible basalt metal spires overlooking the southern oasis basin.", 0xFFC0C0C0),
+                MapResourcePoint("se_res_10", "World's Scar Rim Iron Veins", "Metal", 58.0f, 22.0f, "Cliffside Pure Metal", "Rich metal nodes lining the western rim above the Wyvern trench.", 0xFFC0C0C0),
                 MapResourcePoint("se_res_3", "Central Canyon Oil Seeps", "Oil", 73.0f, 35.0f, "Natural Petroleum Veins", "Place automated Oil Pumps on glowing black ground seeps.", 0xFF2E3440),
-                MapResourcePoint("se_res_4", "Northern Badlands Obsidian", "Obsidian", 31.0f, 45.0f, "Black Glass Ridges", "Abundant obsidian scattered along basalt mesas and canyon rims.", 0xFF37474F),
+                MapResourcePoint("se_res_4", "Northern Badlands Obsidian", "Obsidian", 31.0f, 45.0f, "Black Glass Ridges", "Abundant obsidian scattered along basalt mesas and canyon rims.", 0xFF5C6BC0),
+                MapResourcePoint("se_res_11", "Red Obelisk Basalt Obsidian", "Obsidian", 74.5f, 76.5f, "Dense Desert Obsidian", "Easy-access obsidian outcrops encircling the southeastern desert mesas.", 0xFF5C6BC0),
+                MapResourcePoint("se_res_12", "Southern Badlands Obsidian Crags", "Obsidian", 77.0f, 44.0f, "Rich Volcanic Glass", "Pairs closely with metal cliffs for desert Fabricator polymer crafting.", 0xFF5C6BC0),
+                MapResourcePoint("se_res_13", "The Great Dunes Mantis Grounds", "Polymer", 26.0f, 22.0f, "Top Organic Polymer Farm", "Harvest wild Mantises with a Chainsaw, Direbear, or Pelagornis for massive Organic Polymer.", 0xFF00897B),
+                MapResourcePoint("se_res_14", "High Desert Mantis Dunes", "Polymer", 68.0f, 82.0f, "Abundant Mantis Swarms", "Steady Mantis spawns along eastern sand dunes; watch for Deathworms.", 0xFF00897B),
+                MapResourcePoint("se_res_15", "Green Obelisk Dune Rim Mantis", "Polymer", 55.0f, 74.0f, "Fast Organic Polymer Run", "Open desert fringes with frequent Mantis, Vulture, and Oil Jug Bug spawns.", 0xFF00897B),
                 MapResourcePoint("se_res_5", "Eastern Salt Flats Crystal & Salt", "Crystal", 60.0f, 78.0f, "Preserving Salt & Crystal", "Raw salt spoils slow down wyvern milk decay when combined with sulfur.", 0xFF80DEEA),
                 MapResourcePoint("se_res_6", "Badlands Silica Riverbed", "Silica Pearls", 55.2f, 45.8f, "Dry Oasis Clam Pockets", "Silica pearls line shallow oasis ponds inside the central canyon.", 0xFFE0E0E0),
                 MapResourcePoint("se_res_7", "Central Canyon Beaver Dams (ASA)", "Beaver Dam", 53.5f, 48.0f, "Oasis Castoroides (ASA)", "Bob's Tall Tales OASIS & canyon springs feature upgraded water hubs.", 0xFF8D6E63, "ASA Only")
             )
             "the_center" -> listOf(
                 MapResourcePoint("tc_res_1", "Floating Island Underbelly", "Crystal", 39.0f, 54.0f, "Zero-G Crystal Spires", "Monumental sky island cavern loaded with crystal & metal overhangs.", 0xFF80DEEA),
-                MapResourcePoint("tc_res_2", "Half-Burnt Lava Island Obsidian", "Obsidian", 15.0f, 60.0f, "Volcanic Glass Fields", "Massive obsidian fields next to basalt iron formations; bring flyers.", 0xFF37474F),
+                MapResourcePoint("tc_res_2", "Half-Burnt Lava Island Obsidian", "Obsidian", 15.0f, 60.0f, "Volcanic Glass Fields", "Massive obsidian fields next to basalt iron formations; bring flyers.", 0xFF5C6BC0),
                 MapResourcePoint("tc_res_3", "Jungle Mid & Blue Obelisk Metal", "Metal", 52.0f, 44.0f, "Dense Surface Ore", "Accessible early-game iron nodes bordering ruins and waterfalls.", 0xFFC0C0C0),
                 MapResourcePoint("tc_res_4", "Deep Ocean Trench Oil Veins", "Oil", 68.0f, 82.0f, "Abyssal Seabed Seeps", "Huge subsea trench oil nodes guarded by Shasta, Tusoteuthis & Mosas.", 0xFF2E3440),
                 MapResourcePoint("tc_res_5", "Jungle North & South Beaver Dams", "Beaver Dam", 36.2f, 63.4f, "Giant Dam Ponds", "High cluster of dams around inland redwood and jungle ponds.", 0xFF8D6E63),
@@ -41,14 +59,30 @@ object OfficialMapDataCatalog {
                 MapResourcePoint("ab_res_1", "The Grave of the Lost Element Falls", "Element", 82.0f, 48.0f, "Liquid Element & Ore", "Craft Element directly at Charge Nodes in the irradiated Red Zone.", 0xFFD500F9),
                 MapResourcePoint("ab_res_2", "Portal & Fertile River Pearls", "Silica Pearls", 31.0f, 64.0f, "Freshwater Clam Beds", "Abundant Silica Pearls in Green Zone streams guarded by Spinos.", 0xFFE0E0E0),
                 MapResourcePoint("ab_res_3", "Luminous Marsh Blue & Green Gems", "Crystal", 52.0f, 67.0f, "Crystalline Gem Clusters", "Blue & Green Gems double as Crystal substitutes for Hazard & Climbing Picks.", 0xFF00B0FF),
-                MapResourcePoint("ab_res_4", "Blue Zone Pure Metal Veins", "Metal", 46.5f, 58.2f, "Glowing Iron Seams", "Ankylo + Crab duo clears tons of glowing blue-flecked metal nodes.", 0xFFC0C0C0),
-                MapResourcePoint("ab_res_5", "Northwest Surface Obsidian", "Obsidian", 18.0f, 22.0f, "Night-Only Surface Slabs", "Surface craters contain obsidian & high-tier drops; flee before 05:30!", 0xFF37474F),
+                MapResourcePoint("ab_res_4", "Blue Zone Pure Metal Veins", "Metal", 46.5f, 58.2f, "Glowing Iron Seams", "Best ASA Aberration metal run: Ankylo + Karkinos duo clears glowing blue-flecked veins.", 0xFFC0C0C0),
+                MapResourcePoint("ab_res_7", "Fertile-to-Blue Cliffside Metal", "Metal", 42.0f, 44.0f, "Accessible Iron Ridges", "Safe transition shelf rich in metal boulders before deep Nameless territory.", 0xFFC0C0C0),
+                MapResourcePoint("ab_res_8", "Red Zone Radiation Slope Metal", "Metal", 74.0f, 54.0f, "Dense Heavy Iron", "Pure metal clusters surrounding upper radiation walkways; Hazard Suit required.", 0xFFC0C0C0),
+                MapResourcePoint("ab_res_5", "Northwest Surface Obsidian", "Obsidian", 18.0f, 22.0f, "Night-Only Surface Slabs", "Surface craters contain dense obsidian & high-tier drops; flee before 05:30!", 0xFF5C6BC0),
+                MapResourcePoint("ab_res_9", "Northeast Surface Obsidian Crater", "Obsidian", 22.0f, 78.0f, "High-Yield Night Obsidian", "Rich surface obsidian outcrops reachable via Rock Drake or Yi Ling glide; exit before dawn.", 0xFF5C6BC0),
+                MapResourcePoint("ab_res_10", "Southwest Surface Obsidian Basin", "Obsidian", 72.0f, 20.0f, "Night Surface Glass", "Western surface flats rich in obsidian & surface beacons during 90% night cycles.", 0xFF5C6BC0),
+                MapResourcePoint("ab_res_11", "Luminous Marsh Karkinos Basin", "Polymer", 50.5f, 56.0f, "Top Organic Polymer Farm", "Chainsaw or Moschops wild Karkinos crabs in Blue Zone pools for massive Organic Polymer.", 0xFF00897B),
+                MapResourcePoint("ab_res_12", "Fertile River Karkinos Shallows", "Polymer", 36.0f, 52.0f, "Early Organic Polymer", "Hunt giant river Karkinos along Green Zone streams with a Spino or Chainsaw.", 0xFF00897B),
+                MapResourcePoint("ab_res_13", "Upper Surface Tunnel Crab Edge", "Polymer", 33.0f, 28.0f, "Cave & River Polymer", "Consistent Karkinos & Trilobite spawns guarding subterranean river crossings.", 0xFF00897B),
                 MapResourcePoint("ab_res_6", "Subterranean Trilobite & Oil Rocks", "Oil", 41.0f, 61.0f, "Gas Balls & Red Zone Drops", "Harvest Trilobites in rivers or tame Dung Beetles for steady oil.", 0xFF2E3440)
             )
             "extinction" -> listOf(
                 MapResourcePoint("ext_res_1", "Forbidden Zone Element Veins", "Element", 55.0f, 60.0f, "Dynamic Vein Waves", "Defend 10k-50k HP Element veins against Corrupted Wyverns & Reapers.", 0xFFE91E63),
-                MapResourcePoint("ext_res_2", "Sanctuary City Lamp Posts & Scrap", "Metal", 48.0f, 50.0f, "Element Dust, Electronics & Metal", "Harvest benches/lamps with Doedicurus/Stryder or hunt Enforcers & Tek Dinos.", 0xFFC0C0C0),
-                MapResourcePoint("ext_res_3", "Wasteland Obsidian Crags", "Obsidian", 34.0f, 36.0f, "Corrupted Ash Ridges", "Concentrated obsidian boulders just outside the Snow & Desert Domes.", 0xFF37474F),
+                MapResourcePoint("ext_res_2", "Sanctuary City Lamp Posts & Scrap", "Metal", 48.0f, 50.0f, "Element Dust, Electronics & Metal", "Harvest benches/lamps with Doedicurus/Ankylo or hunt Enforcers & Tek Dinos for Scrap Metal.", 0xFFC0C0C0),
+                MapResourcePoint("ext_res_7", "Wasteland Crater Scrap & Metal", "Metal", 42.0f, 72.0f, "High-Purity Wasteland Ore", "Dense rich metal boulders along jagged wasteland rims bordering Eastern roads.", 0xFFC0C0C0),
+                MapResourcePoint("ext_res_8", "Desert Dome Perimeter Iron", "Metal", 75.0f, 74.0f, "Rich Red-Rock Metal", "Thick clusters of pure metal nodes around the Desert Proto-ARK outer cliffs.", 0xFFC0C0C0),
+                MapResourcePoint("ext_res_9", "Sunken Forest Tree-Root Iron", "Metal", 16.0f, 22.0f, "Safe Subterranean Metal", "Peaceful non-corrupted iron deposits tucked inside the Sunken Forest.", 0xFFC0C0C0),
+                MapResourcePoint("ext_res_3", "Wasteland Obsidian Crags", "Obsidian", 34.0f, 36.0f, "Corrupted Ash Ridges", "Concentrated obsidian boulders just outside the Snow & Desert Domes.", 0xFF5C6BC0),
+                MapResourcePoint("ext_res_10", "Forbidden Zone North Obsidian", "Obsidian", 22.0f, 52.0f, "Northern Ash Glass", "Dense volcanic-ash obsidian fields near northern orbital drop zones.", 0xFF5C6BC0),
+                MapResourcePoint("ext_res_11", "Southeast Sulfur Trench Obsidian", "Obsidian", 68.0f, 72.0f, "Wasteland Obsidian Ridge", "Plentiful obsidian clusters along sulfur trenches west of the Desert Dome.", 0xFF5C6BC0),
+                MapResourcePoint("ext_res_12", "Wasteland Corrupted Nodule Grounds", "Polymer", 58.0f, 48.0f, "Top Corrupted Polymer Farm", "Corrupted Nodules drop directly as Organic Polymer substitutes—harvest Corrupted Packs with Giga/Mantis!", 0xFF00897B),
+                MapResourcePoint("ext_res_13", "Central Sulfur Corrupted Spawns", "Polymer", 39.0f, 58.0f, "Dense Corrupted Nodules", "High respawn rate of Corrupted Stegos, Trikes, and Wyverns for endless Polymer Nodules.", 0xFF00897B),
+                MapResourcePoint("ext_res_14", "Snow Dome Kairuku & Ice Pools", "Polymer", 23.0f, 35.0f, "Safe Dome Organic Polymer", "Harvest Kairuku penguins inside the Snow Proto-ARK without Corrupted interference.", 0xFF00897B),
+                MapResourcePoint("ext_res_15", "Desert Dome Mantis Dunes", "Polymer", 74.0f, 82.0f, "Desert Mantis Polymer", "Chainsaw wild Mantises patrolling sandy ridges inside the Desert Dome.", 0xFF00897B),
                 MapResourcePoint("ext_res_4", "Sunken Forest Crystal Groves", "Crystal", 15.0f, 20.0f, "Subterranean Pure Crystal", "Crystal nodes and Gacha crystals thrive safely beneath Sanctuary.", 0xFF80DEEA),
                 MapResourcePoint("ext_res_5", "Desert Proto-ARK Sulfurous Oil", "Oil", 76.0f, 78.0f, "Desert Oil & Crystal", "Oil rocks circle the perimeter domes; tame Gasbags for fuel transport.", 0xFF2E3440),
                 MapResourcePoint("ext_res_6", "Sunken Forest Beaver Dams", "Beaver Dam", 18.5f, 24.0f, "Protected Dome Dams", "Castoroides build dams undisturbed inside the tranquil Sunken Forest.", 0xFF8D6E63)
@@ -127,13 +161,13 @@ object OfficialMapDataCatalog {
                 MapResourcePoint("li_res_6", "Crystal Grotto Spires", "Crystal", 38.0f, 34.0f, "Canyon Crystal Caves", "Walk-in caverns filled with harvestable crystal near Sinomacrops jungles.", 0xFF80DEEA)
             )
             "dragontopia" -> listOf(
-                MapResourcePoint("drag_res_1", "Ashbloom Caldera Obsidian & Scarlet Crystal", "Obsidian", 72.0f, 34.0f, "Volcanic Glass & Flame Ore", "Rich obsidian slabs and scarlet crystals flanking molten caldera rivers patrolled by Pyraxus.", 0xFF37474F, "ASA Only"),
-                MapResourcePoint("drag_res_2", "Elemental Sanctum Shutdown Element Veins", "Element", 50.0f, 48.0f, "Sanctum Energy Veins", "Periodic Energy Shutdowns drop purple corruption arcs so survivors can harvest Element veins and raid the Stone Army.", 0xFF9C27B0, "ASA Only"),
-                MapResourcePoint("drag_res_3", "Stormspire Crackling Gold Crystal", "Crystal", 45.0f, 28.0f, "Charged Storm Crystals", "Golden static crystals prized for Vitryon progression, Alchemy Cannons, and Runic airship upgrades.", 0xFF80DEEA, "ASA Only"),
-                MapResourcePoint("drag_res_4", "Stone Army Stronghold Pure Metal", "Metal", 62.0f, 44.0f, "Fortified Sky-Ore", "Dense iron seams along black-stone crags and conquered Stone Army floating outposts.", 0xFFC0C0C0, "ASA Only"),
+                MapResourcePoint("drag_res_1", "Ashbloom Caldera Obsidian & Volcano Alchemy Crystals", "Obsidian", 72.0f, 34.0f, "Volcanic Glass & Volcano Crystals", "Dense obsidian slabs and Volcano Alchemy Crystals along molten caldera rivers—essential for Pyraxus & Drathorak saddles.", 0xFF37474F, "ASA Only"),
+                MapResourcePoint("drag_res_2", "Elemental Sanctum Element & Element Alchemy Crystals", "Element", 50.0f, 48.0f, "Element Alchemy & Energy Veins", "Periodic Sanctum Energy Shutdowns expose raw Element veins and Element Alchemy Crystals required for Drathorak's Smithy saddle.", 0xFF9C27B0, "ASA Only"),
+                MapResourcePoint("drag_res_3", "Stormspire & Biome 6x Alchemy Crystal Clusters", "Crystal", 45.0f, 28.0f, "Electric, Glacier, Jungle, Stone, Volcano & Element", "Harvest all 6 Alchemy Crystal variants across floating biomes for saddles, Alchemy Cannons, Potion Stations, and Watchtower offerings.", 0xFF80DEEA, "ASA Only"),
+                MapResourcePoint("drag_res_4", "High-Altitude Metal Islands & Gold Ingot Veins", "Metal", 62.0f, 44.0f, "Sky-Isle Iron & Gold Ore", "Rich high-altitude metal islands and Stone Army strongholds yielding Metal Ingots and Gold Ingots for dragon saddles & airships.", 0xFFC0C0C0, "ASA Only"),
                 MapResourcePoint("drag_res_5", "Ashbloom Geothermal Oil & Alchemy Tar", "Oil", 68.0f, 54.0f, "Airship & Alchemy Fuel", "Tar and oil pockets fueling Sloop/Brigantine thrusters and Potion Station brews.", 0xFF2E3440, "ASA Only"),
-                MapResourcePoint("drag_res_6", "Elder Tree Hollow Beaver Dams", "Beaver Dam", 33.0f, 56.0f, "Woodland Pastes & Sap", "Castoroides build dams inside emerald sky-springs shaded by Elder Tree Wilds.", 0xFF8D6E63, "ASA Only"),
-                MapResourcePoint("drag_res_7", "Scarlet Frostlands Chasm Silica Pearls", "Silica Pearls", 22.0f, 42.0f, "Glacial Melt Clams", "Sub-zero melt pools within Scarlet Frostlands yield high-purity Silica Pearls.", 0xFFE0E0E0, "ASA Only")
+                MapResourcePoint("drag_res_6", "Elder Tree Hollow Beaver Dams & Dragon Scales", "Beaver Dam", 33.0f, 56.0f, "Woodland Pastes & Sap", "Castoroides dams inside emerald sky-springs alongside Dragon Scales dropped near sky nests.", 0xFF8D6E63, "ASA Only"),
+                MapResourcePoint("drag_res_7", "Scarlet Frostlands Melt & Aquifer Silica Pearls", "Silica Pearls", 22.0f, 42.0f, "Glacial Melt Clams", "High-purity Silica Pearls gathered from Scarlet Frostlands melt pools—key material for Drathorak's Smithy saddle.", 0xFFE0E0E0, "ASA Only")
             )
             else -> null
         }
@@ -219,10 +253,10 @@ object OfficialMapDataCatalog {
                 MapExplorerPoint("li_exp_2", "Caverns of the Dinopithecus King", "Obelisk", 38.2f, 60.4f, null, "Rex / Dinopithecus", "Ancient central ruins where boss tributes open the Dinopithecus King arena.")
             )
             "dragontopia" -> listOf(
-                MapExplorerPoint("drag_exp_1", "Elder Tree Sanctuary & Dragon Horn Shrine", "Helena Note", 32.0f, 52.0f, null, "Silvanor / Zuffin / Qilin", "Colossal hollow-tree sanctuary where survivors begin their Dragonrider's Bond and craft Alchemy potions.", "ASA Only"),
-                MapExplorerPoint("drag_exp_2", "Ashbloom Caldera Cavern", "Artifact Cave", 74.0f, 32.0f, "Artifact of the Dragon Lord", "Khoron / Gargantar / Pyraxus", "Volatile lava cave running beneath Ashbloom Peaks; guarded by Stone Army elites.", "ASA Only"),
-                MapExplorerPoint("drag_exp_3", "Runic Watchtower Relay Network", "Obelisk", 44.0f, 30.0f, null, "Lumina / Umbra / Vitryon", "Ancient skyworld towers that weave flight wind-currents and revive bonded dragons via Dragon Horn.", "ASA Only"),
-                MapExplorerPoint("drag_exp_4", "Elemental Sanctum (Drathorak Arena)", "Tek Terminal", 50.0f, 48.0f, "Dragon-God Drathorak Trophy", "Umbra + Lumina + Gargantar + Airship", "Apex floating sanctum unlocked after igniting Runic Watchtowers to challenge the Dragon-God Drathorak.", "ASA Only")
+                MapExplorerPoint("drag_exp_1", "Elder Tree Sanctuary & Dragon Horn Shrine", "Helena Note", 32.0f, 52.0f, null, "Silvanor / Zuffin / Qilin", "Colossal hollow-tree starter sanctuary where survivors craft Alchemy brews and bond their first dragons; skyworld landmarks use biome cluster navigation rather than fixed island GPS.", "ASA Only"),
+                MapExplorerPoint("drag_exp_2", "Hollow Floating-Island Core & Underside Caves", "Artifact Cave", 74.0f, 32.0f, "Artifact of the Dragon Lord & Scales", "Zuffin / Khoron / Gargantar", "Network of hollow floating-island interiors and cliff-underside caverns guarded by Stone Army elites; rich in Alchemy Crystals and Dragon Scales.", "ASA Only"),
+                MapExplorerPoint("drag_exp_3", "4 Elemental Runic Watchtowers (Jungle, Electric, Icy, Volcanic)", "Obelisk", 44.0f, 30.0f, "Watchtower Offerings (Silvanor / Vitryon / Nanuqo / Pyraxus)", "Lumina / Umbra / Qilin", "Fast-travel skyworld relays linked by cyan wind currents. Claim elemental Offerings to unlock Trials of Courage and revive lost dragons with the Dragon Horn.", "ASA Only"),
+                MapExplorerPoint("drag_exp_4", "Elemental Sanctum Dragon Altar (Drathorak Arena)", "Tek Terminal", 50.0f, 48.0f, "Drathorak Boss & Claim (Gamma→Alpha)", "Umbra + Lumina + Gargantar + Airship", "Rekindle all 4 Runic Watchtowers and offer tributes at the Dragon Altar. Victory grants a difficulty-scaled chance (Gamma→Alpha) to claim a tamed Drathorak!", "ASA Only")
             )
             else -> null
         }
@@ -336,7 +370,7 @@ object OfficialMapDataCatalog {
             "crystal_isles" -> ArkMapTelemetry("crystal_isles", "150 km²", "Official Free DLC", "ASA Upcoming (ASE Active)", 0, 3, 3, "Crystal Wyvern Queen", "Three passive-tame Crystal Wyvern variants, Floating Isles & Eldritch Element Nodes.")
             "fjordur" -> ArkMapTelemetry("fjordur", "140 km²", "Official Free DLC", "ASA Realm (ASE Active)", 200, 7, 3, "Beyla, Hati/Skoll, Steinbjorn, Fenrisulfr", "Multi-realm Norse expansion (Midgard, Asgard, Jotunheim, Vanaheim) with Desmodus & Andrew.")
             "lost_island" -> ArkMapTelemetry("lost_island", "150 km²", "Official Free DLC", "ASA Realm (ASE Active)", 0, 4, 3, "Dinopithecus King", "Ancient jungles & snow peaks introducing Sinomacrops glider pets & Amargasaurus.")
-            "dragontopia" -> ArkMapTelemetry("dragontopia", "110+ km² (Skyworld)", "N/A (ASA Official DLC)", "ASA Official Skyworld Expansion", 36, 5, 6, "Drathorak (Dragon-God Arena), Stone Army Citadels", "Official ASA expansion adding 12 mythical dragons with Dragonrider's Bond skill trees, Dragon Horn, pilotable Sloop/Brigantine Airships with Alchemy Cannons, Potion Stations, Runic Watchtowers, Golden Isles & Sanctum Energy Shutdowns.")
+            "dragontopia" -> ArkMapTelemetry("dragontopia", "110+ km² (Dragontopia_WP)", "N/A (ASA Official DLC)", "ASA Official Skyworld Expansion (v101.8+)", 36, 5, 6, "Drathorak Dragon Altar (Gamma/Beta/Alpha Boss & Claim), Stone Army Citadels", "Official ASA expansion strictly native to Dragontopia_WP. Features 6 Alchemy Crystal variants, Gold Ingots, 4 Elemental Runic Watchtowers (Jungle, Electric, Icy, Volcanic) with cyan wind currents, hollow floating-island & underside caves, Trial of Courage tames, Qilin Rockarrot courses, and Drathorak's post-boss claim & Smithy saddle.")
             else -> null
         }
     }

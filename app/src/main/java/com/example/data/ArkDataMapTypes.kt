@@ -126,4 +126,28 @@ object MapDataCatalog {
             norm.contains("ASE")
         }
     }
+
+    fun filterResources(
+        resources: List<MapResourcePoint>,
+        resourceFilter: String,
+        query: String = ""
+    ): List<MapResourcePoint> {
+        val byType = when {
+            resourceFilter.equals("All", ignoreCase = true) -> resources
+            resourceFilter.equals("Crafting Trio", ignoreCase = true) -> resources.filter {
+                it.resourceType.equals("Metal", ignoreCase = true) ||
+                    it.resourceType.equals("Obsidian", ignoreCase = true) ||
+                    it.resourceType.equals("Polymer", ignoreCase = true)
+            }
+            else -> resources.filter { it.resourceType.equals(resourceFilter, ignoreCase = true) }
+        }
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return byType
+        return byType.filter {
+            it.name.contains(trimmed, ignoreCase = true) ||
+                it.resourceType.contains(trimmed, ignoreCase = true) ||
+                it.density.contains(trimmed, ignoreCase = true) ||
+                it.harvestTip.contains(trimmed, ignoreCase = true)
+        }
+    }
 }

@@ -462,6 +462,7 @@ object ServerModParser {
                     specialAbilities = "• Paleo Roar: Terrifies surrounding predators.\n• Bleed Jaw: Inflicts 5% HP bleed on heavy targets.\n• Colossal siege damage against stone and wood.",
                     harvestingRatings = "Raw Meat: 5/5 ★★★★★ | Prime Meat: 5/5 ★★★★★ | Hide: 5/5 ★★★★★",
                     spawnCommand = "cheat summon Paleo_Giga_Character_BP_C\ncheat gfi GigaSaddle 1 0 0",
+                    dossierUrl = "https://i.ytimg.com/vi/NrL9sBo41_g/maxresdefault.jpg",
                     isModded = true,
                     modName = "Paleo ARK: Ascended",
                     modId = "928793",

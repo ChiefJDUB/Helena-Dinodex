@@ -313,7 +313,7 @@ object ArkMapRegistry {
             id = "dragontopia",
             displayName = "Dragontopia",
             shortName = "Dragontopia",
-            era = "ASA Official Skyworld Expansion",
+            era = "ASA Official Skyworld DLC (Dragontopia_WP)",
             isAsaReleased = true,
             hasAsaVersion = true,
             asaMapUrl = "https://ark.wiki.gg/images/Dragontopia_Map.jpg",
@@ -321,8 +321,8 @@ object ArkMapRegistry {
             topographicMapUrl = "https://ark.wiki.gg/images/Dragontopia_Topographic_Map.jpg",
             wpMapUrl = "https://ark.wiki.gg/images/Dragontopia_WP.png",
             localFallbackResId = null,
-            mapTheme = "Fractured Skyworld, Elemental Sanctum & Runic Watchtowers",
-            environmentDescription = "Official paid non-canonical ASA skyworld expansion featuring 5 core floating biomes (Elder Tree Wilds, Stormspire Crags, Scarlet Frostlands, Ashbloom Peaks, Elemental Sanctum), temporary Golden Isles, customizable airships (Sloops & Brigantines), the Stone Army, and 12 mythical dragons.",
+            mapTheme = "Skyworld, Alchemy Crystals, Watchtowers & Sanctum",
+            environmentDescription = "Official ASA skyworld expansion (Dragontopia_WP, v101.8+) with 5 core biomes (Elder Tree Wilds, Stormspire Crags, Scarlet Frostlands, Ashbloom Peaks, Elemental Sanctum), hollow floating-island & underside caves, Alchemy Crystal & Gold Ingot veins, 4 elemental Runic Watchtowers weaving cyan wind currents, Sloop/Brigantine airships, Dragon Horn revival, and the Dragon-God Drathorak Altar (Gamma–Alpha post-boss claim).",
             primaryColorHex = 0xFFFF6F00, // Dragon Fire Amber
             secondaryColorHex = 0xFFFFB300,
             category = ArkMapCategory.OFFICIAL

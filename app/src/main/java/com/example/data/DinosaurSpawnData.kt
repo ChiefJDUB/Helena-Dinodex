@@ -61,6 +61,26 @@ object DinosaurSpawnData {
     }
 
     /**
+     * Returns creatures spawning on [mapId] with creatures native to [mapId] ordered first.
+     */
+    fun prioritizeMapCreatures(
+        allCreatures: List<CreatureEntity>,
+        mapId: String,
+        isCustomMap: Boolean = false
+    ): List<CreatureEntity> {
+        val canonicalMapId = ArkMapRegistry.getMapById(mapId).id
+        val matching = allCreatures.filter { creature ->
+            getSpawnLocationsForCreatureAndMap(creature, mapId).isNotEmpty()
+        }.sortedByDescending { creature ->
+            getPrimaryNativeMapForCreature(creature).id == canonicalMapId
+        }
+        return matching.ifEmpty {
+            if (isCustomMap) allCreatures.filter { it.isModded }
+            else allCreatures.take(15)
+        }
+    }
+
+    /**
      * Determines the primary native map for a creature based on its taxonomy and origin.
      */
     fun getPrimaryNativeMapForCreature(creature: CreatureEntity): ArkMapInfo {

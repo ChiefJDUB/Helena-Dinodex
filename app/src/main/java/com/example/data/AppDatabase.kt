@@ -144,7 +144,12 @@ abstract class AppDatabase : RoomDatabase() {
                                         else -> exist.dossierUrl != candidate.dossierUrl ||
                                             exist.spawnCommand != candidate.spawnCommand ||
                                             exist.specialAbilities != candidate.specialAbilities ||
-                                            exist.wildNotes != candidate.wildNotes
+                                            exist.wildNotes != candidate.wildNotes ||
+                                            exist.tamingMethod != candidate.tamingMethod ||
+                                            exist.tamingStrategy != candidate.tamingStrategy ||
+                                            exist.preferredFood != candidate.preferredFood ||
+                                            exist.saddleCrafting != candidate.saddleCrafting ||
+                                            exist.harvestingRatings != candidate.harvestingRatings
                                     }
                                 }.map { candidate ->
                                     val exist = existingById[candidate.id]

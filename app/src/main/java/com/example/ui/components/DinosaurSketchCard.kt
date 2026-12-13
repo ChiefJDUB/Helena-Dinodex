@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,21 +17,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AspectRatio
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Straighten
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,54 +40,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import com.example.data.CreatureEntity
 import com.example.ui.theme.ArkAmber
 import com.example.ui.theme.InkBlack
 import com.example.ui.theme.InkBrown
-import com.example.ui.theme.InkFaded
-import com.example.ui.theme.JournalLeatherDark
 import com.example.ui.theme.ParchmentLight
 import com.example.ui.theme.ParchmentTan
 import com.example.ui.theme.StampCarnivore
-import com.example.ui.theme.StampHerbivore
-import com.example.ui.theme.StampModded
 import com.example.ui.theme.TekCyan
-
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.ZoomIn
-import androidx.compose.material.icons.filled.ZoomOut
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-
-enum class DossierViewSize(val label: String, val heightDp: Int) {
-    STANDARD("1x Normal", 220),
-    LARGE("1.5x Large", 340),
-    EXPANDED("2x Expanded", 480)
-}
 
 /**
  * Authentic Ark Survival Ascended style Field Sketch Card.
- * Renders Helena Walker's hand-drawn anatomical field sketch pinned onto weathered parchment,
- * complete with anatomical callouts, track footprint identification, and scale comparison.
- * All dossier images share the same uniform default size (1x Normal, 100% zoom), with interactive
- * controls to zoom in, change container size, reset to default size, or view fullscreen.
+ * Renders Helena Walker's hand-drawn anatomical field sketch pinned onto weathered parchment
+ * at one uniform aspect-fitted size across all dossiers, complete with anatomical callouts,
+ * track footprint identification, and scale comparison below the frame.
  */
 @Composable
 fun DinosaurSketchCard(
@@ -95,19 +70,8 @@ fun DinosaurSketchCard(
     onUpdateLocalImageUri: ((String?) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    var viewSize by remember(creature.id) { mutableStateOf(DossierViewSize.STANDARD) }
-    var zoomScale by remember(creature.id) { mutableStateOf(1.0f) }
-    var panOffsetX by remember(creature.id) { mutableStateOf(0f) }
-    var panOffsetY by remember(creature.id) { mutableStateOf(0f) }
     var showFullscreenViewer by remember(creature.id) { mutableStateOf(false) }
     var showAnatomicalNotes by remember { mutableStateOf(true) }
-
-    val resetToDefaultSize = {
-        viewSize = DossierViewSize.STANDARD
-        zoomScale = 1.0f
-        panOffsetX = 0f
-        panOffsetY = 0f
-    }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -147,13 +111,16 @@ fun DinosaurSketchCard(
                 .fillMaxWidth()
                 .padding(12.dp)
         ) {
-            // Header: Field Sketch Title and Corner Masking Tape
+            // Header: Field Sketch Title, Study Number, and Screen-Fit Fullscreen Button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Icon(
                         imageVector = Icons.Default.Brush,
                         contentDescription = null,
@@ -171,101 +138,47 @@ fun DinosaurSketchCard(
                     )
                 }
 
-                // Masking tape corner tag
-                Box(
-                    modifier = Modifier
-                        .rotate(-3f)
-                        .background(Color(0xFFE8D8A6).copy(alpha = 0.85f), RoundedCornerShape(2.dp))
-                        .border(1.dp, Color(0xFFC4B07B), RoundedCornerShape(2.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = "STUDY #0${creature.pageNumber}",
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 9.sp,
-                        color = InkBrown
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Uniform Size Control Bar (Default 1x, 1.5x Large, 2x Expanded, Fullscreen)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(InkBrown.copy(alpha = 0.08f), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "IMAGE SIZE:",
-                    fontSize = 9.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    color = InkBrown
-                )
-
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    DossierViewSize.values().forEach { sizeOption ->
-                        val isSelected = viewSize == sizeOption
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(if (isSelected) ArkAmber else Color.Transparent)
-                                .border(
-                                    1.dp,
-                                    if (isSelected) ArkAmber else InkBrown.copy(alpha = 0.35f),
-                                    RoundedCornerShape(3.dp)
-                                )
-                                .clickable {
-                                    viewSize = sizeOption
-                                    if (sizeOption == DossierViewSize.STANDARD) {
-                                        zoomScale = 1.0f
-                                        panOffsetX = 0f
-                                        panOffsetY = 0f
-                                    }
-                                }
-                                .padding(horizontal = 6.dp, vertical = 3.dp)
-                                .testTag("size_option_${sizeOption.name.lowercase()}"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = sizeOption.label,
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isSelected) JournalLeatherDark else InkBrown
-                            )
-                        }
-                    }
-
-                    // Fullscreen Lightbox Button
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(TekCyan.copy(alpha = 0.2f))
-                            .border(1.dp, TekCyan, RoundedCornerShape(3.dp))
+                            .rotate(-3f)
+                            .background(Color(0xFFE8D8A6).copy(alpha = 0.85f), RoundedCornerShape(2.dp))
+                            .border(1.dp, Color(0xFFC4B07B), RoundedCornerShape(2.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = "STUDY #0${creature.pageNumber}",
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 9.sp,
+                            color = InkBrown
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(TekCyan.copy(alpha = 0.16f))
+                            .border(1.dp, TekCyan, RoundedCornerShape(4.dp))
                             .clickable { showFullscreenViewer = true }
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                            .padding(horizontal = 8.dp, vertical = 5.dp)
                             .testTag("fullscreen_dossier_button"),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Default.AspectRatio,
-                                contentDescription = "View Fullscreen",
+                                imageVector = Icons.Default.Fullscreen,
+                                contentDescription = "Fit Dossier to Screen",
                                 tint = TekCyan,
-                                modifier = Modifier.size(11.dp)
+                                modifier = Modifier.size(13.dp)
                             )
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
-                                text = "EXPAND",
+                                text = "FIT SCREEN",
                                 fontSize = 9.sp,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
@@ -276,306 +189,32 @@ fun DinosaurSketchCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // Dedicated Zoom In / Zoom Out & Reset to App Default Size Bar
-            val isAtAppDefault = viewSize == DossierViewSize.STANDARD && zoomScale == 1.0f && panOffsetX == 0f && panOffsetY == 0f
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(InkBrown.copy(alpha = 0.06f), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (isAtAppDefault) "ZOOM: 100% (DEFAULT)" else "ZOOM: ${(zoomScale * 100).toInt()}% (${viewSize.label})",
-                    fontSize = 9.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    color = InkBrown
-                )
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Zoom Out (-)
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(if (zoomScale > 1.0f) InkBrown.copy(alpha = 0.14f) else Color.Transparent)
-                            .border(1.dp, InkBrown.copy(alpha = 0.35f), RoundedCornerShape(3.dp))
-                            .clickable {
-                                zoomScale = (zoomScale - 0.25f).coerceAtLeast(1.0f)
-                                if (zoomScale <= 1.0f) {
-                                    panOffsetX = 0f
-                                    panOffsetY = 0f
-                                }
-                            }
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
-                            .testTag("inline_zoom_out_button"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.ZoomOut,
-                                contentDescription = "Zoom Out",
-                                tint = InkBrown,
-                                modifier = Modifier.size(11.dp)
-                            )
-                            Spacer(modifier = Modifier.width(2.dp))
-                            Text(
-                                text = "ZOOM -",
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = InkBrown
-                            )
-                        }
-                    }
-
-                    // Zoom In (+)
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(ArkAmber.copy(alpha = 0.22f))
-                            .border(1.dp, ArkAmber, RoundedCornerShape(3.dp))
-                            .clickable {
-                                zoomScale = (zoomScale + 0.25f).coerceAtMost(3.0f)
-                            }
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
-                            .testTag("inline_zoom_in_button"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.ZoomIn,
-                                contentDescription = "Zoom In",
-                                tint = InkBlack,
-                                modifier = Modifier.size(11.dp)
-                            )
-                            Spacer(modifier = Modifier.width(2.dp))
-                            Text(
-                                text = "ZOOM +",
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = InkBlack
-                            )
-                        }
-                    }
-
-                    // Reset to Default Size
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(if (!isAtAppDefault) TekCyan.copy(alpha = 0.2f) else InkBrown.copy(alpha = 0.08f))
-                            .border(
-                                1.dp,
-                                if (!isAtAppDefault) TekCyan else InkBrown.copy(alpha = 0.35f),
-                                RoundedCornerShape(3.dp)
-                            )
-                            .clickable { resetToDefaultSize() }
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
-                            .testTag("reset_image_size_button"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Reset Image to Default Size",
-                                tint = if (!isAtAppDefault) TekCyan else InkBrown,
-                                modifier = Modifier.size(11.dp)
-                            )
-                            Spacer(modifier = Modifier.width(2.dp))
-                            Text(
-                                text = "RESET DEFAULT",
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = if (!isAtAppDefault) TekCyan else InkBrown
-                            )
-                        }
-                    }
-                }
-            }
-
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Main Field Sketch Image Container (Strictly uniform default size: 220dp, expandable & zoomable by user)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(viewSize.heightDp.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(ParchmentLight)
-                    .border(1.5.dp, InkBrown.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
-                    .pointerInput(creature.id) {
-                        detectTransformGestures { _, pan, zoom, _ ->
-                            val newScale = (zoomScale * zoom).coerceIn(1.0f, 3.0f)
-                            zoomScale = newScale
-                            if (newScale > 1.0f) {
-                                val maxX = (size.width * (newScale - 1f)) / 2f
-                                val maxY = (size.height * (newScale - 1f)) / 2f
-                                panOffsetX = (panOffsetX + pan.x * newScale).coerceIn(-maxX, maxX)
-                                panOffsetY = (panOffsetY + pan.y * newScale).coerceIn(-maxY, maxY)
-                            } else {
-                                panOffsetX = 0f
-                                panOffsetY = 0f
-                            }
-                        }
-                    }
-                    .clickable {
-                        viewSize = when (viewSize) {
-                            DossierViewSize.STANDARD -> DossierViewSize.LARGE
-                            DossierViewSize.LARGE -> DossierViewSize.EXPANDED
-                            DossierViewSize.EXPANDED -> {
-                                zoomScale = 1.0f
-                                panOffsetX = 0f
-                                panOffsetY = 0f
-                                DossierViewSize.STANDARD
-                            }
-                        }
-                    }
-                    .testTag("sketch_image_box")
+            // Single Uniform Screen-Fit Dossier Container (no manual resizing or overlays)
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-                DinosaurDossierIllustration(
-                    creature = creature,
-                    isThumbnail = false,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer(
-                            scaleX = zoomScale,
-                            scaleY = zoomScale,
-                            translationX = panOffsetX,
-                            translationY = panOffsetY
-                        )
-                )
+                val frameWidth = maxWidth.coerceAtMost(600.dp)
+                val frameHeight = (frameWidth * 0.74f).coerceIn(260.dp, 400.dp)
 
-                // Overlay Vignette Border
                 Box(
                     modifier = Modifier
+                        .widthIn(max = 600.dp)
                         .fillMaxWidth()
-                        .background(
-                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Black.copy(alpha = 0.15f),
-                                    Color.Transparent,
-                                    Color.Black.copy(alpha = 0.25f)
-                                )
-                            )
-                        )
-                )
-
-                // Top Left: Scientific Specimen Stamp
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .background(ParchmentTan.copy(alpha = 0.88f), RoundedCornerShape(4.dp))
-                        .border(1.dp, InkBrown.copy(alpha = 0.4f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 3.dp)
+                        .height(frameHeight)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(ParchmentLight)
+                        .border(1.5.dp, InkBrown.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                        .clickable { showFullscreenViewer = true }
+                        .testTag("sketch_image_box")
                 ) {
-                    Column {
-                        Text(
-                            text = creature.name.uppercase(),
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
-                            color = InkBlack
-                        )
-                        if (creature.speciesName.isNotBlank()) {
-                            Text(
-                                text = creature.speciesName,
-                                fontSize = 9.sp,
-                                fontStyle = FontStyle.Italic,
-                                color = InkBrown
-                            )
-                        } else if (isBlank) {
-                            Text(
-                                text = "Blank Dossier • TBD",
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                color = InkFaded
-                            )
-                        }
-                    }
-                }
-
-                // Top Right: Current Size & Tap Indicator
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .clickable { showFullscreenViewer = true },
-                    shape = RoundedCornerShape(4.dp),
-                    color = InkBlack.copy(alpha = 0.72f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AspectRatio,
-                            contentDescription = null,
-                            tint = ArkAmber,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "${viewSize.label} (${(zoomScale * 100).toInt()}%) • Tap to scale",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            color = Color.White
-                        )
-                    }
-                }
-
-                // Bottom Overlay: Track Footprint & Diet Stamp (omitted on blank dossiers)
-                if (!isBlank) {
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .fillMaxWidth()
-                            .padding(8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Bottom
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .background(InkBlack.copy(alpha = 0.65f), RoundedCornerShape(4.dp))
-                                .padding(horizontal = 6.dp, vertical = 3.dp)
-                        ) {
-                            Text(
-                                text = "🐾 Track: ${getTrackDescription(creature)}",
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp,
-                                color = Color.White
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    when (creature.diet.lowercase()) {
-                                        "carnivore" -> StampCarnivore
-                                        "herbivore" -> StampHerbivore
-                                        else -> ArkAmber
-                                    }.copy(alpha = 0.85f),
-                                    RoundedCornerShape(4.dp)
-                                )
-                                .padding(horizontal = 6.dp, vertical = 3.dp)
-                        ) {
-                            Text(
-                                text = creature.diet.uppercase(),
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 9.sp,
-                                color = Color.White
-                            )
-                        }
-                    }
+                    DinosaurDossierIllustration(
+                        creature = creature,
+                        isThumbnail = false,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
 
@@ -612,18 +251,18 @@ fun DinosaurSketchCard(
                                     )
                                 },
                                 modifier = Modifier
-                                    .height(26.dp)
+                                    .minimumInteractiveComponentSize()
                                     .testTag("change_sketch_button"),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                             ) {
                                 Text("Change", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = InkBrown)
                             }
                             OutlinedButton(
                                 onClick = { onUpdateLocalImageUri(null) },
                                 modifier = Modifier
-                                    .height(26.dp)
+                                    .minimumInteractiveComponentSize()
                                     .testTag("revert_sketch_button"),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                             ) {
                                 Text("Revert", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = StampCarnivore)
                             }
@@ -640,9 +279,9 @@ fun DinosaurSketchCard(
                                     )
                                 },
                                 modifier = Modifier
-                                    .height(26.dp)
+                                    .minimumInteractiveComponentSize()
                                     .testTag("pick_local_sketch_button"),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Image,
@@ -661,6 +300,16 @@ fun DinosaurSketchCard(
                         }
                     }
                 }
+            }
+
+            if (!isBlank) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Track: ${getTrackDescription(creature)}  •  Diet: ${creature.diet.uppercase()}",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 9.sp,
+                    color = InkBrown
+                )
             }
 
             if (!isBlank) {

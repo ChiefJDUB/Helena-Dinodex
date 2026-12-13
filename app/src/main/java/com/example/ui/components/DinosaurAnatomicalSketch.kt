@@ -721,7 +721,7 @@ fun getExactDossierSketchDrawable(creature: CreatureEntity): Int? {
     val name = creature.name.lowercase().trim()
 
     return when {
-        id == "rex" || name == "tyrannosaurus rex" || name == "t-rex" || id == "mod_paleo_rex" || name == "paleo tyrannosaurus" ->
+        id == "rex" || name == "tyrannosaurus rex" || name == "t-rex" || id == "mod_paleo_rex" || name == "paleo tyrannosaurus" || name == "paleo tyrannosaurus rex" ->
             R.drawable.img_dossier_rex
 
         id == "therizinosaurus" || id == "therizino" || name == "therizinosaurus" || name == "therizinosaur" ->
@@ -1150,7 +1150,7 @@ fun getOfficialDossierUrl(creature: CreatureEntity): String? {
         id == "drakeling" || name == "drakeling" -> "Dossier_Drakeling.png"
 
         // Core Apex & Large Carnivores
-        id == "rex" || name == "tyrannosaurus rex" || name == "t-rex" || id == "mod_paleo_rex" || name == "paleo tyrannosaurus" -> "Dossier_Rex.png"
+        id == "rex" || name == "tyrannosaurus rex" || name == "t-rex" || id == "mod_paleo_rex" || name == "paleo tyrannosaurus" || name == "paleo tyrannosaurus rex" -> "Dossier_Rex.png"
         id == "spinosaurus" || id == "spino" || name == "spinosaurus" || name == "spino" -> "Dossier_Spino.png"
         id == "carcharodontosaurus" || name == "carcharodontosaurus" -> "Dossier_Carcharodontosaurus.png"
         id == "giganotosaurus" || id == "giga" || name == "giganotosaurus" -> "Dossier_Giganotosaurus.png"

@@ -300,7 +300,7 @@ object ArkWikiSteamCrawler {
                 name = "Tylosaurus",
                 speciesName = "Tylosaurus proriger",
                 diet = "Piscivore",
-                dossierUrl = "https://ark.wiki.gg/images/Tylosaurus.png"
+                dossierUrl = "https://i.ytimg.com/vi/-swJg3DyFpg/maxresdefault.jpg"
             )
         }
 

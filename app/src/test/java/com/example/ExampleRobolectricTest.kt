@@ -1048,18 +1048,63 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `dossier view sizes provide uniform standard default and expandable options`() {
-        val standard = com.example.ui.components.DossierViewSize.STANDARD
-        val large = com.example.ui.components.DossierViewSize.LARGE
-        val expanded = com.example.ui.components.DossierViewSize.EXPANDED
+    fun `sparky and all modded creatures resolve verified species specific images while custom dossiers remain untouched`() {
+        val allCreatures = PreloadedDinoData.getAllInitialCreatures()
 
-        assertEquals("Default standard size must be uniform 220dp", 220, standard.heightDp)
-        assertEquals("Large option must be 340dp", 340, large.heightDp)
-        assertEquals("Expanded option must be 480dp", 480, expanded.heightDp)
+        val sparky = allCreatures.firstOrNull { it.id == "sparky_dragon" }
+        assertNotNull("Sparky must exist in creature catalog", sparky)
+        assertEquals(
+            "https://83374.media.forgecdn.net/attachments/966/490/captura-de-tela-2024-09-13-225842.png",
+            sparky?.dossierUrl
+        )
+        assertFalse("Sparky must not use clickbait YouTube thumbnail", sparky?.dossierUrl.orEmpty().contains("lsfFpczlK14"))
 
-        assertTrue("Large height must exceed standard", large.heightDp > standard.heightDp)
-        assertTrue("Expanded height must exceed large", expanded.heightDp > large.heightDp)
-        assertEquals("Must support 3 size presets", 3, com.example.ui.components.DossierViewSize.values().size)
+        val mawsonia = allCreatures.firstOrNull { it.id == "gsc_mawsonia" }
+        assertEquals("https://83374.media.forgecdn.net/attachments/1820/622/mawsonia002-jpg.jpg", mawsonia?.dossierUrl)
+
+        val chinlea = allCreatures.firstOrNull { it.id == "gsc_chinlea" }
+        assertEquals("https://83374.media.forgecdn.net/attachments/1820/625/chinlea002-jpg.jpg", chinlea?.dossierUrl)
+
+        val skorpio = allCreatures.firstOrNull { it.id == "acwa_skorpiovenator" }
+        assertEquals("https://83374.media.forgecdn.net/attachments/854/801/20240426084725_1.jpg", skorpio?.dossierUrl)
+
+        val toro = allCreatures.firstOrNull { it.id == "acwa_torosaurus" }
+        assertEquals("https://83374.media.forgecdn.net/attachments/854/809/20240426091253_1.jpg", toro?.dossierUrl)
+
+        val phos = allCreatures.firstOrNull { it.id == "acwa_phosphatodraco" }
+        assertEquals("https://83374.media.forgecdn.net/attachments/854/802/20240426084144_1.jpg", phos?.dossierUrl)
+
+        val modCreatures = com.example.data.BeaconModRegistry.getAllKnownMods().flatMap { it.creatures }
+        val sDinos = modCreatures.firstOrNull { it.id == "mod_s_dinos" }
+        assertNotNull("S-Dinos must exist in BeaconModRegistry", sDinos)
+        assertEquals("https://ark.wiki.gg/images/Dossier_Stegosaurus.png", sDinos?.dossierUrl)
+        val missingImageCreatures = modCreatures.filterNot { it.isBlankDossier() }.filter { creature ->
+            creature.dossierUrl.isNullOrBlank() &&
+                com.example.ui.components.getOfficialDossierUrl(creature).isNullOrBlank() &&
+                com.example.ui.components.getCustomModDossierDrawable(creature) == null &&
+                com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature).isNullOrBlank()
+        }
+        assertTrue(
+            "Every prepackaged non-blank mod creature must resolve a species-specific dossier image, missing: ${missingImageCreatures.map { it.id }}",
+            missingImageCreatures.isEmpty()
+        )
+
+        // Verify custom dossiers remain untouched
+        val customChecks = mapOf(
+            "pb_haast_eagle" to R.drawable.img_dossier_haast,
+            "gsc_segnosaurus" to R.drawable.img_dossier_segnosaurus,
+            "gsc_sinosauropteryx" to R.drawable.img_dossier_sinosauropteryx,
+            "mod_moro_supercephalosornis" to R.drawable.img_dossier_supercephalosornis_1794895599270
+        )
+        customChecks.forEach { (id, expectedDrawable) ->
+            val entity = allCreatures.firstOrNull { it.id == id } ?: modCreatures.firstOrNull { it.id == id }
+            assertNotNull("Custom creature $id must exist", entity)
+            assertEquals(
+                "Custom creature $id must keep its exact bundled dossier drawable",
+                expectedDrawable,
+                com.example.ui.components.getCustomModDossierDrawable(entity!!)
+            )
+        }
     }
 
     @Test
@@ -2110,6 +2155,39 @@ class ExampleRobolectricTest {
             val nativeMap = com.example.data.DinosaurSpawnData.getPrimaryNativeMapForCreature(dragon)
             assertEquals("Dragon '${dragon.name}' must resolve to Dragontopia map", "dragontopia", nativeMap.id)
         }
+
+        // Verify post-launch Dragontopia blueprints, taming trials, and Drathorak boss claim + saddle
+        val byId = dragontopiaCreatures.associateBy { it.id }
+        assertTrue(byId["dragontopia_umbra"]!!.spawnCommand.contains("Eclipsar/Umbra/Umbra_Character_BP"))
+        assertTrue(byId["dragontopia_lumina"]!!.spawnCommand.contains("Eclipsar/Lumina/Lumina_Character_BP"))
+        assertTrue(byId["dragontopia_gargantar"]!!.spawnCommand.contains("GasBagRhino/Gargantar_Character_BP"))
+        assertTrue(byId["dragontopia_gargantar"]!!.tamingMethod.contains("Inhalation", ignoreCase = true))
+        assertTrue(byId["dragontopia_qilin"]!!.spawnCommand.contains("Qilin_Character_BP_C"))
+        assertTrue(byId["dragontopia_qilin"]!!.preferredFood.contains("Rockarrot", ignoreCase = true))
+        assertTrue(byId["dragontopia_drathorak"]!!.spawnCommand.contains("TitanDragon_Character_BP_C"))
+        assertTrue(byId["dragontopia_drathorak"]!!.tamingStrategy.contains("Dragon Altar", ignoreCase = true))
+        assertTrue(byId["dragontopia_drathorak"]!!.saddleCrafting.contains("Silica Pearls", ignoreCase = true))
+        assertTrue(byId["dragontopia_zuffin"]!!.tamingMethod.contains("Raw Meat", ignoreCase = true))
+        assertTrue(byId["dragontopia_zuffin"]!!.tamingStrategy.contains("three", ignoreCase = true) || byId["dragontopia_zuffin"]!!.tamingMethod.contains("3"))
+
+        // Verify the 4 Watchtower Offering + Trial of Courage dragons
+        listOf(
+            "dragontopia_silvanor" to "Jungle",
+            "dragontopia_vitryon" to "Electric",
+            "dragontopia_nanuqo" to "Icy",
+            "dragontopia_pyraxus" to "Volcanic"
+        ).forEach { (id, towerElement) ->
+            val dragon = byId[id]!!
+            assertTrue("${dragon.name} must require $towerElement Watchtower Offering", dragon.tamingMethod.contains(towerElement, ignoreCase = true))
+            assertTrue("${dragon.name} strategy must detail Trial of Courage", dragon.tamingStrategy.contains("Trial of Courage", ignoreCase = true))
+        }
+
+        // Verify Dragontopia native creatures prioritize ahead of non-native island creatures in DataMaps
+        val prioritized = com.example.data.DinosaurSpawnData.prioritizeMapCreatures(
+            allCreatures = PreloadedDinoData.getAllInitialCreatures(),
+            mapId = "dragontopia"
+        )
+        assertTrue("First 12 creatures on Dragontopia must be the 12 native dragons", prioritized.take(12).all { it.modId == "dragontopia" })
     }
 
     @Test
@@ -2130,18 +2208,21 @@ class ExampleRobolectricTest {
         assertTrue("Must have Ashbloom Peaks", dragRegions.any { it.name.contains("Ashbloom Peaks") })
         assertTrue("Must have Elemental Sanctum", dragRegions.any { it.name.contains("Elemental Sanctum") })
 
-        // Dragontopia Resources
+        // Dragontopia Resources (Alchemy Crystals, Gold Ingots, Silica Pearls, Obsidian, Element)
         val dragResources = com.example.data.MapDataCatalog.getResourcePointsForMap("dragontopia")
         assertTrue("Dragontopia must have resources", dragResources.isNotEmpty())
         assertTrue("Must contain Obsidian deposit", dragResources.any { it.resourceType == "Obsidian" })
         assertTrue("Must contain Element deposit", dragResources.any { it.resourceType == "Element" })
         assertTrue("Must contain Crystal deposit", dragResources.any { it.resourceType == "Crystal" })
+        assertTrue("Must detail Alchemy Crystals", dragResources.any { it.name.contains("Alchemy Crystal", ignoreCase = true) })
+        assertTrue("Must detail Gold Ingot veins", dragResources.any { it.name.contains("Gold Ingot", ignoreCase = true) })
 
-        // Dragontopia Explorer Points (Sanctuary, Artifact Cave, Runic Watchtowers, Drathorak Arena)
+        // Dragontopia Explorer Points (Sanctuary, Hollow Island/Underside Caves, 4 Elemental Runic Watchtowers, Drathorak Dragon Altar)
         val dragExplorer = com.example.data.MapDataCatalog.getExplorerPointsForMap("dragontopia")
         assertTrue("Dragontopia must have explorer points", dragExplorer.isNotEmpty())
-        assertTrue("Must contain Artifact Cave", dragExplorer.any { it.category == "Artifact Cave" })
-        assertTrue("Must contain Drathorak Tek Terminal", dragExplorer.any { it.category == "Tek Terminal" && it.title.contains("Drathorak") })
+        assertTrue("Must contain Hollow Floating-Island / Underside Artifact Cave", dragExplorer.any { it.category == "Artifact Cave" && it.title.contains("Underside", ignoreCase = true) })
+        assertTrue("Must contain 4 Elemental Runic Watchtowers", dragExplorer.any { it.title.contains("Watchtowers", ignoreCase = true) && it.journalExcerpt.contains("wind currents", ignoreCase = true) })
+        assertTrue("Must contain Drathorak Dragon Altar Tek Terminal", dragExplorer.any { it.category == "Tek Terminal" && it.title.contains("Dragon Altar", ignoreCase = true) })
     }
 
     @Test
@@ -2172,6 +2253,65 @@ class ExampleRobolectricTest {
 
         val svartalfheimFlyer = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("argentavis", "svartalfheim", "Carnivore", "Argentavis")
         assertTrue("No-flyer Svartalfheim must return no flyer spawns", svartalfheimFlyer.isEmpty())
+    }
+
+    @Test
+    fun `testAsaInteractiveResourceLocatorMaps`() {
+        val targetMapIds = listOf("the_island", "scorched_earth", "aberration", "extinction")
+        val targetResources = listOf("Metal", "Obsidian", "Polymer")
+
+        targetMapIds.forEach { mapId ->
+            val allResources = com.example.data.MapDataCatalog.getResourcePointsForMap(mapId)
+            val asaResources = allResources.filter {
+                com.example.data.MapDataCatalog.matchesEdition(it.editionSupport, preferAsa = true)
+            }
+            assertTrue("$mapId must have ASA resources", asaResources.isNotEmpty())
+
+            targetResources.forEach { type ->
+                val byType = com.example.data.MapDataCatalog.filterResources(asaResources, type)
+                assertTrue("$mapId must have at least 3 $type hotspots", byType.size >= 3)
+                byType.forEach { point ->
+                    assertTrue("${point.name} lat must be within 10..90", point.latitude in 10f..90f)
+                    assertTrue("${point.name} lon must be within 10..90", point.longitude in 10f..90f)
+                    assertTrue("${point.name} harvestTip must not be blank", point.harvestTip.isNotBlank())
+                }
+            }
+
+            val craftingTrio = com.example.data.MapDataCatalog.filterResources(asaResources, "Crafting Trio")
+            assertTrue("$mapId Crafting Trio must contain Metal, Obsidian, and Polymer only",
+                craftingTrio.all { it.resourceType in targetResources }
+            )
+            assertTrue("$mapId Crafting Trio must have at least 9 nodes", craftingTrio.size >= 9)
+        }
+
+        // Verify search query filtering works across harvest tips and names
+        val islandPoly = com.example.data.MapDataCatalog.filterResources(
+            com.example.data.MapDataCatalog.getResourcePointsForMap("the_island"),
+            "Polymer",
+            "Kairuku"
+        )
+        assertTrue("The Island Polymer search for Kairuku must match penguin nodes", islandPoly.isNotEmpty())
+
+        val scorchedPoly = com.example.data.MapDataCatalog.filterResources(
+            com.example.data.MapDataCatalog.getResourcePointsForMap("scorched_earth"),
+            "Polymer",
+            "Mantis"
+        )
+        assertTrue("Scorched Earth Polymer search for Mantis must match nodes", scorchedPoly.size >= 3)
+
+        val abPoly = com.example.data.MapDataCatalog.filterResources(
+            com.example.data.MapDataCatalog.getResourcePointsForMap("aberration"),
+            "Polymer",
+            "Karkinos"
+        )
+        assertTrue("Aberration Polymer search for Karkinos must match nodes", abPoly.size >= 3)
+
+        val extPoly = com.example.data.MapDataCatalog.filterResources(
+            com.example.data.MapDataCatalog.getResourcePointsForMap("extinction"),
+            "Polymer",
+            "Corrupted"
+        )
+        assertTrue("Extinction Polymer search for Corrupted must match Corrupted Nodule nodes", extPoly.size >= 2)
     }
 }
 

@@ -38,7 +38,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.ZoomIn
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -631,7 +631,7 @@ fun DinosaurJournalCard(
                         }
                     }
 
-                    // Quick-Zoom View Button on Bottom End
+                    // Quick-View Button on Bottom End
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
@@ -645,14 +645,14 @@ fun DinosaurJournalCard(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Default.ZoomIn,
-                                contentDescription = "Enlarge Dossier",
+                                imageVector = Icons.Default.Visibility,
+                                contentDescription = "View Dossier",
                                 tint = TekCyan,
                                 modifier = Modifier.size(11.dp)
                             )
                             Spacer(modifier = Modifier.width(2.dp))
                             Text(
-                                text = "ZOOM",
+                                text = "VIEW",
                                 fontSize = 8.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
