@@ -2110,8 +2110,9 @@ class ExampleRobolectricTest {
 
         val dragontopia = com.example.data.ArkMapRegistry.getMapById("dragontopia")
         assertTrue("Dragontopia must have WP waypoint map attached", dragontopia.getWaypointMapUrl().contains("Dragontopia_WP.png"))
-        assertTrue("Dragontopia must have ASA map URL", dragontopia.asaMapUrl?.isNotBlank() == true)
-        assertTrue("Dragontopia must have ASE map URL", dragontopia.aseMapUrl.isNotBlank())
+        assertTrue("Dragontopia must use verified official Dragontopia_map.png", dragontopia.getMapImageUrl(preferAsa = true).contains("Dragontopia_map.png"))
+        assertTrue("Dragontopia must have ASE fallback URL", dragontopia.aseMapUrl.contains("Dragontopia_map.png"))
+        assertTrue("Dragontopia era must reflect v102.5 update", dragontopia.era.contains("v102.5"))
 
         // 3. ASA vs ASE switcher
         val island = com.example.data.ArkMapRegistry.getMapById("the_island")
@@ -2156,7 +2157,7 @@ class ExampleRobolectricTest {
             assertEquals("Dragon '${dragon.name}' must resolve to Dragontopia map", "dragontopia", nativeMap.id)
         }
 
-        // Verify post-launch Dragontopia blueprints, taming trials, and Drathorak boss claim + saddle
+        // Verify post-launch & v102.5 Dragontopia blueprints, taming trials, and Drathorak boss claim + saddle
         val byId = dragontopiaCreatures.associateBy { it.id }
         assertTrue(byId["dragontopia_umbra"]!!.spawnCommand.contains("Eclipsar/Umbra/Umbra_Character_BP"))
         assertTrue(byId["dragontopia_lumina"]!!.spawnCommand.contains("Eclipsar/Lumina/Lumina_Character_BP"))
@@ -2164,8 +2165,10 @@ class ExampleRobolectricTest {
         assertTrue(byId["dragontopia_gargantar"]!!.tamingMethod.contains("Inhalation", ignoreCase = true))
         assertTrue(byId["dragontopia_qilin"]!!.spawnCommand.contains("Qilin_Character_BP_C"))
         assertTrue(byId["dragontopia_qilin"]!!.preferredFood.contains("Rockarrot", ignoreCase = true))
+        assertTrue(byId["dragontopia_qilin"]!!.specialAbilities.contains("5 Skill Points", ignoreCase = true))
         assertTrue(byId["dragontopia_drathorak"]!!.spawnCommand.contains("TitanDragon_Character_BP_C"))
-        assertTrue(byId["dragontopia_drathorak"]!!.tamingStrategy.contains("Dragon Altar", ignoreCase = true))
+        assertTrue(byId["dragontopia_drathorak"]!!.tamingMethod.contains("Dragon Altar", ignoreCase = true))
+        assertTrue(byId["dragontopia_drathorak"]!!.domesticatedNotes.contains("20s", ignoreCase = true) || byId["dragontopia_drathorak"]!!.specialAbilities.contains("20s", ignoreCase = true))
         assertTrue(byId["dragontopia_drathorak"]!!.saddleCrafting.contains("Silica Pearls", ignoreCase = true))
         assertTrue(byId["dragontopia_zuffin"]!!.tamingMethod.contains("Raw Meat", ignoreCase = true))
         assertTrue(byId["dragontopia_zuffin"]!!.tamingStrategy.contains("three", ignoreCase = true) || byId["dragontopia_zuffin"]!!.tamingMethod.contains("3"))
@@ -2199,25 +2202,26 @@ class ExampleRobolectricTest {
         assertTrue("Must contain REGIONS layer", layers.contains(com.example.data.ArkDataMapLayer.REGIONS))
         assertTrue("Must contain WAYPOINTS layer", layers.contains(com.example.data.ArkDataMapLayer.WAYPOINTS))
 
-        // Dragontopia 5 Official Biomes + Golden Isles
+        // Dragontopia 5 Official Biomes + Golden Isles with exact Dragontopia_map.png quadrants
         val dragRegions = com.example.data.MapDataCatalog.getRegionZonesForMap("dragontopia")
         assertTrue("Dragontopia must have region zones", dragRegions.size >= 5)
-        assertTrue("Must have Elder Tree Wilds", dragRegions.any { it.name.contains("Elder Tree Wilds") })
-        assertTrue("Must have Stormspire Crags", dragRegions.any { it.name.contains("Stormspire Crags") })
-        assertTrue("Must have Scarlet Frostlands", dragRegions.any { it.name.contains("Scarlet Frostlands") })
-        assertTrue("Must have Ashbloom Peaks", dragRegions.any { it.name.contains("Ashbloom Peaks") })
-        assertTrue("Must have Elemental Sanctum", dragRegions.any { it.name.contains("Elemental Sanctum") })
+        assertTrue("Must have Elder Tree Wilds in SW", dragRegions.any { it.name.contains("Elder Tree Wilds") && it.latitude > 60f && it.longitude < 40f })
+        assertTrue("Must have Stormspire Crags in NE", dragRegions.any { it.name.contains("Stormspire Crags") && it.latitude < 40f && it.longitude > 60f })
+        assertTrue("Must have Scarlet Frostlands in NW", dragRegions.any { it.name.contains("Scarlet Frostlands") && it.latitude < 40f && it.longitude < 40f })
+        assertTrue("Must have Ashbloom Peaks in SE", dragRegions.any { it.name.contains("Ashbloom Peaks") && it.latitude > 60f && it.longitude > 60f })
+        assertTrue("Must have Elemental Sanctum in Center", dragRegions.any { it.name.contains("Elemental Sanctum") && it.latitude in 40f..60f && it.longitude in 40f..60f })
 
-        // Dragontopia Resources (Alchemy Crystals, Gold Ingots, Silica Pearls, Obsidian, Element)
+        // Dragontopia Resources (Alchemy Crystals, Gold Ingots, Silica Pearls, Obsidian, Element, Polymer, Magmasaur Eggs)
         val dragResources = com.example.data.MapDataCatalog.getResourcePointsForMap("dragontopia")
         assertTrue("Dragontopia must have resources", dragResources.isNotEmpty())
         assertTrue("Must contain Obsidian deposit", dragResources.any { it.resourceType == "Obsidian" })
         assertTrue("Must contain Element deposit", dragResources.any { it.resourceType == "Element" })
         assertTrue("Must contain Crystal deposit", dragResources.any { it.resourceType == "Crystal" })
+        assertTrue("Must contain Polymer / Magmasaur resource info", dragResources.any { it.resourceType == "Polymer" || it.harvestTip.contains("Polymer", ignoreCase = true) })
         assertTrue("Must detail Alchemy Crystals", dragResources.any { it.name.contains("Alchemy Crystal", ignoreCase = true) })
-        assertTrue("Must detail Gold Ingot veins", dragResources.any { it.name.contains("Gold Ingot", ignoreCase = true) })
+        assertTrue("Must detail 2x Gold Ingot yields", dragResources.any { it.name.contains("Gold Ingot", ignoreCase = true) && (it.density.contains("2x", ignoreCase = true) || it.harvestTip.contains("DOUBLED", ignoreCase = true)) })
 
-        // Dragontopia Explorer Points (Sanctuary, Hollow Island/Underside Caves, 4 Elemental Runic Watchtowers, Drathorak Dragon Altar)
+        // Dragontopia Explorer Points (Sanctuary, Hollow Island/Underside Caves, Outpost Map, Watchtower Map, Drathorak Dragon Altar)
         val dragExplorer = com.example.data.MapDataCatalog.getExplorerPointsForMap("dragontopia")
         assertTrue("Dragontopia must have explorer points", dragExplorer.isNotEmpty())
         assertTrue("Must contain Hollow Floating-Island / Underside Artifact Cave", dragExplorer.any { it.category == "Artifact Cave" && it.title.contains("Underside", ignoreCase = true) })
@@ -2250,6 +2254,9 @@ class ExampleRobolectricTest {
 
         val dragontopiaVolcanic = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("dragontopia_pyraxus", "dragontopia", "Carnivore", "Pyraxus")
         assertTrue("Pyraxus must spawn in Ashbloom Peaks", dragontopiaVolcanic.any { it.biome.contains("Ashbloom Peaks") })
+
+        val dragontopiaMagmasaur = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("magmasaur", "dragontopia", "Carnivore", "Magmasaur")
+        assertTrue("Magmasaur egg nests must spawn in Ashbloom Peaks", dragontopiaMagmasaur.any { it.biome.contains("Ashbloom Peaks") })
 
         val svartalfheimFlyer = com.example.data.DinosaurMapSpawnCatalog.getSpawnsForMap("argentavis", "svartalfheim", "Carnivore", "Argentavis")
         assertTrue("No-flyer Svartalfheim must return no flyer spawns", svartalfheimFlyer.isEmpty())

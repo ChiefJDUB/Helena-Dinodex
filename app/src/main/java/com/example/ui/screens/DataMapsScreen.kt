@@ -60,6 +60,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -982,6 +983,11 @@ fun DataMapsScreen(
                                                 }
                                             },
                                             error = {
+                                                LaunchedEffect(activeImageUrl, useAltUrl) {
+                                                    if (!useAltUrl && !altUrl.isNullOrBlank() && altUrl != primaryUrl) {
+                                                        useAltUrl = true
+                                                    }
+                                                }
                                                 if (currentMap.localFallbackResId != null) {
                                                     Image(
                                                         painter = painterResource(id = currentMap.localFallbackResId),
@@ -1008,11 +1014,11 @@ fun DataMapsScreen(
                                                                 val h = size.height
                                                                 val windEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f), 0f)
                                                                 val windLinks = listOf(
-                                                                    Offset(w * 0.52f, h * 0.32f) to Offset(w * 0.28f, h * 0.45f),
-                                                                    Offset(w * 0.28f, h * 0.45f) to Offset(w * 0.36f, h * 0.20f),
-                                                                    Offset(w * 0.28f, h * 0.45f) to Offset(w * 0.34f, h * 0.72f),
-                                                                    Offset(w * 0.48f, h * 0.50f) to Offset(w * 0.68f, h * 0.78f),
-                                                                    Offset(w * 0.52f, h * 0.32f) to Offset(w * 0.48f, h * 0.50f)
+                                                                    Offset(w * 0.22f, h * 0.76f) to Offset(w * 0.49f, h * 0.50f), // SW Elder Tree -> Center Sanctum
+                                                                    Offset(w * 0.76f, h * 0.22f) to Offset(w * 0.49f, h * 0.50f), // NE Stormspire -> Center Sanctum
+                                                                    Offset(w * 0.22f, h * 0.18f) to Offset(w * 0.76f, h * 0.22f), // NW Frostlands -> NE Stormspire
+                                                                    Offset(w * 0.78f, h * 0.78f) to Offset(w * 0.49f, h * 0.50f), // SE Ashbloom -> Center Sanctum
+                                                                    Offset(w * 0.58f, h * 0.64f) to Offset(w * 0.49f, h * 0.50f)  // Golden Isles -> Center Sanctum
                                                                 )
                                                                 windLinks.forEach { (start, end) ->
                                                                     drawLine(
@@ -1024,12 +1030,12 @@ fun DataMapsScreen(
                                                                     )
                                                                 }
                                                                 val biomeIslands = listOf(
-                                                                    Triple(Offset(w * 0.52f, h * 0.32f), w * 0.14f, Color(0xFF2E7D32)),
-                                                                    Triple(Offset(w * 0.28f, h * 0.45f), w * 0.13f, Color(0xFFFFB300)),
-                                                                    Triple(Offset(w * 0.36f, h * 0.20f), w * 0.12f, Color(0xFF00ACC1)),
-                                                                    Triple(Offset(w * 0.34f, h * 0.72f), w * 0.13f, Color(0xFFFF5722)),
-                                                                    Triple(Offset(w * 0.48f, h * 0.50f), w * 0.11f, Color(0xFF7E57C2)),
-                                                                    Triple(Offset(w * 0.68f, h * 0.78f), w * 0.09f, Color(0xFFFFD54F))
+                                                                    Triple(Offset(w * 0.22f, h * 0.76f), w * 0.14f, Color(0xFF2E7D32)), // Elder Tree Wilds (SW)
+                                                                    Triple(Offset(w * 0.76f, h * 0.22f), w * 0.13f, Color(0xFFFFB300)), // Stormspire Crags (NE)
+                                                                    Triple(Offset(w * 0.22f, h * 0.18f), w * 0.13f, Color(0xFF00ACC1)), // Scarlet Frostlands (NW)
+                                                                    Triple(Offset(w * 0.78f, h * 0.78f), w * 0.13f, Color(0xFFFF5722)), // Ashbloom Peaks (SE)
+                                                                    Triple(Offset(w * 0.49f, h * 0.50f), w * 0.11f, Color(0xFF7E57C2)), // Elemental Sanctum (Center)
+                                                                    Triple(Offset(w * 0.58f, h * 0.64f), w * 0.08f, Color(0xFFFFD54F))  // Golden Isles
                                                                 )
                                                                 biomeIslands.forEach { (center, radius, color) ->
                                                                     drawOval(
