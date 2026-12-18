@@ -90,20 +90,122 @@ data class ArkMapTelemetry(
  */
 object MapDataCatalog {
 
+    private val tsvCache = java.util.concurrent.ConcurrentHashMap<String, Pair<List<MapResourcePoint>, List<MapExplorerPoint>>>()
+    private val mergedResourceCache = java.util.concurrent.ConcurrentHashMap<String, List<MapResourcePoint>>()
+    private val mergedExplorerCache = java.util.concurrent.ConcurrentHashMap<String, List<MapExplorerPoint>>()
+
     private fun resolveCanonicalMapId(mapId: String): String {
         return ArkMapRegistry.getMapById(mapId).id
     }
 
+    private fun loadDataminedTsv(canonicalId: String): Pair<List<MapResourcePoint>, List<MapExplorerPoint>> {
+        return tsvCache.getOrPut(canonicalId) {
+            val resources = mutableListOf<MapResourcePoint>()
+            val explorers = mutableListOf<MapExplorerPoint>()
+            val stream = MapDataCatalog::class.java.classLoader?.getResourceAsStream("datamaps/$canonicalId.tsv")
+            if (stream != null) {
+                stream.bufferedReader(Charsets.UTF_8).useLines { lines ->
+                    lines.forEach { rawLine ->
+                        if (rawLine.isBlank()) return@forEach
+                        val cols = rawLine.split('\t')
+                        when (cols.firstOrNull()) {
+                            "RES" -> if (cols.size >= 10) {
+                                val lat = cols[4].toFloatOrNull() ?: return@forEach
+                                val lon = cols[5].toFloatOrNull() ?: return@forEach
+                                val colorHex = cols[8].trim().removePrefix("0x").removePrefix("0X").toLongOrNull(16) ?: 0xFFD4AF37L
+                                resources.add(
+                                    MapResourcePoint(
+                                        id = cols[1],
+                                        name = cols[2],
+                                        resourceType = cols[3],
+                                        latitude = lat,
+                                        longitude = lon,
+                                        density = cols[6],
+                                        harvestTip = cols[7],
+                                        primaryColorHex = colorHex,
+                                        editionSupport = cols[9]
+                                    )
+                                )
+                            }
+                            "EXP" -> if (cols.size >= 10) {
+                                val lat = cols[4].toFloatOrNull() ?: return@forEach
+                                val lon = cols[5].toFloatOrNull() ?: return@forEach
+                                val artifact = cols[6].takeIf { it.isNotBlank() }
+                                explorers.add(
+                                    MapExplorerPoint(
+                                        id = cols[1],
+                                        title = cols[2],
+                                        category = cols[3],
+                                        latitude = lat,
+                                        longitude = lon,
+                                        artifactName = artifact,
+                                        recommendedTame = cols[7],
+                                        journalExcerpt = cols[8],
+                                        editionSupport = cols[9]
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            resources to explorers
+        }
+    }
+
     fun getResourcePointsForMap(mapId: String): List<MapResourcePoint> {
         val canonicalId = resolveCanonicalMapId(mapId)
-        return OfficialMapDataCatalog.getResourcePoints(canonicalId)
-            ?: CustomMapDataCatalog.getResourcePoints(canonicalId)
+        return mergedResourceCache.getOrPut(canonicalId) {
+            val curated = OfficialMapDataCatalog.getResourcePoints(canonicalId)
+                ?: CustomMapDataCatalog.getResourcePoints(canonicalId)
+            val datamined = loadDataminedTsv(canonicalId).first
+            if (datamined.isEmpty()) return@getOrPut curated
+            val seenIds = HashSet<String>(curated.size + datamined.size)
+            val merged = ArrayList<MapResourcePoint>(curated.size + datamined.size)
+            curated.forEach {
+                if (seenIds.add(it.id)) merged.add(it)
+            }
+            datamined.forEach { point ->
+                if (!seenIds.add(point.id)) return@forEach
+                val isNearCuratedDuplicate = curated.any { existing ->
+                    existing.resourceType.equals(point.resourceType, ignoreCase = true) &&
+                        kotlin.math.abs(existing.latitude - point.latitude) <= 0.45f &&
+                        kotlin.math.abs(existing.longitude - point.longitude) <= 0.45f
+                }
+                if (!isNearCuratedDuplicate) {
+                    merged.add(point)
+                }
+            }
+            merged
+        }
     }
 
     fun getExplorerPointsForMap(mapId: String): List<MapExplorerPoint> {
         val canonicalId = resolveCanonicalMapId(mapId)
-        return OfficialMapDataCatalog.getExplorerPoints(canonicalId)
-            ?: CustomMapDataCatalog.getExplorerPoints(canonicalId)
+        return mergedExplorerCache.getOrPut(canonicalId) {
+            val curated = OfficialMapDataCatalog.getExplorerPoints(canonicalId)
+                ?: CustomMapDataCatalog.getExplorerPoints(canonicalId)
+            val datamined = loadDataminedTsv(canonicalId).second
+            if (datamined.isEmpty()) return@getOrPut curated
+            val seenIds = HashSet<String>(curated.size + datamined.size)
+            val merged = ArrayList<MapExplorerPoint>(curated.size + datamined.size)
+            curated.forEach {
+                if (seenIds.add(it.id)) merged.add(it)
+            }
+            datamined.forEach { point ->
+                if (!seenIds.add(point.id)) return@forEach
+                val isNearCuratedDuplicate = curated.any { existing ->
+                    existing.category.equals(point.category, ignoreCase = true) &&
+                        existing.title.equals(point.title, ignoreCase = true) &&
+                        kotlin.math.abs(existing.latitude - point.latitude) <= 0.45f &&
+                        kotlin.math.abs(existing.longitude - point.longitude) <= 0.45f
+                }
+                if (!isNearCuratedDuplicate) {
+                    merged.add(point)
+                }
+            }
+            merged
+        }
     }
 
     fun getRegionZonesForMap(mapId: String): List<MapRegionZone> {

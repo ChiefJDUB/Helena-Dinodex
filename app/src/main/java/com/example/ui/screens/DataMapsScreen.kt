@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,6 +66,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +77,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -192,9 +195,21 @@ fun DataMapsScreen(
     }
 
     var explorerFilter by remember { mutableStateOf("All") }
-    val filteredExplorerPoints = remember(explorerPoints, explorerFilter) {
-        if (explorerFilter == "All") explorerPoints
-        else explorerPoints.filter { it.category.contains(explorerFilter, ignoreCase = true) }
+    var explorerSearchQuery by remember { mutableStateOf("") }
+    val filteredExplorerPoints = remember(explorerPoints, explorerFilter, explorerSearchQuery) {
+        val byCat = if (explorerFilter == "All") {
+            explorerPoints
+        } else {
+            explorerPoints.filter { it.category.contains(explorerFilter, ignoreCase = true) }
+        }
+        val trimmed = explorerSearchQuery.trim()
+        if (trimmed.isEmpty()) byCat
+        else byCat.filter {
+            it.title.contains(trimmed, ignoreCase = true) ||
+                it.category.contains(trimmed, ignoreCase = true) ||
+                it.artifactName.orEmpty().contains(trimmed, ignoreCase = true) ||
+                it.journalExcerpt.contains(trimmed, ignoreCase = true)
+        }
     }
 
     var selectedSpawnRegion by remember(selectedMapId, creatureSpawns) { mutableStateOf(creatureSpawns.firstOrNull()) }
@@ -659,13 +674,15 @@ fun DataMapsScreen(
                                             "Oil",
                                             "Silica Pearls",
                                             "Beaver Dam",
-                                            "Element"
+                                            "Element",
+                                            "Rare Minerals"
                                         ).forEach { res ->
                                             val label = when (res) {
                                                 "Crafting Trio" -> "⚡ Metal/Obsidian/Poly"
                                                 "Metal" -> "⛏ Metal"
                                                 "Obsidian" -> "◆ Obsidian"
                                                 "Polymer" -> "🧪 Polymer"
+                                                "Rare Minerals" -> "✦ Rare Minerals"
                                                 else -> res
                                             }
                                             FilterChip(
@@ -676,10 +693,11 @@ fun DataMapsScreen(
                                                     selectedContainerColor = when (res) {
                                                         "Polymer" -> Color(0xFF00897B)
                                                         "Obsidian" -> Color(0xFF5C6BC0)
+                                                        "Rare Minerals" -> Color(0xFFAB47BC)
                                                         "Crafting Trio" -> TekCyan
                                                         else -> ArkAmber
                                                     },
-                                                    selectedLabelColor = if (res == "Polymer" || res == "Obsidian") Color.White else JournalLeatherDark,
+                                                    selectedLabelColor = if (res in listOf("Polymer", "Obsidian", "Rare Minerals")) Color.White else JournalLeatherDark,
                                                     containerColor = JournalLeatherDark,
                                                     labelColor = ParchmentTan
                                                 ),
@@ -730,26 +748,65 @@ fun DataMapsScreen(
                                 }
                             }
                             ArkDataMapLayer.EXPLORER -> {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    listOf("All", "Helena Note", "Artifact Cave", "Obelisk", "Tek Terminal").forEach { exp ->
-                                        FilterChip(
-                                            selected = explorerFilter == exp,
-                                            onClick = { explorerFilter = exp },
-                                            label = { Text(text = exp, fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
-                                            colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = ArkAmber,
-                                                selectedLabelColor = JournalLeatherDark,
-                                                containerColor = JournalLeatherDark,
-                                                labelColor = ParchmentTan
-                                            ),
-                                            modifier = Modifier.height(30.dp)
-                                        )
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        listOf("All", "Helena Note", "Artifact Cave", "Obelisk", "Tek Terminal").forEach { exp ->
+                                            FilterChip(
+                                                selected = explorerFilter == exp,
+                                                onClick = { explorerFilter = exp },
+                                                label = { Text(text = exp, fontSize = 10.sp, fontFamily = FontFamily.Monospace) },
+                                                colors = FilterChipDefaults.filterChipColors(
+                                                    selectedContainerColor = ArkAmber,
+                                                    selectedLabelColor = JournalLeatherDark,
+                                                    containerColor = JournalLeatherDark,
+                                                    labelColor = ParchmentTan
+                                                ),
+                                                modifier = Modifier.height(30.dp)
+                                            )
+                                        }
                                     }
+                                    OutlinedTextField(
+                                        value = explorerSearchQuery,
+                                        onValueChange = { explorerSearchQuery = it },
+                                        placeholder = {
+                                            Text(
+                                                text = "Filter notes, caves, artifacts, watchtowers, runes...",
+                                                fontSize = 10.sp,
+                                                fontFamily = FontFamily.Monospace,
+                                                color = ParchmentTan.copy(alpha = 0.7f),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(imageVector = Icons.Default.Search, contentDescription = "Filter explorer points", tint = ArkAmber, modifier = Modifier.size(16.dp))
+                                        },
+                                        trailingIcon = {
+                                            if (explorerSearchQuery.isNotBlank()) {
+                                                IconButton(onClick = { explorerSearchQuery = "" }) {
+                                                    Icon(imageVector = Icons.Default.Close, contentDescription = "Clear explorer search", tint = ParchmentTan, modifier = Modifier.size(15.dp))
+                                                }
+                                            }
+                                        },
+                                        singleLine = true,
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedTextColor = ParchmentLight,
+                                            unfocusedTextColor = ParchmentTan,
+                                            focusedBorderColor = ArkAmber,
+                                            unfocusedBorderColor = InkBrown,
+                                            focusedContainerColor = JournalLeatherDark,
+                                            unfocusedContainerColor = JournalLeatherDark
+                                        ),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(48.dp)
+                                            .testTag("explorer_search_input")
+                                    )
                                 }
                             }
                             ArkDataMapLayer.REGIONS -> Text(
@@ -799,14 +856,25 @@ fun DataMapsScreen(
                         ) {
                             if (activeLayer == ArkDataMapLayer.RESOURCE) {
                                 Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text("⛏ Metal", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = Color(0xFFE0E0E0))
-                                    Text("◆ Obsidian", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = Color(0xFF9FA8DA))
-                                    Text("🧪 Polymer", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = Color(0xFF4DB6AC))
+                                    Text("◆ Obs", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = Color(0xFF9FA8DA))
+                                    Text("🧪 Poly", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = Color(0xFF4DB6AC))
                                     Text("(${filteredResourcePoints.size})", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = ArkAmber, fontWeight = FontWeight.Bold)
+                                }
+                            } else if (activeLayer == ArkDataMapLayer.EXPLORER) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("🏛 Cave", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = Color(0xFFEF9A9A))
+                                    Text("🗼 Obelisk", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = Color(0xFF80DEEA))
+                                    Text("📜 Note", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = ArkAmber)
+                                    Text("(${filteredExplorerPoints.size})", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = ParchmentLight, fontWeight = FontWeight.Bold)
                                 }
                             } else {
                                 Text(
@@ -906,13 +974,30 @@ fun DataMapsScreen(
                                 return boxHeight * (0.5f + (ny - 0.5f) * mapZoom) + with(density) { clampedPan.y.toDp() }
                             }
 
+                            fun mapLonToXPx(lon: Float): Float {
+                                val nx = lon / 100f
+                                return boxWidthPx * (0.5f + (nx - 0.5f) * mapZoom) + clampedPan.x
+                            }
+
+                            fun mapLatToYPx(lat: Float): Float {
+                                val ny = lat / 100f
+                                return boxHeightPx * (0.5f + (ny - 0.5f) * mapZoom) + clampedPan.y
+                            }
+
+                            val currentLayerState by rememberUpdatedState(activeLayer)
+                            val currentResourceListState by rememberUpdatedState(filteredResourcePoints)
+                            val currentExplorerListState by rememberUpdatedState(filteredExplorerPoints)
+                            val currentZoomState by rememberUpdatedState(mapZoom)
+                            val currentPanState by rememberUpdatedState(clampedPan)
+                            val tapThresholdPx = with(density) { 24.dp.toPx() }
+
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .pointerInput(selectedMapId, mapZoom) {
+                                    .pointerInput(selectedMapId, boxWidthPx, boxHeightPx) {
                                         detectTapGestures(
                                             onDoubleTap = { tapOffset ->
-                                                if (mapZoom > 1f) {
+                                                if (currentZoomState > 1f) {
                                                     mapZoom = 1f
                                                     mapPanOffset = Offset.Zero
                                                 } else {
@@ -929,11 +1014,53 @@ fun DataMapsScreen(
                                                 }
                                             },
                                             onTap = { tapOffset ->
-                                                val nx = (((tapOffset.x - clampedPan.x) / boxWidthPx) - 0.5f) / mapZoom + 0.5f
-                                                val ny = (((tapOffset.y - clampedPan.y) / boxHeightPx) - 0.5f) / mapZoom + 0.5f
+                                                val z = currentZoomState
+                                                val pan = currentPanState
+                                                val nx = (((tapOffset.x - pan.x) / boxWidthPx) - 0.5f) / z + 0.5f
+                                                val ny = (((tapOffset.y - pan.y) / boxHeightPx) - 0.5f) / z + 0.5f
                                                 val lon = (nx * 100f).coerceIn(0f, 100f)
                                                 val lat = (ny * 100f).coerceIn(0f, 100f)
                                                 customWaypoint = Pair(lat, lon)
+
+                                                when (currentLayerState) {
+                                                    ArkDataMapLayer.RESOURCE -> {
+                                                        var bestDistSq = tapThresholdPx * tapThresholdPx
+                                                        var nearest: com.example.data.MapResourcePoint? = null
+                                                        currentResourceListState.forEach { pt ->
+                                                            val px = boxWidthPx * (0.5f + (pt.longitude / 100f - 0.5f) * z) + pan.x
+                                                            val py = boxHeightPx * (0.5f + (pt.latitude / 100f - 0.5f) * z) + pan.y
+                                                            val dx = px - tapOffset.x
+                                                            val dy = py - tapOffset.y
+                                                            val dSq = dx * dx + dy * dy
+                                                            if (dSq <= bestDistSq) {
+                                                                bestDistSq = dSq
+                                                                nearest = pt
+                                                            }
+                                                        }
+                                                        if (nearest != null) {
+                                                            selectedResourcePoint = nearest
+                                                        }
+                                                    }
+                                                    ArkDataMapLayer.EXPLORER -> {
+                                                        var bestDistSq = tapThresholdPx * tapThresholdPx
+                                                        var nearest: com.example.data.MapExplorerPoint? = null
+                                                        currentExplorerListState.forEach { pt ->
+                                                            val px = boxWidthPx * (0.5f + (pt.longitude / 100f - 0.5f) * z) + pan.x
+                                                            val py = boxHeightPx * (0.5f + (pt.latitude / 100f - 0.5f) * z) + pan.y
+                                                            val dx = px - tapOffset.x
+                                                            val dy = py - tapOffset.y
+                                                            val dSq = dx * dx + dy * dy
+                                                            if (dSq <= bestDistSq) {
+                                                                bestDistSq = dSq
+                                                                nearest = pt
+                                                            }
+                                                        }
+                                                        if (nearest != null) {
+                                                            selectedExplorerPoint = nearest
+                                                        }
+                                                    }
+                                                    else -> Unit
+                                                }
                                             }
                                         )
                                     }
@@ -1153,56 +1280,86 @@ fun DataMapsScreen(
                                         }
                                     }
                                     ArkDataMapLayer.RESOURCE -> {
-                                        filteredResourcePoints.forEach { res ->
-                                            val isSel = selectedResourcePoint?.id == res.id
-                                            Box(
-                                                modifier = Modifier
-                                                    .offset(x = mapLonToX(res.longitude) - 24.dp, y = mapLatToY(res.latitude) - 24.dp)
-                                                    .size(48.dp)
-                                                    .clickable { selectedResourcePoint = res }
-                                                    .testTag("resource_pin_${res.id}"),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                if (isSel) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .size(30.dp)
-                                                            .scale(pulseScale)
-                                                            .clip(CircleShape)
-                                                            .background(ArkAmber.copy(alpha = 0.45f))
-                                                    )
+                                        Canvas(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .testTag("resource_pins_canvas")
+                                        ) {
+                                            val w = size.width
+                                            val h = size.height
+                                            val baseRadius = when {
+                                                mapZoom >= 2.2f -> 5.5.dp.toPx()
+                                                mapZoom >= 1.4f -> 4.3.dp.toPx()
+                                                else -> 3.4.dp.toPx()
+                                            }
+                                            val borderStroke = 1.0.dp.toPx()
+
+                                            filteredResourcePoints.forEach { res ->
+                                                if (res.id == selectedResourcePoint?.id) return@forEach
+                                                val cx = w * (0.5f + (res.longitude / 100f - 0.5f) * mapZoom) + clampedPan.x
+                                                val cy = h * (0.5f + (res.latitude / 100f - 0.5f) * mapZoom) + clampedPan.y
+                                                if (cx < -16f || cx > w + 16f || cy < -16f || cy > h + 16f) return@forEach
+                                                val fill = Color(res.primaryColorHex)
+                                                when (res.resourceType) {
+                                                    "Obsidian", "Crystal", "Rare Minerals" -> {
+                                                        val r = baseRadius * 1.12f
+                                                        val diamond = Path().apply {
+                                                            moveTo(cx, cy - r)
+                                                            lineTo(cx + r, cy)
+                                                            lineTo(cx, cy + r)
+                                                            lineTo(cx - r, cy)
+                                                            close()
+                                                        }
+                                                        drawPath(diamond, color = fill)
+                                                        drawPath(diamond, color = Color.White.copy(alpha = 0.85f), style = Stroke(width = borderStroke))
+                                                    }
+                                                    "Metal", "Element" -> {
+                                                        val s = baseRadius * 1.65f
+                                                        drawRect(
+                                                            color = fill,
+                                                            topLeft = Offset(cx - s / 2f, cy - s / 2f),
+                                                            size = Size(s, s)
+                                                        )
+                                                        drawRect(
+                                                            color = Color.White.copy(alpha = 0.85f),
+                                                            topLeft = Offset(cx - s / 2f, cy - s / 2f),
+                                                            size = Size(s, s),
+                                                            style = Stroke(width = borderStroke)
+                                                        )
+                                                    }
+                                                    else -> {
+                                                        drawCircle(color = fill, radius = baseRadius, center = Offset(cx, cy))
+                                                        drawCircle(color = Color.White.copy(alpha = 0.88f), radius = baseRadius, center = Offset(cx, cy), style = Stroke(width = borderStroke))
+                                                    }
                                                 }
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(if (isSel) 22.dp else 16.dp)
-                                                        .clip(CircleShape)
-                                                        .background(Color(res.primaryColorHex))
-                                                        .border(if (isSel) 2.dp else 1.5.dp, if (isSel) ArkAmber else Color.White, CircleShape),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Text(
-                                                        text = when (res.resourceType) {
-                                                            "Metal" -> "⛏"
-                                                            "Obsidian" -> "◆"
-                                                            "Polymer" -> "🧪"
-                                                            "Crystal" -> "✦"
-                                                            "Oil" -> "💧"
-                                                            "Silica Pearls" -> "⚪"
-                                                            "Beaver Dam" -> "🪵"
-                                                            "Element" -> "⚡"
-                                                            else -> "•"
-                                                        },
-                                                        fontSize = if (isSel) 10.sp else 8.sp,
-                                                        color = Color.White
-                                                    )
-                                                }
+                                            }
+
+                                            selectedResourcePoint?.let { sel ->
+                                                val cx = w * (0.5f + (sel.longitude / 100f - 0.5f) * mapZoom) + clampedPan.x
+                                                val cy = h * (0.5f + (sel.latitude / 100f - 0.5f) * mapZoom) + clampedPan.y
+                                                drawCircle(
+                                                    color = ArkAmber.copy(alpha = 0.45f),
+                                                    radius = 12.5.dp.toPx() * pulseScale,
+                                                    center = Offset(cx, cy)
+                                                )
+                                                drawCircle(
+                                                    color = Color(sel.primaryColorHex),
+                                                    radius = 7.2.dp.toPx(),
+                                                    center = Offset(cx, cy)
+                                                )
+                                                drawCircle(
+                                                    color = ArkAmber,
+                                                    radius = 7.2.dp.toPx(),
+                                                    center = Offset(cx, cy),
+                                                    style = Stroke(width = 2.2.dp.toPx())
+                                                )
                                             }
                                         }
 
                                         // Live Callout Badge for active selected resource pin
                                         selectedResourcePoint?.let { activeRes ->
-                                            val pinX = mapLonToX(activeRes.longitude)
-                                            val pinY = mapLatToY(activeRes.latitude)
+                                            val pinX = with(density) { mapLonToXPx(activeRes.longitude).toDp() }
+                                            val pinY = with(density) { mapLatToYPx(activeRes.latitude).toDp() }
                                             val calloutWidth = 176.dp
                                             val clampedX = (pinX - calloutWidth / 2).coerceIn(6.dp, (boxWidth - calloutWidth - 6.dp).coerceAtLeast(6.dp))
                                             val showBelow = pinY < 56.dp
@@ -1246,38 +1403,124 @@ fun DataMapsScreen(
                                             }
                                         }
                                     }
-                                    ArkDataMapLayer.EXPLORER -> filteredExplorerPoints.forEach { exp ->
-                                        val isSel = selectedExplorerPoint?.id == exp.id
-                                        Box(
+                                    ArkDataMapLayer.EXPLORER -> {
+                                        Canvas(
                                             modifier = Modifier
-                                                .offset(x = mapLonToX(exp.longitude) - 24.dp, y = mapLatToY(exp.latitude) - 24.dp)
-                                                .size(48.dp)
-                                                .clickable { selectedExplorerPoint = exp },
-                                            contentAlignment = Alignment.Center
+                                                .fillMaxSize()
+                                                .testTag("explorer_pins_canvas")
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(if (isSel) 22.dp else 16.dp)
-                                                    .scale(if (isSel) pulseScale else 1f)
-                                                    .clip(RoundedCornerShape(4.dp))
-                                                    .background(
-                                                        when (exp.category) {
-                                                            "Artifact Cave" -> Color(0xFFE53935)
-                                                            "Obelisk", "Tek Terminal" -> Color(0xFF00ACC1)
-                                                            else -> ArkAmber
+                                            val w = size.width
+                                            val h = size.height
+                                            val baseRadius = when {
+                                                mapZoom >= 2.2f -> 5.8.dp.toPx()
+                                                mapZoom >= 1.4f -> 4.6.dp.toPx()
+                                                else -> 3.8.dp.toPx()
+                                            }
+                                            val borderStroke = 1.0.dp.toPx()
+
+                                            filteredExplorerPoints.forEach { exp ->
+                                                if (exp.id == selectedExplorerPoint?.id) return@forEach
+                                                val cx = w * (0.5f + (exp.longitude / 100f - 0.5f) * mapZoom) + clampedPan.x
+                                                val cy = h * (0.5f + (exp.latitude / 100f - 0.5f) * mapZoom) + clampedPan.y
+                                                if (cx < -16f || cx > w + 16f || cy < -16f || cy > h + 16f) return@forEach
+                                                when (exp.category) {
+                                                    "Artifact Cave" -> {
+                                                        val r = baseRadius * 1.25f
+                                                        val tri = Path().apply {
+                                                            moveTo(cx, cy - r)
+                                                            lineTo(cx + r, cy + r * 0.85f)
+                                                            lineTo(cx - r, cy + r * 0.85f)
+                                                            close()
                                                         }
-                                                    )
-                                                    .border(1.dp, Color.White, RoundedCornerShape(4.dp)),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(
-                                                    text = when (exp.category) {
-                                                        "Artifact Cave" -> "🏛"
-                                                        "Obelisk", "Tek Terminal" -> "🗼"
-                                                        else -> "📜"
-                                                    },
-                                                    fontSize = if (isSel) 10.sp else 8.sp
+                                                        drawPath(tri, color = Color(0xFFE53935))
+                                                        drawPath(tri, color = Color.White, style = Stroke(width = borderStroke))
+                                                    }
+                                                    "Obelisk", "Tek Terminal" -> {
+                                                        val r = baseRadius * 1.3f
+                                                        val diamond = Path().apply {
+                                                            moveTo(cx, cy - r)
+                                                            lineTo(cx + r, cy)
+                                                            lineTo(cx, cy + r)
+                                                            lineTo(cx - r, cy)
+                                                            close()
+                                                        }
+                                                        drawPath(diamond, color = Color(0xFF00ACC1))
+                                                        drawPath(diamond, color = Color.White, style = Stroke(width = borderStroke))
+                                                    }
+                                                    else -> {
+                                                        drawCircle(color = ArkAmber, radius = baseRadius, center = Offset(cx, cy))
+                                                        drawCircle(color = Color.White, radius = baseRadius, center = Offset(cx, cy), style = Stroke(width = borderStroke))
+                                                    }
+                                                }
+                                            }
+
+                                            selectedExplorerPoint?.let { sel ->
+                                                val cx = w * (0.5f + (sel.longitude / 100f - 0.5f) * mapZoom) + clampedPan.x
+                                                val cy = h * (0.5f + (sel.latitude / 100f - 0.5f) * mapZoom) + clampedPan.y
+                                                val selColor = when (sel.category) {
+                                                    "Artifact Cave" -> Color(0xFFE53935)
+                                                    "Obelisk", "Tek Terminal" -> Color(0xFF00ACC1)
+                                                    else -> ArkAmber
+                                                }
+                                                drawCircle(
+                                                    color = TekCyan.copy(alpha = 0.45f),
+                                                    radius = 12.5.dp.toPx() * pulseScale,
+                                                    center = Offset(cx, cy)
                                                 )
+                                                drawCircle(color = selColor, radius = 7.4.dp.toPx(), center = Offset(cx, cy))
+                                                drawCircle(color = Color.White, radius = 7.4.dp.toPx(), center = Offset(cx, cy), style = Stroke(width = 2.0.dp.toPx()))
+                                            }
+                                        }
+
+                                        selectedExplorerPoint?.let { activeExp ->
+                                            val pinX = with(density) { mapLonToXPx(activeExp.longitude).toDp() }
+                                            val pinY = with(density) { mapLatToYPx(activeExp.latitude).toDp() }
+                                            val calloutWidth = 184.dp
+                                            val clampedX = (pinX - calloutWidth / 2).coerceIn(6.dp, (boxWidth - calloutWidth - 6.dp).coerceAtLeast(6.dp))
+                                            val showBelow = pinY < 56.dp
+                                            val calloutY = if (showBelow) pinY + 18.dp else (pinY - 48.dp).coerceAtLeast(6.dp)
+                                            Row(
+                                                modifier = Modifier
+                                                    .offset(x = clampedX, y = calloutY)
+                                                    .width(calloutWidth)
+                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .background(JournalLeatherDark.copy(alpha = 0.92f))
+                                                    .border(1.dp, TekCyan, RoundedCornerShape(6.dp))
+                                                    .padding(horizontal = 7.dp, vertical = 4.dp)
+                                                    .testTag("selected_explorer_callout"),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(8.dp)
+                                                        .clip(CircleShape)
+                                                        .background(
+                                                            when (activeExp.category) {
+                                                                "Artifact Cave" -> Color(0xFFE53935)
+                                                                "Obelisk", "Tek Terminal" -> Color(0xFF00ACC1)
+                                                                else -> ArkAmber
+                                                            }
+                                                        )
+                                                )
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = activeExp.title,
+                                                        fontSize = 9.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        fontFamily = FontFamily.Monospace,
+                                                        color = ParchmentLight,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                    Text(
+                                                        text = "${activeExp.category} • %.1f° / %.1f°".format(activeExp.latitude, activeExp.longitude),
+                                                        fontSize = 8.sp,
+                                                        fontFamily = FontFamily.Monospace,
+                                                        color = TekCyan,
+                                                        maxLines = 1
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -1336,123 +1579,161 @@ fun DataMapsScreen(
                 }
             }
 
-            // SECTION 6: DETAIL CARD + QUICK INDEX ROWS FOR CURRENT LAYER
-            item {
-                when (activeLayer) {
-                    ArkDataMapLayer.SPAWN -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            SpawnRegionDetailCard(
-                                spawn = selectedSpawnRegion,
-                                creature = selectedCreature,
-                                onCopyCommand = { copyToClipboard(context, it, "Spawn command copied!") }
-                            )
-                            creatureSpawns.forEach { sp ->
-                                DataMapIndexRow(
-                                    title = sp.regionName,
-                                    subtitle = "${sp.biome} • ${sp.density.label}",
-                                    lat = sp.latitude,
-                                    lon = sp.longitude,
-                                    accentColor = TekCyan,
-                                    isSelected = selectedSpawnRegion?.id == sp.id,
-                                    onClick = { selectedSpawnRegion = sp }
-                                )
-                            }
-                        }
+            // SECTION 6: DETAIL CARD + VIRTUALIZED INDEX ROWS FOR CURRENT LAYER
+            when (activeLayer) {
+                ArkDataMapLayer.SPAWN -> {
+                    item(key = "spawn_detail_card") {
+                        SpawnRegionDetailCard(
+                            spawn = selectedSpawnRegion,
+                            creature = selectedCreature,
+                            onCopyCommand = { copyToClipboard(context, it, "Spawn command copied!") }
+                        )
                     }
-                    ArkDataMapLayer.RESOURCE -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ResourcePointDetailCard(
-                                resource = selectedResourcePoint,
-                                onCopyCoords = { copyToClipboard(context, it, "GPS coordinates copied!") },
-                                onCopyTeleport = { copyToClipboard(context, it, "Teleport command copied!") }
-                            )
-                            if (filteredResourcePoints.isEmpty()) {
-                                Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(containerColor = JournalLeatherSurface),
-                                    shape = RoundedCornerShape(8.dp)
+                    items(items = creatureSpawns, key = { it.id }) { sp ->
+                        DataMapIndexRow(
+                            title = sp.regionName,
+                            subtitle = "${sp.biome} • ${sp.density.label}",
+                            lat = sp.latitude,
+                            lon = sp.longitude,
+                            accentColor = TekCyan,
+                            isSelected = selectedSpawnRegion?.id == sp.id,
+                            onClick = { selectedSpawnRegion = sp }
+                        )
+                    }
+                }
+                ArkDataMapLayer.RESOURCE -> {
+                    item(key = "resource_detail_card") {
+                        ResourcePointDetailCard(
+                            resource = selectedResourcePoint,
+                            onCopyCoords = { copyToClipboard(context, it, "GPS coordinates copied!") },
+                            onCopyTeleport = { copyToClipboard(context, it, "Teleport command copied!") }
+                        )
+                    }
+                    if (filteredResourcePoints.isEmpty()) {
+                        item(key = "resource_empty_state") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = JournalLeatherSurface),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(14.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    Text(
+                                        text = "No matching '$resourceFilter' resource nodes on ${currentMap.displayName}.",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 10.sp,
+                                        color = ParchmentTan
+                                    )
+                                    OutlinedButton(
+                                        onClick = {
+                                            resourceFilter = "All"
+                                            resourceSearchQuery = ""
+                                        },
+                                        shape = RoundedCornerShape(4.dp)
                                     ) {
-                                        Text(
-                                            text = "No matching '$resourceFilter' resource nodes on ${currentMap.displayName}.",
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 10.sp,
-                                            color = ParchmentTan
-                                        )
-                                        OutlinedButton(
-                                            onClick = {
-                                                resourceFilter = "All"
-                                                resourceSearchQuery = ""
-                                            },
-                                            shape = RoundedCornerShape(4.dp)
-                                        ) {
-                                            Text("SHOW ALL RESOURCES", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = ArkAmber)
-                                        }
+                                        Text("SHOW ALL RESOURCES", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = ArkAmber)
                                     }
                                 }
-                            } else {
-                                filteredResourcePoints.forEach { res ->
-                                    DataMapIndexRow(
-                                        title = res.name,
-                                        subtitle = "${res.resourceType} • ${res.density}",
-                                        lat = res.latitude,
-                                        lon = res.longitude,
-                                        accentColor = Color(res.primaryColorHex),
-                                        isSelected = selectedResourcePoint?.id == res.id,
-                                        onClick = { selectedResourcePoint = res }
+                            }
+                        }
+                    } else {
+                        items(items = filteredResourcePoints, key = { it.id }) { res ->
+                            DataMapIndexRow(
+                                title = res.name,
+                                subtitle = "${res.resourceType} • ${res.density}",
+                                lat = res.latitude,
+                                lon = res.longitude,
+                                accentColor = Color(res.primaryColorHex),
+                                isSelected = selectedResourcePoint?.id == res.id,
+                                onClick = { selectedResourcePoint = res }
+                            )
+                        }
+                    }
+                }
+                ArkDataMapLayer.EXPLORER -> {
+                    item(key = "explorer_detail_card") {
+                        ExplorerPointDetailCard(
+                            explorer = selectedExplorerPoint,
+                            onCopyCoords = { copyToClipboard(context, it, "Cave/Note coordinates copied!") }
+                        )
+                    }
+                    if (filteredExplorerPoints.isEmpty()) {
+                        item(key = "explorer_empty_state") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = JournalLeatherSurface),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = "No matching explorer locations on ${currentMap.displayName}.",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 10.sp,
+                                        color = ParchmentTan
                                     )
+                                    OutlinedButton(
+                                        onClick = {
+                                            explorerFilter = "All"
+                                            explorerSearchQuery = ""
+                                        },
+                                        shape = RoundedCornerShape(4.dp)
+                                    ) {
+                                        Text("SHOW ALL EXPLORER POINTS", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = ArkAmber)
+                                    }
                                 }
                             }
                         }
-                    }
-                    ArkDataMapLayer.EXPLORER -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ExplorerPointDetailCard(
-                                explorer = selectedExplorerPoint,
-                                onCopyCoords = { copyToClipboard(context, it, "Cave/Note coordinates copied!") }
+                    } else {
+                        items(items = filteredExplorerPoints, key = { it.id }) { exp ->
+                            DataMapIndexRow(
+                                title = exp.title,
+                                subtitle = "${exp.category}${exp.artifactName?.let { " • $it" } ?: ""}",
+                                lat = exp.latitude,
+                                lon = exp.longitude,
+                                accentColor = if (exp.category == "Artifact Cave") Color(0xFFE53935) else ArkAmber,
+                                isSelected = selectedExplorerPoint?.id == exp.id,
+                                onClick = { selectedExplorerPoint = exp }
                             )
-                            filteredExplorerPoints.forEach { exp ->
-                                DataMapIndexRow(
-                                    title = exp.title,
-                                    subtitle = "${exp.category}${exp.artifactName?.let { " • $it" } ?: ""}",
-                                    lat = exp.latitude,
-                                    lon = exp.longitude,
-                                    accentColor = if (exp.category == "Artifact Cave") Color(0xFFE53935) else ArkAmber,
-                                    isSelected = selectedExplorerPoint?.id == exp.id,
-                                    onClick = { selectedExplorerPoint = exp }
-                                )
-                            }
                         }
                     }
-                    ArkDataMapLayer.REGIONS -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            RegionZoneDetailCard(region = selectedRegionZone)
-                            regionZones.forEach { reg ->
-                                DataMapIndexRow(
-                                    title = reg.name,
-                                    subtitle = "${reg.tempRange} • ${reg.hazardRating}",
-                                    lat = reg.latitude,
-                                    lon = reg.longitude,
-                                    accentColor = Color(reg.primaryColorHex),
-                                    isSelected = selectedRegionZone?.id == reg.id,
-                                    onClick = { selectedRegionZone = reg }
-                                )
-                            }
-                        }
-                    }
-                    ArkDataMapLayer.WAYPOINTS -> WaypointOverlayDetailCard(
-                        customWaypoint = customWaypoint,
-                        mapInfo = currentMap,
-                        onCopyTeleport = { copyToClipboard(context, it, "Teleport command copied!") }
-                    )
-                    else -> Unit
                 }
+                ArkDataMapLayer.REGIONS -> {
+                    item(key = "region_detail_card") {
+                        RegionZoneDetailCard(region = selectedRegionZone)
+                    }
+                    items(items = regionZones, key = { it.id }) { reg ->
+                        DataMapIndexRow(
+                            title = reg.name,
+                            subtitle = "${reg.tempRange} • ${reg.hazardRating}",
+                            lat = reg.latitude,
+                            lon = reg.longitude,
+                            accentColor = Color(reg.primaryColorHex),
+                            isSelected = selectedRegionZone?.id == reg.id,
+                            onClick = { selectedRegionZone = reg }
+                        )
+                    }
+                }
+                ArkDataMapLayer.WAYPOINTS -> {
+                    item(key = "waypoint_detail_card") {
+                        WaypointOverlayDetailCard(
+                            customWaypoint = customWaypoint,
+                            mapInfo = currentMap,
+                            onCopyTeleport = { copyToClipboard(context, it, "Teleport command copied!") }
+                        )
+                    }
+                }
+                else -> Unit
             }
         }
     }

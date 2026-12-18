@@ -2320,6 +2320,61 @@ class ExampleRobolectricTest {
         )
         assertTrue("Extinction Polymer search for Corrupted must match Corrupted Nodule nodes", extPoly.size >= 2)
     }
+
+    @Test
+    fun `testFullDataminedResourcesAndExplorerPointsAcrossAllMaps`() {
+        val allMaps = com.example.data.ArkMapRegistry.ALL_MAPS
+        assertEquals(35, allMaps.size)
+
+        // Verify dense wiki-datamined official maps
+        assertTrue("The Island resources >= 400", com.example.data.MapDataCatalog.getResourcePointsForMap("the_island").size >= 400)
+        assertTrue("The Island explorer >= 200", com.example.data.MapDataCatalog.getExplorerPointsForMap("the_island").size >= 200)
+        assertTrue("Aberration resources >= 800", com.example.data.MapDataCatalog.getResourcePointsForMap("aberration").size >= 800)
+        assertTrue("Aberration explorer >= 180", com.example.data.MapDataCatalog.getExplorerPointsForMap("aberration").size >= 180)
+        assertTrue("Extinction resources >= 800", com.example.data.MapDataCatalog.getResourcePointsForMap("extinction").size >= 800)
+        assertTrue("Extinction explorer >= 180", com.example.data.MapDataCatalog.getExplorerPointsForMap("extinction").size >= 180)
+        assertTrue("Lost Colony resources >= 1000", com.example.data.MapDataCatalog.getResourcePointsForMap("lost_colony").size >= 1000)
+        assertTrue("Lost Colony explorer >= 60", com.example.data.MapDataCatalog.getExplorerPointsForMap("lost_colony").size >= 60)
+        assertTrue("Fjordur resources >= 600", com.example.data.MapDataCatalog.getResourcePointsForMap("fjordur").size >= 600)
+        assertTrue("Fjordur explorer >= 200", com.example.data.MapDataCatalog.getExplorerPointsForMap("fjordur").size >= 200)
+        assertTrue(
+            "Crystal Isles must include at least 18 artifact caves",
+            com.example.data.MapDataCatalog.getExplorerPointsForMap("crystal_isles").count { it.category == "Artifact Cave" } >= 18
+        )
+        assertTrue("Dragontopia resources >= 25", com.example.data.MapDataCatalog.getResourcePointsForMap("dragontopia").size >= 25)
+        assertTrue(
+            "Dragontopia explorer must include 84+ watchtowers & caves",
+            com.example.data.MapDataCatalog.getExplorerPointsForMap("dragontopia").size >= 84
+        )
+
+        // Verify Rare Minerals filtering works on Scorched Earth and Aberration
+        val scorchedRare = com.example.data.MapDataCatalog.filterResources(
+            com.example.data.MapDataCatalog.getResourcePointsForMap("scorched_earth"),
+            "Rare Minerals"
+        )
+        assertTrue("Scorched Earth must have Rare Minerals (Sulfur/Salt) nodes", scorchedRare.isNotEmpty())
+        val abRare = com.example.data.MapDataCatalog.filterResources(
+            com.example.data.MapDataCatalog.getResourcePointsForMap("aberration"),
+            "Rare Minerals"
+        )
+        assertTrue("Aberration must have Rare Minerals (Gems/Gas) nodes", abRare.isNotEmpty())
+
+        // Verify every single map (all 35 official + custom) has rich datamined coverage & valid coords
+        allMaps.forEach { map ->
+            val res = com.example.data.MapDataCatalog.getResourcePointsForMap(map.id)
+            val exp = com.example.data.MapDataCatalog.getExplorerPointsForMap(map.id)
+            assertTrue("Map ${map.id} must have >= 25 resources (had ${res.size})", res.size >= 25)
+            assertTrue("Map ${map.id} must have >= 10 explorer locations (had ${exp.size})", exp.size >= 10)
+            res.forEach { r ->
+                assertTrue("${map.id} res '${r.name}' name non-blank", r.name.isNotBlank())
+                assertTrue("${map.id} res '${r.name}' coords valid", r.latitude in 0f..100f && r.longitude in 0f..100f)
+            }
+            exp.forEach { e ->
+                assertTrue("${map.id} exp '${e.title}' title non-blank", e.title.isNotBlank())
+                assertTrue("${map.id} exp '${e.title}' coords valid", e.latitude in 0f..100f && e.longitude in 0f..100f)
+            }
+        }
+    }
 }
 
 

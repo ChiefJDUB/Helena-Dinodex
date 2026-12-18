@@ -57,7 +57,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,6 +81,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
@@ -103,7 +103,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import java.util.Calendar
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Real-Life Calendar Seasons for the Dinodex Cover itself (zero red).
@@ -1112,11 +1116,6 @@ fun DinodexLoadingSplashScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CompactSeasonalArkEmblem(
-                            season = activePalette.baseSeason,
-                            paletteOverride = activePalette
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
                                 text = "DINODEX COVER: ${activePalette.title.uppercase()} (${activePalette.subtitle})",
@@ -1783,15 +1782,15 @@ fun DinodexLoadingSplashScreen(
 
                 Spacer(modifier = Modifier.height(5.dp))
 
-                LinearProgressIndicator(
-                    progress = { progress },
+                AnimatedRaptorLoadingTrack(
+                    progress = progress,
+                    primaryColor = activePalette.leftFacetColor,
+                    accentColor = activePalette.tekCoreCyanColor,
+                    isReady = isReadyToEnter,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .testTag("dinodex_progress_bar"),
-                    color = if (isReadyToEnter) activePalette.tekCoreCyanColor else activePalette.leftFacetColor,
-                    trackColor = Color(0xFF232B23)
+                        .height(38.dp)
+                        .testTag("dinodex_progress_bar")
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -1856,6 +1855,241 @@ fun DinodexLoadingSplashScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Animated Raptor Loading Track:
+ * Replaces static emblems/bars with an articulated running Velociraptor sprinting
+ * along the loading bar and snapping at the leading progress beacon.
+ */
+@Composable
+fun AnimatedRaptorLoadingTrack(
+    progress: Float,
+    primaryColor: Color,
+    accentColor: Color,
+    isReady: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "RaptorChaseLoop")
+    val stridePhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2.0 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 360, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "RaptorStride"
+    )
+    val orbPulse by infiniteTransition.animateFloat(
+        initialValue = 0.75f,
+        targetValue = 1.25f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 480, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "PreyOrbPulse"
+    )
+
+    Box(modifier = modifier) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("animated_raptor_loader")
+        ) {
+            val w = size.width
+            val h = size.height
+            val trackHeight = 6.dp.toPx()
+            val trackY = h - trackHeight - 2.dp.toPx()
+            val clampedProgress = progress.coerceIn(0.03f, 1f)
+
+            // 1. Background progress track
+            drawRoundRect(
+                color = Color(0xFF1B231D),
+                topLeft = Offset(0f, trackY),
+                size = Size(w, trackHeight),
+                cornerRadius = CornerRadius(trackHeight / 2f, trackHeight / 2f)
+            )
+
+            // 2. Filled loading progress trail
+            val fillWidth = (w * clampedProgress).coerceAtLeast(trackHeight)
+            drawRoundRect(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(primaryColor.copy(alpha = 0.85f), accentColor),
+                    startX = 0f,
+                    endX = fillWidth
+                ),
+                topLeft = Offset(0f, trackY),
+                size = Size(fillWidth, trackHeight),
+                cornerRadius = CornerRadius(trackHeight / 2f, trackHeight / 2f)
+            )
+
+            // 3. Leading Prey / Loading Spark Orb (the target the Raptor is chasing)
+            val orbLeadPx = 12.dp.toPx() * (1f - clampedProgress * 0.45f)
+            val orbX = (fillWidth + orbLeadPx).coerceIn(18.dp.toPx(), w - 7.dp.toPx())
+            val orbY = trackY - 9.dp.toPx() + sin(stridePhase * 1.5f) * 2.5f
+            val orbColor = if (isReady) accentColor else primaryColor
+
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(orbColor.copy(alpha = 0.75f), Color.Transparent),
+                    center = Offset(orbX, orbY),
+                    radius = 11.dp.toPx() * orbPulse
+                ),
+                center = Offset(orbX, orbY),
+                radius = 11.dp.toPx() * orbPulse
+            )
+            drawCircle(
+                color = Color.White,
+                radius = 3.2.dp.toPx(),
+                center = Offset(orbX, orbY)
+            )
+
+            // 4. Sprinting Articulated ARK Raptor right behind the target orb
+            val unit = (h * 0.032f).coerceAtLeast(0.85f)
+            val raptorAnchorX = (orbX - 24f * unit).coerceIn(24f * unit, w - 20f * unit)
+            val gallopBounce = abs(sin(stridePhase)) * 2.8f * unit
+            val groundY = trackY - 1.dp.toPx()
+            val hipX = raptorAnchorX
+            val hipY = groundY - 12.5f * unit - gallopBounce
+
+            // Kick-up dust / speed streaks behind Raptor heels
+            for (i in 1..3) {
+                val streakPhase = ((stridePhase / (2.0 * PI)).toFloat() + i * 0.31f) % 1f
+                val sx = hipX - (10f + streakPhase * 22f) * unit
+                val sy = groundY - (2f + (i % 2) * 3f) * unit
+                if (sx > 2f) {
+                    drawLine(
+                        color = accentColor.copy(alpha = (1f - streakPhase) * 0.65f),
+                        start = Offset(sx, sy),
+                        end = Offset((sx - 6f * unit).coerceAtLeast(0f), sy),
+                        strokeWidth = 1.6f * unit,
+                        cap = StrokeCap.Round
+                    )
+                }
+            }
+
+            // Far leg (back stride)
+            val legBAngle = sin(stridePhase + PI.toFloat()) * 0.72f
+            val kneeBX = hipX + sin(legBAngle) * 6.5f * unit - 1f * unit
+            val kneeBY = hipY + cos(legBAngle) * 6.2f * unit
+            val footBX = kneeBX + sin(legBAngle - 0.55f) * 6.5f * unit
+            val footBY = (kneeBY + cos(legBAngle - 0.55f) * 6.0f * unit).coerceAtMost(groundY)
+            val farColor = primaryColor.copy(alpha = 0.65f)
+            drawLine(farColor, Offset(hipX, hipY), Offset(kneeBX, kneeBY), strokeWidth = 2.4f * unit, cap = StrokeCap.Round)
+            drawLine(farColor, Offset(kneeBX, kneeBY), Offset(footBX, footBY), strokeWidth = 1.9f * unit, cap = StrokeCap.Round)
+            drawLine(accentColor.copy(alpha = 0.7f), Offset(footBX, footBY), Offset(footBX + 2.8f * unit, footBY - 1.4f * unit), strokeWidth = 1.6f * unit, cap = StrokeCap.Round)
+
+            // Flowing tail (sinusoidal whip)
+            val tailWag = sin(stridePhase) * 2.5f * unit
+            val tailPath = Path().apply {
+                moveTo(hipX - 2f * unit, hipY - 1.5f * unit)
+                quadraticTo(
+                    hipX - 12f * unit,
+                    hipY - 5.5f * unit + tailWag,
+                    hipX - 22f * unit,
+                    hipY - 3.5f * unit - tailWag * 0.7f
+                )
+                quadraticTo(
+                    hipX - 13f * unit,
+                    hipY - 1.0f * unit + tailWag * 0.5f,
+                    hipX - 1.5f * unit,
+                    hipY + 2.0f * unit
+                )
+                close()
+            }
+            drawPath(tailPath, color = primaryColor)
+
+            // Tail feathers / dorsal crest spikes
+            for (f in 0..2) {
+                val fx = hipX - (15f + f * 2.3f) * unit
+                val fy = hipY - (4.2f - f * 0.4f) * unit
+                drawLine(
+                    color = accentColor,
+                    start = Offset(fx, fy),
+                    end = Offset(fx - 3f * unit, fy - 2.6f * unit),
+                    strokeWidth = 1.3f * unit,
+                    cap = StrokeCap.Round
+                )
+            }
+
+            // Sleek torso & hunched forward chest
+            val chestX = hipX + 7.5f * unit
+            val chestY = hipY - 2.8f * unit
+            val bodyPath = Path().apply {
+                moveTo(hipX - 3f * unit, hipY + 1.5f * unit)
+                quadraticTo(hipX + 2.5f * unit, hipY - 5.5f * unit, chestX + 2f * unit, chestY - 2.5f * unit)
+                quadraticTo(chestX + 2.5f * unit, chestY + 2.5f * unit, hipX + 1.5f * unit, hipY + 2.8f * unit)
+                close()
+            }
+            drawPath(bodyPath, color = primaryColor)
+
+            // Neck & head lunging forward
+            val headX = chestX + 6.5f * unit
+            val headY = chestY - 5.0f * unit
+            val neckPath = Path().apply {
+                moveTo(chestX - 1f * unit, chestY - 2.2f * unit)
+                lineTo(headX - 2.5f * unit, headY - 1.2f * unit)
+                lineTo(headX - 0.5f * unit, headY + 2.5f * unit)
+                lineTo(chestX + 1.8f * unit, chestY + 2.2f * unit)
+                close()
+            }
+            drawPath(neckPath, color = primaryColor)
+
+            // Snapping Raptor Upper Snout + Crown Feathers
+            val jawSnap = ((sin(stridePhase * 1.5f) + 1f) * 0.5f) * 2.2f * unit
+            val headPath = Path().apply {
+                moveTo(headX - 3.5f * unit, headY - 1.5f * unit)
+                lineTo(headX + 2.5f * unit, headY - 2.8f * unit)
+                lineTo(headX + 8.5f * unit, headY - 0.6f * unit)
+                lineTo(headX + 6.8f * unit, headY + 1.0f * unit)
+                lineTo(headX - 1.2f * unit, headY + 1.2f * unit)
+                close()
+            }
+            drawPath(headPath, color = primaryColor)
+
+            // Lower mandible snapping open/closed
+            drawLine(
+                color = accentColor,
+                start = Offset(headX - 1f * unit, headY + 1.4f * unit),
+                end = Offset(headX + 6.5f * unit, headY + 1.6f * unit + jawSnap),
+                strokeWidth = 1.6f * unit,
+                cap = StrokeCap.Round
+            )
+
+            // Crown feathers & glowing Raptor eye
+            drawLine(
+                color = accentColor,
+                start = Offset(headX - 1.5f * unit, headY - 2.0f * unit),
+                end = Offset(headX - 4.8f * unit, headY - 4.5f * unit),
+                strokeWidth = 1.5f * unit,
+                cap = StrokeCap.Round
+            )
+            drawCircle(
+                color = Color.White,
+                radius = 1.15f * unit,
+                center = Offset(headX + 2.0f * unit, headY - 0.8f * unit)
+            )
+
+            // Forearm claw reaching forward
+            drawLine(
+                color = accentColor,
+                start = Offset(chestX + 1.0f * unit, chestY + 1.2f * unit),
+                end = Offset(chestX + 4.8f * unit, chestY + 3.4f * unit),
+                strokeWidth = 1.5f * unit,
+                cap = StrokeCap.Round
+            )
+
+            // Near leg (front stride + sickle claw)
+            val legAAngle = sin(stridePhase) * 0.78f
+            val kneeAX = hipX + sin(legAAngle) * 6.8f * unit
+            val kneeAY = hipY + cos(legAAngle) * 6.4f * unit
+            val footAX = kneeAX + sin(legAAngle - 0.52f) * 6.6f * unit
+            val footAY = (kneeAY + cos(legAAngle - 0.52f) * 6.2f * unit).coerceAtMost(groundY)
+            drawLine(accentColor, Offset(hipX, hipY), Offset(kneeAX, kneeAY), strokeWidth = 2.6f * unit, cap = StrokeCap.Round)
+            drawLine(accentColor, Offset(kneeAX, kneeAY), Offset(footAX, footAY), strokeWidth = 2.1f * unit, cap = StrokeCap.Round)
+            drawLine(Color.White, Offset(footAX, footAY), Offset(footAX + 3.0f * unit, footAY - 1.6f * unit), strokeWidth = 1.7f * unit, cap = StrokeCap.Round)
         }
     }
 }

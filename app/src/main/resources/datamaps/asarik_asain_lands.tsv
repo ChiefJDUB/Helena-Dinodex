@@ -1,0 +1,37 @@
+RES	asarik_asain_lands_cm_res_0	Rich Ridge Iron Seam #1	Metal	24.5	32.0	Clustered Deposit	Custom map resource vein (Metal) at 24.5, 32.0.	0xFFC0C0C0	ASE & ASA
+RES	asarik_asain_lands_cm_res_1	Rich Ridge Iron Seam #2	Metal	28.7	28.5	Clustered Deposit	Custom map resource vein (Metal) at 28.7, 28.5.	0xFFC0C0C0	ASE & ASA
+RES	asarik_asain_lands_cm_res_2	Highland Ore Vein #3	Metal	42.0	68.0	Clustered Deposit	Custom map resource vein (Metal) at 42.0, 68.0.	0xFFC0C0C0	ASE & ASA
+RES	asarik_asain_lands_cm_res_3	Highland Ore Vein #4	Metal	46.2	64.5	Clustered Deposit	Custom map resource vein (Metal) at 46.2, 64.5.	0xFFC0C0C0	ASE & ASA
+RES	asarik_asain_lands_cm_res_4	Canyon Wall Metal #5	Metal	66.0	28.0	Clustered Deposit	Custom map resource vein (Metal) at 66.0, 28.0.	0xFFC0C0C0	ASE & ASA
+RES	asarik_asain_lands_cm_res_5	Canyon Wall Metal #6	Metal	70.2	24.5	Clustered Deposit	Custom map resource vein (Metal) at 70.2, 24.5.	0xFFC0C0C0	ASE & ASA
+RES	asarik_asain_lands_cm_res_6	Volcanic Rim Ore #7	Metal	76.5	74.0	Clustered Deposit	Custom map resource vein (Metal) at 76.5, 74.0.	0xFFC0C0C0	ASE & ASA
+RES	asarik_asain_lands_cm_res_7	Volcanic Rim Ore #8	Metal	80.7	70.5	Clustered Deposit	Custom map resource vein (Metal) at 80.7, 70.5.	0xFFC0C0C0	ASE & ASA
+RES	asarik_asain_lands_cm_res_8	Basalt Peak Obsidian #9	Obsidian	28.0	72.0	Clustered Deposit	Custom map resource vein (Obsidian) at 28.0, 72.0.	0xFF5C6BC0	ASE & ASA
+RES	asarik_asain_lands_cm_res_9	Basalt Peak Obsidian #10	Obsidian	32.2	68.5	Clustered Deposit	Custom map resource vein (Obsidian) at 32.2, 68.5.	0xFF5C6BC0	ASE & ASA
+RES	asarik_asain_lands_cm_res_10	Caldera Obsidian Outcrop #11	Obsidian	74.0	69.0	Clustered Deposit	Custom map resource vein (Obsidian) at 74.0, 69.0.	0xFF5C6BC0	ASE & ASA
+RES	asarik_asain_lands_cm_res_11	Deep Gorge Black Glass #12	Obsidian	52.5	44.0	Clustered Deposit	Custom map resource vein (Obsidian) at 52.5, 44.0.	0xFF5C6BC0	ASE & ASA
+RES	asarik_asain_lands_cm_res_12	Sky Spire Crystal #13	Crystal	31.0	48.0	Clustered Deposit	Custom map resource vein (Crystal) at 31.0, 48.0.	0xFF80DEEA	ASE & ASA
+RES	asarik_asain_lands_cm_res_13	Cavern Quartz Cluster #14	Crystal	61.5	62.0	Clustered Deposit	Custom map resource vein (Crystal) at 61.5, 62.0.	0xFF80DEEA	ASE & ASA
+RES	asarik_asain_lands_cm_res_14	Glacial Ridge Crystal #15	Crystal	18.5	56.0	Clustered Deposit	Custom map resource vein (Crystal) at 18.5, 56.0.	0xFF80DEEA	ASE & ASA
+RES	asarik_asain_lands_cm_res_15	Northern Shelf Oil Rock #16	Oil	14.5	25.0	Clustered Deposit	Custom map resource vein (Oil) at 14.5, 25.0.	0xFF2E3440	ASE & ASA
+RES	asarik_asain_lands_cm_res_16	Basin Geothermal Oil #17	Oil	78.0	42.0	Clustered Deposit	Custom map resource vein (Oil) at 78.0, 42.0.	0xFF2E3440	ASE & ASA
+RES	asarik_asain_lands_cm_res_17	Coral Trench Pearl Bed #18	Silica Pearls	82.0	18.0	Clustered Deposit	Custom map resource vein (Silica Pearls) at 82.0, 18.0.	0xFFE0E0E0	ASE & ASA
+RES	asarik_asain_lands_cm_res_18	Lagoon Shallows Pearls #19	Silica Pearls	19.0	84.0	Clustered Deposit	Custom map resource vein (Silica Pearls) at 19.0, 84.0.	0xFFE0E0E0	ASE & ASA
+RES	asarik_asain_lands_cm_res_19	Glacial Kairuku Coast #20	Polymer	16.0	72.0	Clustered Deposit	Custom map resource vein (Polymer) at 16.0, 72.0.	0xFF00897B	ASE & ASA
+RES	asarik_asain_lands_cm_res_20	Dunes Mantis Colony #21	Polymer	72.0	82.0	Clustered Deposit	Custom map resource vein (Polymer) at 72.0, 82.0.	0xFF00897B	ASE & ASA
+RES	asarik_asain_lands_cm_res_21	Emerald River Dams #22	Beaver Dam	54.0	26.0	Clustered Deposit	Custom map resource vein (Beaver Dam) at 54.0, 26.0.	0xFF8D6E63	ASE & ASA
+RES	asarik_asain_lands_cm_res_22	Valley Creek Dams #23	Beaver Dam	46.0	76.0	Clustered Deposit	Custom map resource vein (Beaver Dam) at 46.0, 76.0.	0xFF8D6E63	ASE & ASA
+RES	asarik_asain_lands_cm_res_23	Anomaly Rift Element Vein #24	Element	50.0	50.0	Clustered Deposit	Custom map resource vein (Element) at 50.0, 50.0.	0xFF9C27B0	ASE & ASA
+RES	asarik_asain_lands_cm_res_24	Sulfur & Gem Deposit #25	Rare Minerals	68.5	54.0	Clustered Deposit	Custom map resource vein (Rare Minerals) at 68.5, 54.0.	0xFFAB47BC	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_0	Red Obelisk Beacon	Obelisk	72.0	24.0	Boss Tribute Arena	Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 72.0, 24.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_1	Blue Obelisk Beacon	Obelisk	22.0	26.0	Boss Tribute Arena	Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 22.0, 26.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_2	Green Obelisk Beacon	Obelisk	48.0	78.0	Boss Tribute Arena	Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 48.0, 78.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_3	Central Ascended Boss Terminal	Tek Terminal	50.0	50.0	Guardian Arena	Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 50.0, 50.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_4	Artifact of the Strong Cavern	Artifact Cave	26.5	42.0	Artifact of the Strong	Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 26.5, 42.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_5	Artifact of the Clever Grotto	Artifact Cave	56.0	38.0	Artifact of the Clever	Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 56.0, 38.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_6	Artifact of the Skylord Spires	Artifact Cave	21.0	66.0	Artifact of the Skylord	Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 21.0, 66.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_7	Artifact of the Depths Trench	Artifact Cave	81.0	71.0	Artifact of the Depths	Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 81.0, 71.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_8	Artifact of the Brutal Vault	Artifact Cave	68.0	61.0	Artifact of the Brute	Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 68.0, 61.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_9	Explorer Log: Northern Overlook	Helena Note	29.0	29.0		Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 29.0, 29.0.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_10	Explorer Log: River Crossing	Helena Note	49.5	34.5		Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 49.5, 34.5.	ASE & ASA
+EXP	asarik_asain_lands_cm_exp_11	Explorer Log: Canyon Shrine	Helena Note	63.0	48.0		Baryonyx / Argentavis / Desmodus	Cartography landmark on Asarik Asain Lands at 63.0, 48.0.	ASE & ASA

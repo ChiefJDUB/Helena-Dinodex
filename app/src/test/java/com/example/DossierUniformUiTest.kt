@@ -79,4 +79,23 @@ class DossierUniformUiTest {
         assertEquals(rexHeight.value, sparkyHeight.value, 0.5f)
         composeTestRule.onNodeWithTag("sketch_image_box").assertHeightIsEqualTo(rexHeight)
     }
+
+    @Test
+    fun `splash screen replaces static emblem with animated raptor loading track`() {
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.setContent {
+            MyApplicationTheme {
+                com.example.ui.components.DinodexLoadingSplashScreen(
+                    isDatabaseReady = true,
+                    onDismiss = {},
+                    coverDisplayDurationMs = 5000L
+                )
+            }
+        }
+        composeTestRule.mainClock.advanceTimeBy(120L)
+
+        composeTestRule.onNodeWithTag("compact_seasonal_ark_emblem").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("dinodex_progress_bar").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("animated_raptor_loader").assertIsDisplayed()
+    }
 }
