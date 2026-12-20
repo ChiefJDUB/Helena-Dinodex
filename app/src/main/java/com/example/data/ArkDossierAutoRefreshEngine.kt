@@ -96,11 +96,16 @@ object ArkDossierAutoRefreshEngine {
                     continue
                 }
 
-                // Check Beaconapp registry match strictly against known modded entries
+                // Check Beaconapp registry match strictly against matching id or modId+name
                 val beaconCreature = if (creature.isModded) {
                     knownBeaconMods.asSequence()
                         .flatMap { it.creatures.asSequence() }
-                        .firstOrNull { it.name.equals(creature.name, ignoreCase = true) }
+                        .firstOrNull {
+                            it.id.equals(creature.id, ignoreCase = true) ||
+                                (it.modId.isNotBlank() &&
+                                    it.modId.equals(creature.modId, ignoreCase = true) &&
+                                    it.name.equals(creature.name, ignoreCase = true))
+                        }
                 } else null
 
                 // Check Wiki & Steam parser

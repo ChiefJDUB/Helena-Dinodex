@@ -96,12 +96,13 @@ object ArkWikiSteamParserService {
                 notes.length < 25
 
         // 5. Missing or incorrect generic dossier image, or stale Prehistoric Beasts URL
-        val canonicalPbUrl = PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
+        val isPb = PrehistoricBeastsImageUrls.isPrehistoricBeast(creature)
+        val canonicalPbUrl = if (isPb) PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature) else null
         val hasStalePbImage = canonicalPbUrl != null && creature.dossierUrl != canonicalPbUrl
         val hasMissingOrGenericImage = creature.dossierUrl.isNullOrBlank() ||
                 creature.dossierUrl.contains("placeholder") ||
                 hasStalePbImage ||
-                (creature.dossierUrl.endsWith("Dossier_Rex.png") && !name.contains("rex") && !name.contains("tyrannosaurus") && !name.contains("indomit") && !name.contains("shiny"))
+                com.example.ui.components.isMismatchedNamedDossierUrl(creature, creature.dossierUrl)
 
         return hasPlaceholderName || hasPlaceholderSpecies || hasRawBeaconId || hasPlaceholderNotes || hasMissingOrGenericImage
     }
@@ -114,10 +115,12 @@ object ArkWikiSteamParserService {
         if (creature.isBlankDossier()) {
             return CreatureEntity.BLANK_DOSSIER_URL
         }
-        // 1. Check Steam Workshop UGC direct CDN mapping (e.g. Prehistoric Beasts I - V)
-        val steamUgc = PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
-        if (!steamUgc.isNullOrBlank()) {
-            return steamUgc
+        // 1. Check Steam Workshop UGC direct CDN mapping strictly for Prehistoric Beasts I - V
+        if (PrehistoricBeastsImageUrls.isPrehistoricBeast(creature)) {
+            val steamUgc = PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
+            if (!steamUgc.isNullOrBlank()) {
+                return steamUgc
+            }
         }
 
         // 2. Preserve dedicated bundled drawable:// dossier URLs
@@ -134,25 +137,30 @@ object ArkWikiSteamParserService {
             }
         }
 
-        // 4. Check official Ark Wiki exact dossier CDN URL
+        // 4. Preserve existing valid, non-mismatched URL for modded creatures so they never get replaced by vanilla dossiers
+        val existingValid = creature.dossierUrl?.takeIf {
+            it.isNotBlank() &&
+            !it.contains("placeholder", ignoreCase = true) &&
+            !com.example.ui.components.isMismatchedNamedDossierUrl(creature, it)
+        }
+        if (creature.isModded && existingValid != null) {
+            return existingValid
+        }
+
+        // 5. Check official Ark Wiki exact dossier CDN URL (gated to official/vanilla & ARK Additions)
         val officialDossier = getOfficialArkWikiDossierUrl(creature)
         if (!officialDossier.isNullOrBlank()) {
             return officialDossier
         }
 
-        // 5. Check existing valid URL if not a placeholder or mismatched Rex dossier
-        val existingValid = creature.dossierUrl?.takeIf {
-            it.isNotBlank() &&
-            !it.contains("placeholder") &&
-            !(it.contains("Dossier_Rex.png") && !creature.name.contains("rex", ignoreCase = true) && creature.id != "rex")
-        }
+        // 6. Existing valid URL if present
         if (existingValid != null) {
             return existingValid
         }
 
-        // 5. If no official dossier exists, return an authentic image of the dinosaur
+        // 7. If no official dossier exists for a vanilla creature, return wiki creature render
         return com.example.ui.components.getWikiCreatureRenderUrl(creature)
-            ?: "https://ark.wiki.gg/images/${creature.name.replace(" ", "_")}.png"
+            ?: if (!creature.isModded) "https://ark.wiki.gg/images/${creature.name.replace(" ", "_")}.png" else CreatureEntity.BLANK_DOSSIER_URL
     }
 
     /**
@@ -177,16 +185,16 @@ object ArkWikiSteamParserService {
             )
         }
 
-        // Step 1: Check Prehistoric Beasts authentic dossier database FIRST (strict 1:1 ID/name/species matching)
-        // Must run before KNOWN_MOD_METADATA[modNum] because Parts 1-5 share modIds 929532..935391 across 49 species.
-        val pbMatch = PrehistoricBeastsDossierData.getAllCreatures().firstOrNull { pb ->
-            pb.id.equals(creature.id, ignoreCase = true) ||
-                    pb.speciesName.equals(creature.speciesName, ignoreCase = true) ||
-                    (pb.name.equals(creature.name, ignoreCase = true) &&
-                            (creature.id.startsWith("pb_", ignoreCase = true) ||
-                                    creature.modName.contains("Prehistoric Beasts", ignoreCase = true) ||
-                                    !creature.name.equals("Pyroraptor", ignoreCase = true)))
-        }
+        // Step 1: Check Prehistoric Beasts authentic dossier database ONLY for genuine Prehistoric Beasts creatures.
+        // Never allow same-species creatures from other mods (e.g. GuiShan Inostrancevia, Pyroraptor Ascended,
+        // Edmontosaurus Ascended) to be overwritten with Prehistoric Beasts metadata or artwork.
+        val pbMatch = if (PrehistoricBeastsImageUrls.isPrehistoricBeast(creature)) {
+            PrehistoricBeastsDossierData.getAllCreatures().firstOrNull { pb ->
+                pb.id.equals(creature.id, ignoreCase = true) ||
+                    pb.name.equals(creature.name, ignoreCase = true) ||
+                    pb.speciesName.equals(creature.speciesName, ignoreCase = true)
+            }
+        } else null
         if (pbMatch != null) {
             val highResUrl = PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(pbMatch)
                 ?: resolveHighResDossierUrl(pbMatch)
@@ -220,12 +228,16 @@ object ArkWikiSteamParserService {
             )
         }
 
-        // Step 2: Check known high-precision crawler/mod registry ONLY for placeholder specimens or exact creature name matches
+        // Step 2: Check known high-precision crawler/mod registry ONLY for placeholder specimens or exact creature+mod matches
         if (modNum.isNotEmpty()) {
             val crawled = ArkWikiSteamCrawler.KNOWN_MOD_METADATA[modNum]
+            val sameMod = crawled != null && (creature.modId.isBlank() || crawled.modId.equals(creature.modId, ignoreCase = true))
             if (crawled != null &&
+                sameMod &&
                 !isPlaceholderOrIncorrect(crawled) &&
-                (ArkWikiSteamCrawler.isPlaceholderCreature(creature) || crawled.name.equals(creature.name, ignoreCase = true))
+                (ArkWikiSteamCrawler.isPlaceholderCreature(creature) ||
+                    crawled.id.equals(creature.id, ignoreCase = true) ||
+                    crawled.name.equals(creature.name, ignoreCase = true))
             ) {
                 val highResUrl = resolveHighResDossierUrl(crawled)
                 return@withContext creature.copy(
@@ -259,15 +271,15 @@ object ArkWikiSteamParserService {
             }
         }
 
-        // Step 3: Check Beacon Mod Registry ONLY for known registered mods or placeholder entities
+        // Step 3: Check Beacon Mod Registry strictly scoped to matching modId/id (never overwrite across unrelated mods)
         val knownBeaconMod = BeaconModRegistry.getAllKnownMods().firstOrNull { mod ->
             mod.id.equals(modNum, ignoreCase = true) ||
-            mod.curseForgeId.equals(modNum, ignoreCase = true) ||
-            mod.creatures.any { it.name.equals(cleanName, ignoreCase = true) }
+            mod.curseForgeId.equals(modNum, ignoreCase = true)
         }
         val beaconCreature = knownBeaconMod?.creatures?.firstOrNull {
-            it.name.equals(cleanName, ignoreCase = true) || cleanName.contains(it.name, ignoreCase = true)
-        } ?: if (isPlaceholderOrIncorrect(creature) && creature.isModded) {
+            it.id.equals(creature.id, ignoreCase = true) ||
+            it.name.equals(cleanName, ignoreCase = true)
+        } ?: if (isPlaceholderOrIncorrect(creature) && creature.isModded && creature.modId.isBlank()) {
             BeaconModRegistry.resolveModWithBeaconIntelligence(cleanName).creatures.firstOrNull()
         } else null
 

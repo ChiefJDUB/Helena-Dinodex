@@ -87,11 +87,38 @@ object PrehistoricBeastsImageUrls {
         "purussaurus" to "https://images.steamusercontent.com/ugc/56955669406823775/1DF06803953A9D98F441C4ED3657C5216B5ABD85/"
     )
 
+    val PREHISTORIC_BEASTS_MOD_IDS: Set<String> = setOf(
+        "929532", // Prehistoric Beasts Part 1
+        "930104", // Prehistoric Beasts Part 2
+        "931557", // Prehistoric Beasts Part 3
+        "933454", // Prehistoric Beasts Part 4
+        "935391"  // Prehistoric Beasts Part 5
+    )
+
+    /**
+     * Returns true only when the creature genuinely belongs to Queen_Crysta's Prehistoric Beasts
+     * mod series (Parts 1 - 5). Prevents cross-mod name collisions (e.g. GuiShan Inostrancevia,
+     * standalone Pyroraptor/Edmontosaurus Ascended) from inheriting Prehistoric Beasts artwork.
+     */
+    fun isPrehistoricBeast(creature: CreatureEntity): Boolean {
+        val lowerId = creature.id.lowercase().trim()
+        val modId = creature.modId.trim()
+        return modId in PREHISTORIC_BEASTS_MOD_IDS ||
+            lowerId.startsWith("pb_") ||
+            lowerId.startsWith("cf_929532_") ||
+            lowerId.startsWith("cf_930104_") ||
+            lowerId.startsWith("cf_931557_") ||
+            lowerId.startsWith("cf_933454_") ||
+            lowerId.startsWith("cf_935391_") ||
+            creature.modName.contains("Prehistoric Beasts", ignoreCase = true)
+    }
+
     /**
      * Strictly resolves 1:1 species-matched Prehistoric Beasts image URLs.
-     * Never uses loose substring matching that could collide across different species.
+     * Never uses loose substring matching and never returns artwork for non-Prehistoric-Beasts mods.
      */
     fun getPrehistoricBeastImageUrl(creature: CreatureEntity): String? {
+        if (!isPrehistoricBeast(creature)) return null
         val cleanName = creature.name.lowercase().trim()
         val cleanId = creature.id.lowercase()
             .removePrefix("pb_")

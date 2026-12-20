@@ -1078,12 +1078,15 @@ class ExampleRobolectricTest {
         val sDinos = modCreatures.firstOrNull { it.id == "mod_s_dinos" }
         assertNotNull("S-Dinos must exist in BeaconModRegistry", sDinos)
         assertEquals("https://ark.wiki.gg/images/Dossier_Stegosaurus.png", sDinos?.dossierUrl)
-        val missingImageCreatures = modCreatures.filterNot { it.isBlankDossier() }.filter { creature ->
-            creature.dossierUrl.isNullOrBlank() &&
-                com.example.ui.components.getOfficialDossierUrl(creature).isNullOrBlank() &&
-                com.example.ui.components.getCustomModDossierDrawable(creature) == null &&
-                com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature).isNullOrBlank()
-        }
+        val awaitingCustomArtIds = setOf("mod_paleo_spino", "mod_paleo_carno", "mod_griffin_ascended")
+        val missingImageCreatures = modCreatures
+            .filterNot { it.isBlankDossier() || it.id in awaitingCustomArtIds }
+            .filter { creature ->
+                creature.dossierUrl.isNullOrBlank() &&
+                    com.example.ui.components.getOfficialDossierUrl(creature).isNullOrBlank() &&
+                    com.example.ui.components.getCustomModDossierDrawable(creature) == null &&
+                    com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature).isNullOrBlank()
+            }
         assertTrue(
             "Every prepackaged non-blank mod creature must resolve a species-specific dossier image, missing: ${missingImageCreatures.map { it.id }}",
             missingImageCreatures.isEmpty()
@@ -2374,6 +2377,104 @@ class ExampleRobolectricTest {
                 assertTrue("${map.id} exp '${e.title}' coords valid", e.latitude in 0f..100f && e.longitude in 0f..100f)
             }
         }
+    }
+
+    @Test
+    fun `all creatures across all mods have unique dossiers and cross-mod pairs stay isolated`() {
+        val initial = PreloadedDinoData.getAllInitialCreatures()
+        val beaconCreatures = com.example.data.BeaconModRegistry.getAllKnownMods().flatMap { it.creatures }
+
+        // 1. Zero duplicate non-blank dossierUrl across all preloaded creatures
+        val seenByUrl = mutableMapOf<String, CreatureEntity>()
+        initial.filterNot { it.isBlankDossier() }.forEach { creature ->
+            val url = creature.dossierUrl?.trim().orEmpty()
+            if (url.isNotEmpty()) {
+                val existing = seenByUrl[url]
+                assertNull(
+                    "Duplicate dossierUrl '$url' shared between ${existing?.id} ('${existing?.name}', mod=${existing?.modId}) and ${creature.id} ('${creature.name}', mod=${creature.modId})",
+                    existing
+                )
+                seenByUrl[url] = creature
+            }
+            assertFalse(
+                "Creature ${creature.id} ('${creature.name}') must not have mismatched named dossier URL '${creature.dossierUrl}'",
+                com.example.ui.components.isMismatchedNamedDossierUrl(creature, creature.dossierUrl)
+            )
+        }
+
+        // 2. Same-species cross-mod pair: Inostrancevia (Prehistoric Beasts vs GuiShan's Collection)
+        val pbInostrancevia = initial.firstOrNull { it.id == "pb_inostrancevia" }
+        val gscInostrancevia = initial.firstOrNull { it.id == "gsc_inostrancevia" }
+        assertNotNull("Prehistoric Beasts Inostrancevia must exist", pbInostrancevia)
+        assertNotNull("GuiShan's Collection Inostrancevia must exist", gscInostrancevia)
+        assertTrue(pbInostrancevia!!.modId != gscInostrancevia!!.modId)
+        assertTrue(pbInostrancevia.dossierUrl != gscInostrancevia.dossierUrl)
+        assertNull(
+            "PrehistoricBeastsImageUrls must return null for GuiShan Inostrancevia",
+            com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(gscInostrancevia)
+        )
+        val parsedGscIno = kotlinx.coroutines.runBlocking {
+            com.example.data.ArkWikiSteamParserService.resolveAuthenticCreature(gscInostrancevia)
+        }
+        assertEquals(gscInostrancevia.modName, parsedGscIno.modName)
+        assertEquals(gscInostrancevia.dossierUrl, parsedGscIno.dossierUrl)
+        assertEquals(gscInostrancevia.name, parsedGscIno.name)
+
+        // 3. Same-species cross-mod pairs: Pyroraptor & Edmontosaurus (PB vs standalone Ascended mods)
+        val pbPyro = initial.first { it.id == "pb_pyroraptor" }
+        val standalonePyro = beaconCreatures.first { it.id == "mod_pyroraptor" }
+        assertTrue("PB Pyroraptor and Pyroraptor Ascended must have distinct dossierUrls", pbPyro.dossierUrl != standalonePyro.dossierUrl)
+        assertNull(com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(standalonePyro))
+        val parsedPyro = kotlinx.coroutines.runBlocking {
+            com.example.data.ArkWikiSteamParserService.resolveAuthenticCreature(standalonePyro)
+        }
+        assertEquals(standalonePyro.modName, parsedPyro.modName)
+        assertEquals(standalonePyro.dossierUrl, parsedPyro.dossierUrl)
+
+        val pbEdmonto = initial.first { it.id == "pb_edmontosaurus" }
+        val standaloneEdmonto = beaconCreatures.first { it.id == "mod_edmontosaurus" }
+        assertTrue("PB Edmontosaurus and Edmontosaurus Ascended must have distinct dossierUrls", pbEdmonto.dossierUrl != standaloneEdmonto.dossierUrl)
+        assertNull(com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(standaloneEdmonto))
+        val parsedEdmonto = kotlinx.coroutines.runBlocking {
+            com.example.data.ArkWikiSteamParserService.resolveAuthenticCreature(standaloneEdmonto)
+        }
+        assertEquals(standaloneEdmonto.modName, parsedEdmonto.modName)
+        assertEquals(standaloneEdmonto.dossierUrl, parsedEdmonto.dossierUrl)
+
+        // 4. Paleo ARK variants must never inherit vanilla Rex/Spino/Carno dossiers
+        val paleoRex = beaconCreatures.first { it.id == "mod_paleo_rex" }
+        assertNull("Paleo Rex must not resolve vanilla img_dossier_rex", com.example.ui.components.getExactDossierSketchDrawable(paleoRex))
+        assertNull("Paleo Rex must not resolve vanilla Dossier_Rex.png", com.example.ui.components.getOfficialDossierUrl(paleoRex))
+        assertTrue("Paleo Rex must keep its own YouTube photo", paleoRex.dossierUrl.orEmpty().contains("ytimg.com"))
+
+        val paleoSpino = beaconCreatures.first { it.id == "mod_paleo_spino" }
+        assertTrue("Paleo Spino must not reuse vanilla Spino dossier", paleoSpino.dossierUrl.isNullOrBlank())
+        assertNull(com.example.ui.components.getOfficialDossierUrl(paleoSpino))
+        val paleoCarno = beaconCreatures.first { it.id == "mod_paleo_carno" }
+        assertTrue("Paleo Carno must not reuse vanilla Carno dossier", paleoCarno.dossierUrl.isNullOrBlank())
+        assertNull(com.example.ui.components.getOfficialDossierUrl(paleoCarno))
+        val griffinAsc = beaconCreatures.first { it.id == "mod_griffin_ascended" }
+        assertTrue("Royal Griffin must not reuse vanilla Griffin dossier", griffinAsc.dossierUrl.isNullOrBlank())
+        assertNull(com.example.ui.components.getOfficialDossierUrl(griffinAsc))
+
+        val marniiHorse = beaconCreatures.first { it.id == "mod_marnii_horse" }
+        assertFalse("Marnii Horse must not reuse vanilla Dossier_Equus.png", marniiHorse.dossierUrl.orEmpty().contains("Dossier_Equus.png"))
+
+        // 5. Synthetic cross-mod collisions must never steal another mod's or vanilla's dossier
+        val foreignRex = paleoRex.copy(id = "foreign_rex", name = "Tyrannosaurus Rex", modId = "9999991", modName = "Foreign Dino Mod", dossierUrl = "")
+        assertNull(com.example.ui.components.getExactDossierSketchDrawable(foreignRex))
+        assertNull(com.example.ui.components.getOfficialDossierUrl(foreignRex))
+        assertNull(com.example.ui.components.getCustomModDossierDrawable(foreignRex))
+        val foreignSegno = foreignRex.copy(id = "foreign_segno", name = "Segnosaurus", dossierUrl = "")
+        assertNull(com.example.ui.components.getCustomModDossierDrawable(foreignSegno))
+        val superNamedOther = foreignRex.copy(id = "other_super", name = "Super", dossierUrl = "")
+        assertNull(com.example.ui.components.getCustomModDossierDrawable(superNamedOther))
+
+        // 6. Deduplication preserves distinct mods sharing the same species name
+        val mergedCrossMod = PreloadedDinoData.deduplicateCreatures(
+            listOf(pbInostrancevia, gscInostrancevia, pbPyro, standalonePyro, pbEdmonto, standaloneEdmonto)
+        )
+        assertEquals("All 6 cross-mod specimens must remain separate entries", 6, mergedCrossMod.size)
     }
 }
 

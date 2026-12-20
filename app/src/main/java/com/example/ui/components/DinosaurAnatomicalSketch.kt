@@ -107,15 +107,21 @@ fun DinosaurDossierIllustration(
     val officialDossierUrl = remember(creature.id, creature.name) {
         getOfficialDossierUrl(creature)
     }
-    val pbUrl = remember(creature.id, creature.name, creature.iconKey) {
-        com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
+    val isPrehistoricBeast = remember(creature.id, creature.modId, creature.modName) {
+        com.example.data.PrehistoricBeastsImageUrls.isPrehistoricBeast(creature)
     }
-    val dinoWikiUrl = remember(creature.id, creature.name) {
+    val pbUrl = remember(creature.id, creature.name, creature.modId, creature.modName, isPrehistoricBeast) {
+        if (isPrehistoricBeast) com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature) else null
+    }
+    val dinoWikiUrl = remember(creature.id, creature.name, creature.modId, creature.isModded) {
         getWikiCreatureRenderUrl(creature)
     }
 
-    val isPrehistoricBeast = remember(creature.id, creature.modName) {
-        creature.id.startsWith("pb_") || creature.modName.contains("Prehistoric Beasts", ignoreCase = true)
+    val validOwnUrl = creature.dossierUrl?.takeIf {
+        it.isNotBlank() &&
+            !it.startsWith("drawable://") &&
+            !it.contains("placeholder", ignoreCase = true) &&
+            !isMismatchedNamedDossierUrl(creature, it)
     }
 
     val resolvedUrl = when {
@@ -123,12 +129,9 @@ fun DinosaurDossierIllustration(
         isBlank -> null
         customModDrawable != null -> null
         isPrehistoricBeast && !pbUrl.isNullOrBlank() -> pbUrl
+        creature.isModded && !validOwnUrl.isNullOrBlank() -> validOwnUrl
         !officialDossierUrl.isNullOrBlank() -> officialDossierUrl
-        !pbUrl.isNullOrBlank() -> pbUrl
-        !creature.dossierUrl.isNullOrBlank() &&
-            !creature.dossierUrl.startsWith("drawable://") &&
-            !creature.dossierUrl.contains("placeholder", ignoreCase = true) &&
-            !(creature.dossierUrl.contains("Dossier_Rex.png") && !creature.name.contains("rex", ignoreCase = true) && creature.id != "rex") -> creature.dossierUrl
+        !validOwnUrl.isNullOrBlank() -> validOwnUrl
         !dinoWikiUrl.isNullOrBlank() -> dinoWikiUrl
         else -> null
     }
@@ -292,11 +295,17 @@ fun HelenaAuthenticDossierDesign(
         val exactSketch = remember(creature.id, creature.name, creature.dossierUrl) {
             getCustomModDossierDrawable(creature) ?: getExactDossierSketchDrawable(creature)
         }
-        val directDinoImageUrl = remember(creature.id, creature.name, creature.dossierUrl) {
+        val directDinoImageUrl = remember(creature.id, creature.name, creature.modId, creature.modName, creature.dossierUrl) {
             creature.dossierUrl?.takeIf {
-                it.isNotBlank() && !it.startsWith("drawable://") && !it.contains("placeholder") && !(it.contains("Dossier_Rex.png") && !creature.name.contains("rex", ignoreCase = true) && creature.id != "rex")
-            } ?: com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)?.takeIf { !it.startsWith("drawable://") }
-            ?: getWikiCreatureRenderUrl(creature)
+                it.isNotBlank() &&
+                    !it.startsWith("drawable://") &&
+                    !it.contains("placeholder", ignoreCase = true) &&
+                    !isMismatchedNamedDossierUrl(creature, it)
+            } ?: if (com.example.data.PrehistoricBeastsImageUrls.isPrehistoricBeast(creature)) {
+                com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)?.takeIf { !it.startsWith("drawable://") }
+            } else {
+                null
+            } ?: getWikiCreatureRenderUrl(creature)
         }
 
         if (isThumbnail) {
@@ -719,9 +728,29 @@ fun getExactDossierSketchDrawable(creature: CreatureEntity): Int? {
     if (creature.isBlankDossier()) return null
     val id = creature.id.lowercase().trim()
     val name = creature.name.lowercase().trim()
+    val modId = creature.modId.trim()
+
+    // Dedicated custom mod drawables always resolve strictly for their owning mod/id
+    when {
+        id == "pb_haast_eagle" ||
+            ((name == "haast's eagle" || name == "haast eagle") &&
+                (com.example.data.PrehistoricBeastsImageUrls.isPrehistoricBeast(creature) || modId.isBlank())) ->
+            return R.drawable.img_dossier_haast
+
+        id == "gsc_segnosaurus" ||
+            (name == "segnosaurus" && (modId == com.example.data.GuishanAndKamiModsData.GUISHAN_MOD_ID || modId.isBlank())) ->
+            return R.drawable.img_dossier_segnosaurus
+
+        id == "gsc_sinosauropteryx" ||
+            (name == "sinosauropteryx" && (modId == com.example.data.GuishanAndKamiModsData.GUISHAN_MOD_ID || modId.isBlank())) ->
+            return R.drawable.img_dossier_sinosauropteryx
+    }
+
+    // Never assign vanilla bundled dossier artwork to unrelated modded variants (e.g. Paleo Rex, GuiShan, Birdwatcher)
+    if (!isOfficialOrArkAdditionsDossierSource(creature)) return null
 
     return when {
-        id == "rex" || name == "tyrannosaurus rex" || name == "t-rex" || id == "mod_paleo_rex" || name == "paleo tyrannosaurus" || name == "paleo tyrannosaurus rex" ->
+        id == "rex" || name == "tyrannosaurus rex" || name == "t-rex" ->
             R.drawable.img_dossier_rex
 
         id == "therizinosaurus" || id == "therizino" || name == "therizinosaurus" || name == "therizinosaur" ->
@@ -787,15 +816,6 @@ fun getExactDossierSketchDrawable(creature: CreatureEntity): Int? {
         id == "yutyrannus" || id == "yuty" || name == "yutyrannus" ->
             R.drawable.img_dossier_yuty
 
-        id == "pb_haast_eagle" || name == "haast's eagle" || name == "haast eagle" ->
-            R.drawable.img_dossier_haast
-
-        id == "gsc_segnosaurus" || name == "segnosaurus" ->
-            R.drawable.img_dossier_segnosaurus
-
-        id == "gsc_sinosauropteryx" || name == "sinosauropteryx" ->
-            R.drawable.img_dossier_sinosauropteryx
-
         else -> null
     }
 }
@@ -808,38 +828,73 @@ fun getCustomModDossierDrawable(creature: CreatureEntity): Int? {
     if (creature.isBlankDossier()) return null
     val id = creature.id.lowercase().trim()
     val name = creature.name.lowercase().trim()
+    val modId = creature.modId.trim()
     val url = creature.dossierUrl.orEmpty().lowercase().trim()
+    val isGuiShan = modId == com.example.data.GuishanAndKamiModsData.GUISHAN_MOD_ID
+    val isBirdwatcher = modId == com.example.data.BirdwatcherSparkyDrakyrosWildArkData.BIRDWATCHER_MOD_ID
+    val isPb = com.example.data.PrehistoricBeastsImageUrls.isPrehistoricBeast(creature)
 
     return when {
-        id == "gsc_segnosaurus" || name == "segnosaurus" || url == "drawable://img_dossier_segnosaurus" ->
+        id == "gsc_segnosaurus" || url == "drawable://img_dossier_segnosaurus" ||
+            (name == "segnosaurus" && (isGuiShan || modId.isBlank())) ->
             R.drawable.img_dossier_segnosaurus
-        id == "gsc_sinosauropteryx" || name == "sinosauropteryx" || url == "drawable://img_dossier_sinosauropteryx" ->
+        id == "gsc_sinosauropteryx" || url == "drawable://img_dossier_sinosauropteryx" ||
+            (name == "sinosauropteryx" && (isGuiShan || modId.isBlank())) ->
             R.drawable.img_dossier_sinosauropteryx
-        id == "pb_haast_eagle" || name == "haast's eagle" || name == "haast eagle" || url == "drawable://img_dossier_haast" ->
+        id == "pb_haast_eagle" || url == "drawable://img_dossier_haast" ||
+            ((name == "haast's eagle" || name == "haast eagle") && (isPb || modId.isBlank())) ->
             R.drawable.img_dossier_haast
-        id == "aquaria_abyssal_leviathan" || name == "abyssal leviathan" || url == "drawable://img_dossier_abyssal_leviathan" ->
+        id == "aquaria_abyssal_leviathan" || url == "drawable://img_dossier_abyssal_leviathan" ||
+            (name == "abyssal leviathan" && (modId == "aquaria" || modId.isBlank())) ->
             R.drawable.img_dossier_abyssal_leviathan
-        id == "aquaria_hydrodrake" || name == "hydrodrake" || url == "drawable://img_dossier_hydrodrake" ->
+        id == "aquaria_hydrodrake" || url == "drawable://img_dossier_hydrodrake" ||
+            (name == "hydrodrake" && (modId == "aquaria" || modId.isBlank())) ->
             R.drawable.img_dossier_hydrodrake
-        id == "aquaria_sirenocetus" || name == "sirenocetus" || url == "drawable://img_dossier_sirenocetus" ->
+        id == "aquaria_sirenocetus" || url == "drawable://img_dossier_sirenocetus" ||
+            (name == "sirenocetus" && (modId == "aquaria" || modId.isBlank())) ->
             R.drawable.img_dossier_sirenocetus
-        id == "tides_sea_serpent" || name == "tidal sea serpent" || url == "drawable://img_dossier_sea_serpent" ->
+        id == "tides_sea_serpent" || url == "drawable://img_dossier_sea_serpent" ||
+            (name == "tidal sea serpent" && (modId == "tides_of_fortune" || modId.isBlank())) ->
             R.drawable.img_dossier_sea_serpent
-        id == "moro_supercephalosornis" || id == "mod_moro_supercephalosornis" || name == "supercephalosornis" || name == "super" || url.startsWith("drawable://img_dossier_supercephalosornis") ->
+        id == "tides_corsair_megalodon" || url == "drawable://img_photo_corsair_megalodon" ||
+            (name == "dread corsair megalodon" && (modId == "tides_of_fortune" || modId.isBlank())) ->
+            R.drawable.img_photo_corsair_megalodon
+        id == "tides_barnacle_tortoise" || url == "drawable://img_photo_barnacle_tortoise" ||
+            (name == "barnacle platform tortoise" && (modId == "tides_of_fortune" || modId.isBlank())) ->
+            R.drawable.img_photo_barnacle_tortoise
+        id == "tides_privateer_raptor" || url == "drawable://img_photo_privateer_raptor" ||
+            (name == "privateer raptor" && (modId == "tides_of_fortune" || modId.isBlank())) ->
+            R.drawable.img_photo_privateer_raptor
+        id == "aquaria_aquaria_mosasaur" || url == "drawable://img_photo_aquaria_mosasaur" ||
+            (name == "aquaria mosasaur" && (modId == "aquaria" || modId.isBlank())) ->
+            R.drawable.img_photo_aquaria_mosasaur
+        id == "aquaria_giant_isopod" || url == "drawable://img_photo_giant_isopod" ||
+            (name == "giant isopod" && (modId == "aquaria" || modId.isBlank())) ->
+            R.drawable.img_photo_giant_isopod
+        id == "moro_supercephalosornis" || id == "mod_moro_supercephalosornis" ||
+            url.startsWith("drawable://img_dossier_supercephalosornis") ||
+            (name == "supercephalosornis" && (modId == "1421976" || modId.isBlank())) ->
             R.drawable.img_dossier_supercephalosornis_1794895599270
-        id == "bw_giant_spino" || name == "giant spino" || name == "giant spinosaurus" ->
+        id == "bw_giant_spino" ||
+            ((name == "giant spino" || name == "giant spinosaurus") && (isBirdwatcher || modId.isBlank())) ->
             R.drawable.img_bw_giant_spino
-        id == "bw_torvosaurus" || name == "torvosaurus" ->
+        id == "bw_torvosaurus" ||
+            (name == "torvosaurus" && (isBirdwatcher || modId.isBlank())) ->
             R.drawable.img_bw_torvosaurus
-        id == "bw_shonisaurus" || (name == "shonisaurus" && creature.modId == com.example.data.BirdwatcherSparkyDrakyrosWildArkData.BIRDWATCHER_MOD_ID) ->
+        id == "bw_shonisaurus" ||
+            (name == "shonisaurus" && isBirdwatcher) ->
             R.drawable.img_bw_shonisaurus
-        id == "bw_saurophaganax" || name == "birdwatcher saurophaganax" ->
+        id == "bw_saurophaganax" ||
+            (name == "birdwatcher saurophaganax" && (isBirdwatcher || modId.isBlank())) ->
             R.drawable.img_bw_saurophaganax
-        id == "bw_austroraptor" || name == "birdwatcher austroraptor" ->
+        id == "bw_austroraptor" ||
+            (name == "birdwatcher austroraptor" && (isBirdwatcher || modId.isBlank())) ->
             R.drawable.img_bw_austroraptor
-        id == "bw_maip" || name == "maip" ->
+        id == "bw_maip" ||
+            (name == "maip" && (isBirdwatcher || modId.isBlank())) ->
             R.drawable.img_bw_maip
-        id == "bw_dilophosaurus" || name == "birdwatcher dilophosaurus" ->
+        id == "bw_dilophosaurus" ||
+            (name == "birdwatcher dilophosaurus" && (isBirdwatcher || modId.isBlank())) ->
             R.drawable.img_bw_dilophosaurus
         else -> null
     }
@@ -1090,18 +1145,96 @@ private fun legacyUnusedFamilySketch(creature: CreatureEntity): Int? {
     }
 }
 
+private val ARK_ADDITIONS_MOD_IDS: Set<String> = setOf(
+    "900062", "900063", "900064", "900065", "900066", "900067", "900068", "900069", "900070", "900071", "929878"
+)
+
+/**
+ * Returns true when the creature is an official vanilla/DLC/ASA creature or an officially integrated
+ * ARK Additions creature eligible to use official ark.wiki.gg Helena Walker dossiers.
+ */
+fun isOfficialOrArkAdditionsDossierSource(creature: CreatureEntity): Boolean {
+    if (!creature.isModded) return true
+    val modId = creature.modId.trim()
+    val id = creature.id.lowercase().trim()
+    return modId.isEmpty() ||
+        modId == "vanilla" ||
+        modId == "vanilla_additions" ||
+        modId.startsWith("asa_") ||
+        modId.startsWith("ark_additions_") ||
+        modId in ARK_ADDITIONS_MOD_IDS ||
+        id.startsWith("mod_aa_")
+}
+
+/**
+ * Detects whether a URL points to a named official Dossier_*.png file that clearly belongs
+ * to a different creature than [creature], preventing mismatched duplicate dossiers.
+ */
+fun isMismatchedNamedDossierUrl(creature: CreatureEntity, url: String?): Boolean {
+    if (url.isNullOrBlank()) return false
+    val match = Regex("""(?:Dossier_|Mod_ARK_Additions_Dossier_)([A-Za-z0-9_]+)\.png""", RegexOption.IGNORE_CASE)
+        .find(url) ?: return false
+    val rawToken = match.groupValues[1].lowercase().replace("_", "")
+    val nameClean = creature.name.lowercase().filter { it.isLetterOrDigit() }
+    val idClean = creature.id.lowercase().filter { it.isLetterOrDigit() }
+    val speciesClean = creature.speciesName.lowercase().filter { it.isLetterOrDigit() }
+    if (rawToken.isEmpty() || nameClean.contains(rawToken) || rawToken.contains(nameClean) || idClean.contains(rawToken) || speciesClean.contains(rawToken)) {
+        return false
+    }
+    // Honor known official Ark Wiki shortened dossier filenames and legitimate mod variants
+    val allowedAliases = mapOf(
+        "rex" to setOf("tyrannosaurus", "trex", "indomitable", "shiny"),
+        "spino" to setOf("spinosaurus"),
+        "raptor" to setOf("utahraptor"),
+        "therizinosaur" to setOf("therizinosaurus", "therizino"),
+        "sarco" to setOf("sarcosuchus"),
+        "pachy" to setOf("pachycephalosaurus"),
+        "quetzal" to setOf("quetzalcoatlus"),
+        "angler" to setOf("anglerfish"),
+        "compy" to setOf("compsognathus"),
+        "arthropluera" to setOf("arthropleura"),
+        "onyc" to setOf("onychonycteris"),
+        "dilophosaur" to setOf("dilophosaurus", "dilo"),
+        "equus" to setOf("marniihorse", "pegasus", "horse"),
+        "stegosaurus" to setOf("sdinos", "stego"),
+        "griffin" to setOf("gryphon")
+    )
+    val aliases = allowedAliases[rawToken].orEmpty()
+    if (aliases.any { nameClean.contains(it) || idClean.contains(it) || speciesClean.contains(it) }) {
+        return false
+    }
+    return true
+}
+
+private val VANILLA_SPECIES_RENDER_NAMES: Set<String> = setOf(
+    "tyrannosaurus rex", "rex", "spinosaurus", "spino", "carnotaurus", "carno",
+    "stegosaurus", "triceratops", "giganotosaurus", "allosaurus", "ankylosaurus",
+    "argentavis", "brontosaurus", "megalodon", "mosasaurus", "megachelon",
+    "trilobite", "equus", "griffin", "utahraptor", "raptor", "therizinosaurus",
+    "carcharodontosaurus", "dilophosaurus", "dilophosaur", "archelon", "brachiosaurus",
+    "concavenator", "ceratosaurus", "deinosuchus", "xiphactinus", "helicoprion",
+    "acrocanthosaurus", "cryolophosaurus", "deinotherium", "shastasaurus"
+)
+
 /**
  * Returns an authentic image URL of the dinosaur (from Prehistoric Beasts guides or official Ark Wiki renders)
  * when no Helena Walker handwritten dossier exists for that creature.
  */
 fun getWikiCreatureRenderUrl(creature: CreatureEntity): String? {
     if (creature.isBlankDossier()) return null
-    // 1. Prehistoric Beasts Steam UGC direct image
-    val pbUrl = com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
-    if (!pbUrl.isNullOrBlank()) return pbUrl
+    // 1. Prehistoric Beasts Steam UGC direct image strictly for Prehistoric Beasts creatures
+    if (com.example.data.PrehistoricBeastsImageUrls.isPrehistoricBeast(creature)) {
+        val pbUrl = com.example.data.PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
+        if (!pbUrl.isNullOrBlank()) return pbUrl
+    }
 
-    // 2. Format official Wiki render image filename: e.g. "Therizinosaurus.png" or "Baryonyx.png"
+    // 2. Never fall back to a vanilla Ark Wiki render when an unrelated modded creature shares a vanilla name
     val cleanName = creature.name.trim()
+    if (!isOfficialOrArkAdditionsDossierSource(creature) && cleanName.lowercase() in VANILLA_SPECIES_RENDER_NAMES) {
+        return null
+    }
+
+    // 3. Format official Wiki render image filename: e.g. "Therizinosaurus.png" or "Baryonyx.png"
     if (cleanName.isNotBlank()) {
         val formattedName = cleanName.replace(" ", "_")
         return "https://ark.wiki.gg/images/$formattedName.png"
@@ -1111,10 +1244,11 @@ fun getWikiCreatureRenderUrl(creature: CreatureEntity): String? {
 
 /**
  * Returns the official Ark Wiki Helena Walker Dossier URL strictly matching
- * the dinosaur's authentic identity.
+ * the dinosaur's authentic identity and official/ARK Additions lineage.
  */
 fun getOfficialDossierUrl(creature: CreatureEntity): String? {
     if (creature.isBlankDossier()) return null
+    if (!isOfficialOrArkAdditionsDossierSource(creature)) return null
     val name = creature.name.lowercase().trim()
     val id = creature.id.lowercase().trim()
 
@@ -1150,7 +1284,7 @@ fun getOfficialDossierUrl(creature: CreatureEntity): String? {
         id == "drakeling" || name == "drakeling" -> "Dossier_Drakeling.png"
 
         // Core Apex & Large Carnivores
-        id == "rex" || name == "tyrannosaurus rex" || name == "t-rex" || id == "mod_paleo_rex" || name == "paleo tyrannosaurus" || name == "paleo tyrannosaurus rex" -> "Dossier_Rex.png"
+        id == "rex" || name == "tyrannosaurus rex" || name == "t-rex" -> "Dossier_Rex.png"
         id == "spinosaurus" || id == "spino" || name == "spinosaurus" || name == "spino" -> "Dossier_Spino.png"
         id == "carcharodontosaurus" || name == "carcharodontosaurus" -> "Dossier_Carcharodontosaurus.png"
         id == "giganotosaurus" || id == "giga" || name == "giganotosaurus" -> "Dossier_Giganotosaurus.png"

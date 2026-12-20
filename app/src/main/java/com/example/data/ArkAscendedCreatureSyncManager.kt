@@ -94,7 +94,7 @@ object ArkAscendedCreatureSyncManager {
         try {
             val currentDbCreatures = dao.getAllCreaturesList()
             val existingByKey = currentDbCreatures.associateBy {
-                PreloadedDinoData.normalizeCreatureKey(it.name)
+                PreloadedDinoData.deduplicationKey(it)
             }.toMutableMap()
 
             val newlyAddedEntities = mutableListOf<CreatureEntity>()
@@ -110,7 +110,7 @@ object ArkAscendedCreatureSyncManager {
                     preReleaseCount++
                 }
                 val candidate = intel.creature
-                val key = PreloadedDinoData.normalizeCreatureKey(candidate.name)
+                val key = PreloadedDinoData.deduplicationKey(candidate)
                 val existing = existingByKey[key]
 
                 if (existing == null) {

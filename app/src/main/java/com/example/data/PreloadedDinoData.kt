@@ -421,20 +421,18 @@ object PreloadedDinoData {
                 if (creature.isBlankDossier()) {
                     return@map creature
                 }
-                val isPrehistoricBeast = creature.id.startsWith("pb_") ||
-                    creature.modName.contains("Prehistoric Beasts", ignoreCase = true)
+                val isPrehistoricBeast = PrehistoricBeastsImageUrls.isPrehistoricBeast(creature)
                 val pbUrl = if (isPrehistoricBeast) {
                     PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
                 } else null
-                val officialUrl = if (!isPrehistoricBeast) {
+                val officialUrl = if (!isPrehistoricBeast && !creature.isModded) {
                     com.example.ui.components.getOfficialDossierUrl(creature)
                 } else null
                 val bestUrl = pbUrl
                     ?: officialUrl
                     ?: creature.dossierUrl?.takeIf { it.isNotBlank() && !it.contains("placeholder", ignoreCase = true) }
-                    ?: PrehistoricBeastsImageUrls.getPrehistoricBeastImageUrl(creature)
-                    ?: com.example.ui.components.getOfficialDossierUrl(creature)
-                    ?: com.example.ui.components.getWikiCreatureRenderUrl(creature)
+                    ?: if (!isPrehistoricBeast) com.example.ui.components.getOfficialDossierUrl(creature) else null
+                    ?: if (!creature.isModded) com.example.ui.components.getWikiCreatureRenderUrl(creature) else null
                 if (bestUrl != null && bestUrl != creature.dossierUrl) {
                     creature.copy(dossierUrl = bestUrl)
                 } else {
@@ -454,7 +452,19 @@ object PreloadedDinoData {
         BirdwatcherSparkyDrakyrosWildArkData.WILD_ARK_MOD_ID,
         BirdwatcherSparkyDrakyrosWildArkData.SPARKY_MOD_ID,
         BirdwatcherSparkyDrakyrosWildArkData.DRAKYROS_MOD_ID,
-        BirdwatcherSparkyDrakyrosWildArkData.ORTHROS_MOD_ID
+        BirdwatcherSparkyDrakyrosWildArkData.ORTHROS_MOD_ID,
+        "929532", // Prehistoric Beasts Part 1
+        "930104", // Prehistoric Beasts Part 2
+        "931557", // Prehistoric Beasts Part 3
+        "933454", // Prehistoric Beasts Part 4
+        "935391", // Prehistoric Beasts Part 5
+        "928793", // Paleo ARK: Ascended
+        "928923", // Gryphons Ascended
+        "930882", // MarniiMods: Horses Ascended
+        "931201", // S-Dinos Ascended
+        "938412", // Pyroraptor Ascended
+        "941203", // Edmontosaurus Ascended
+        "942150"  // Saurophaganax Ascended
     )
 
     /**
