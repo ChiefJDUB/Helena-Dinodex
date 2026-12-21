@@ -129,12 +129,12 @@ fun DossierFullscreenViewerDialog(
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = 76.dp, bottom = 20.dp, start = 16.dp, end = 16.dp),
+                    .padding(top = 68.dp, bottom = 16.dp, start = 8.dp, end = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
-                val targetWidth = maxWidth.coerceAtMost(720.dp)
-                val fitHeight = minOf(targetWidth * 0.74f, maxHeight.coerceAtLeast(240.dp))
-                val fitWidth = minOf(targetWidth, fitHeight / 0.74f)
+                val targetWidth = maxWidth.coerceAtMost(960.dp)
+                val fitHeight = minOf(targetWidth * 0.667f, maxHeight.coerceAtLeast(220.dp))
+                val fitWidth = minOf(targetWidth, fitHeight / 0.667f)
 
                 Box(
                     modifier = Modifier

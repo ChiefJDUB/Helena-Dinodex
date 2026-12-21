@@ -49,6 +49,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
@@ -150,7 +151,7 @@ fun DinosaurDossierIllustration(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
-            alpha = if (isThumbnail) 0.40f else 0.65f
+            alpha = if (isThumbnail) 0.35f else 0.45f
         )
         if (!localUri.isNullOrBlank()) {
             // High priority: Local URI path stored in Room database from Photo Picker or Creator Upload
@@ -204,15 +205,8 @@ fun DinosaurDossierIllustration(
                 contentScale = scaleMode,
                 modifier = Modifier.fillMaxSize()
             )
-        } else if (!isThumbnail && creature.isModded && !resolvedUrl.isNullOrBlank() && !resolvedUrl.contains("Dossier", ignoreCase = true)) {
-            // Frame modded creature photos inside Helena Walker's Expedition Archive Dossier layout
-            HelenaAuthenticDossierDesign(
-                creature = creature,
-                isThumbnail = false,
-                modifier = Modifier.fillMaxSize()
-            )
         } else if (!resolvedUrl.isNullOrBlank()) {
-            // Official Wiki Dossier or Prehistoric Beasts Steam UGC with User-Agent header
+            // Official Wiki Dossier, Prehistoric Beasts, or Modded photo rendered full-size inside the card
             SubcomposeAsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(resolvedUrl)
@@ -351,7 +345,7 @@ fun HelenaAuthenticDossierDesign(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(14.dp),
+                    .padding(10.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 // Top Ribbon: Helena's Field Research Seal & Study Number
@@ -481,50 +475,56 @@ fun HelenaAuthenticDossierDesign(
                 }
 
                 // Bottom Ink Stamps & Habitat Callout
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Diet Stamp
-                    val dietColor = when {
-                        creature.diet.contains("Carnivore", ignoreCase = true) -> StampCarnivore
-                        creature.diet.contains("Herbivore", ignoreCase = true) -> StampHerbivore
-                        creature.diet.contains("Piscivore", ignoreCase = true) -> StampPiscivore
-                        else -> StampOmnivore
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .background(dietColor.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
-                            .border(1.dp, dietColor, RoundedCornerShape(4.dp))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "DIET: ${creature.diet.uppercase()}",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp,
-                            color = dietColor
-                        )
-                    }
+                        // Diet Stamp
+                        val dietColor = when {
+                            creature.diet.contains("Carnivore", ignoreCase = true) -> StampCarnivore
+                            creature.diet.contains("Herbivore", ignoreCase = true) -> StampHerbivore
+                            creature.diet.contains("Piscivore", ignoreCase = true) -> StampPiscivore
+                            else -> StampOmnivore
+                        }
 
-                    // Taming Method Stamp
-                    Box(
-                        modifier = Modifier
-                            .background(TekCyan.copy(alpha = 0.12f), RoundedCornerShape(4.dp))
-                            .border(1.dp, TekCyan.copy(alpha = 0.45f), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) {
-                        Text(
-                            text = "METHOD: ${creature.tamingMethod.uppercase()}",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp,
-                            color = TekCyan
-                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .background(dietColor.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                                .border(1.dp, dietColor, RoundedCornerShape(4.dp))
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = "DIET: ${creature.diet.uppercase()}",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 9.sp,
+                                color = dietColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        // Taming Method Stamp
+                        Box(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .background(TekCyan.copy(alpha = 0.12f), RoundedCornerShape(4.dp))
+                                .border(1.dp, TekCyan.copy(alpha = 0.45f), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = "METHOD: ${creature.tamingMethod.uppercase()}",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 9.sp,
+                                color = TekCyan,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
-                }
             }
         }
     }

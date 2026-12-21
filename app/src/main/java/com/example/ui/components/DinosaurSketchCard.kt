@@ -109,11 +109,13 @@ fun DinosaurSketchCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(vertical = 10.dp)
         ) {
             // Header: Field Sketch Title, Study Number, and Screen-Fit Fullscreen Button
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -191,22 +193,20 @@ fun DinosaurSketchCard(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Single Uniform Screen-Fit Dossier Container (no manual resizing or overlays)
+            // Single Uniform Full-Card-Width Dossier Container (no manual resizing or overlays)
             BoxWithConstraints(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                val frameWidth = maxWidth.coerceAtMost(600.dp)
-                val frameHeight = (frameWidth * 0.74f).coerceIn(260.dp, 400.dp)
+                val frameWidth = maxWidth.coerceAtMost(640.dp)
+                val frameHeight = (frameWidth * 0.667f).coerceIn(220.dp, 428.dp)
 
                 Box(
                     modifier = Modifier
-                        .widthIn(max = 600.dp)
-                        .fillMaxWidth()
+                        .width(frameWidth)
                         .height(frameHeight)
-                        .clip(RoundedCornerShape(6.dp))
                         .background(ParchmentLight)
-                        .border(1.5.dp, InkBrown.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                        .border(1.dp, InkBrown.copy(alpha = 0.45f))
                         .clickable { showFullscreenViewer = true }
                         .testTag("sketch_image_box")
                 ) {
@@ -218,8 +218,13 @@ fun DinosaurSketchCard(
                 }
             }
 
-            // Local Custom Sketch Photo Picker Action Row
-            if (onUpdateLocalImageUri != null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+            ) {
+                // Local Custom Sketch Photo Picker Action Row
+                if (onUpdateLocalImageUri != null) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -403,6 +408,7 @@ fun DinosaurSketchCard(
                         }
                     }
                 }
+            }
             }
         }
     }

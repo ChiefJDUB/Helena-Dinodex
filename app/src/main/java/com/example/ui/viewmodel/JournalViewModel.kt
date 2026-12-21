@@ -169,9 +169,11 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
     // Current page index within the filtered list
     val currentFilteredIndex = MutableStateFlow(0)
 
-    // Taming Calculator settings
+    // Taming & Breeding Calculator settings
     val tamingLevel = MutableStateFlow(150)
     val tamingRate = MutableStateFlow(1.0f) // 1x, 2x, 3x, 5x, 10x
+    val eggHatchRate = MutableStateFlow(1.0f) // 1x, 2x, 5x, 10x, 25x, 50x
+    val babyMatureRate = MutableStateFlow(1.0f) // 1x, 2x, 5x, 10x, 25x, 50x
     val activeServerName = MutableStateFlow<String?>(null)
     val activeServerStats = MutableStateFlow<com.example.data.ArkServerIniStats?>(null)
 
@@ -308,8 +310,18 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
         tamingRate.value = rate
     }
 
+    fun setEggHatchRate(rate: Float) {
+        eggHatchRate.value = rate.coerceAtLeast(0.1f)
+    }
+
+    fun setBabyMatureRate(rate: Float) {
+        babyMatureRate.value = rate.coerceAtLeast(0.1f)
+    }
+
     fun applyServerRates(stats: com.example.data.ArkServerIniStats, serverTitle: String) {
         tamingRate.value = stats.tamingSpeedMultiplier
+        eggHatchRate.value = stats.eggHatchSpeedMultiplier.coerceAtLeast(0.1f)
+        babyMatureRate.value = stats.babyMatureSpeedMultiplier.coerceAtLeast(0.1f)
         activeServerName.value = serverTitle
         activeServerStats.value = stats
     }

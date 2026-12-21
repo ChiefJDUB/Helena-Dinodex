@@ -167,6 +167,8 @@ fun JournalScreen(
     val favoritesOnly by viewModel.filterOnlyFavorites.collectAsState()
     val tamingLevel by viewModel.tamingLevel.collectAsState()
     val tamingRate by viewModel.tamingRate.collectAsState()
+    val eggHatchRate by viewModel.eggHatchRate.collectAsState()
+    val babyMatureRate by viewModel.babyMatureRate.collectAsState()
     val tamedSpecimens by viewModel.currentTamedSpecimens.collectAsState()
     val context = LocalContext.current
     val communityPrefs by viewModel.communityPreferences.collectAsState()
@@ -331,10 +333,14 @@ fun JournalScreen(
                                 onTabSelected = { selectedSectionTab = it },
                                 tamingLevel = tamingLevel,
                                 tamingRate = tamingRate,
+                                eggHatchRate = eggHatchRate,
+                                babyMatureRate = babyMatureRate,
                                 tamedSpecimens = tamedSpecimens,
                                 communityPreferences = communityPrefs,
                                 onLevelChange = { viewModel.setTamingLevel(it) },
                                 onRateChange = { viewModel.setTamingRate(it) },
+                                onEggHatchRateChange = { viewModel.setEggHatchRate(it) },
+                                onBabyMatureRateChange = { viewModel.setBabyMatureRate(it) },
                                 onToggleFavorite = { viewModel.toggleFavorite(targetCreature) },
                                 onOpenSpawnMap = { showSpawnMapModal = true },
                                 onOpenDiscordDialog = { showDiscordDialog = true },
@@ -1325,10 +1331,14 @@ fun DossierDictionaryPage(
     onTabSelected: (Int) -> Unit,
     tamingLevel: Int,
     tamingRate: Float,
+    eggHatchRate: Float = 1.0f,
+    babyMatureRate: Float = 1.0f,
     tamedSpecimens: List<com.example.data.TamedSpecimenEntity>,
     communityPreferences: com.example.data.CommunityPreferences,
     onLevelChange: (Int) -> Unit,
     onRateChange: (Float) -> Unit,
+    onEggHatchRateChange: (Float) -> Unit = {},
+    onBabyMatureRateChange: (Float) -> Unit = {},
     onToggleFavorite: () -> Unit,
     onOpenSpawnMap: () -> Unit = {},
     onOpenDiscordDialog: () -> Unit = {},
@@ -1504,7 +1514,16 @@ fun DossierDictionaryPage(
                         0 -> DossierLoreCard(
                             creature = creature,
                             onUpdateLocalImageUri = onUpdateLocalImageUri,
-                            onOpenCreateDossier = onOpenCreateDossier
+                            onOpenCreateDossier = onOpenCreateDossier,
+                            tamingLevel = tamingLevel,
+                            tamingRate = tamingRate,
+                            onLevelChange = onLevelChange,
+                            onRateChange = onRateChange,
+                            eggHatchRate = eggHatchRate,
+                            babyMatureRate = babyMatureRate,
+                            onEggHatchRateChange = onEggHatchRateChange,
+                            onBabyMatureRateChange = onBabyMatureRateChange,
+                            onOpenFullCalculator = { onTabSelected(1) }
                         )
                         1 -> DossierTamingCalculator(
                             creature = creature,

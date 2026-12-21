@@ -1789,7 +1789,7 @@ fun DinodexLoadingSplashScreen(
                     isReady = isReadyToEnter,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(38.dp)
+                        .height(54.dp)
                         .testTag("dinodex_progress_bar")
                 )
 
@@ -1861,8 +1861,9 @@ fun DinodexLoadingSplashScreen(
 
 /**
  * Animated Raptor Loading Track:
- * Replaces static emblems/bars with an articulated running Velociraptor sprinting
- * along the loading bar and snapping at the leading progress beacon.
+ * Renders a sleek, anatomically accurate sprinting Raptor (Velociraptor / Utahraptor)
+ * with horizontal counterbalance tail, S-curved neck, snapping jaws, folded clawed arms,
+ * and 3-segment digitigrade muscular legs with raised sickle claws chasing the progress spark.
  */
 @Composable
 fun AnimatedRaptorLoadingTrack(
@@ -1877,16 +1878,16 @@ fun AnimatedRaptorLoadingTrack(
         initialValue = 0f,
         targetValue = (2.0 * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 360, easing = LinearEasing),
+            animation = tween(durationMillis = 380, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "RaptorStride"
     )
     val orbPulse by infiniteTransition.animateFloat(
-        initialValue = 0.75f,
+        initialValue = 0.8f,
         targetValue = 1.25f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 480, easing = LinearEasing),
+            animation = tween(durationMillis = 520, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "PreyOrbPulse"
@@ -1926,14 +1927,16 @@ fun AnimatedRaptorLoadingTrack(
             )
 
             // 3. Leading Prey / Loading Spark Orb (the target the Raptor is chasing)
-            val orbLeadPx = 12.dp.toPx() * (1f - clampedProgress * 0.45f)
-            val orbX = (fillWidth + orbLeadPx).coerceIn(18.dp.toPx(), w - 7.dp.toPx())
-            val orbY = trackY - 9.dp.toPx() + sin(stridePhase * 1.5f) * 2.5f
+            val groundY = trackY - 1.dp.toPx()
+            val unit = (groundY / 23.0f).coerceAtLeast(0.8f)
+            val orbLeadPx = 10.dp.toPx() * (1f - clampedProgress * 0.35f)
+            val orbX = (fillWidth + orbLeadPx).coerceIn(32f * unit, w - 8.dp.toPx())
+            val orbY = groundY - 12.0f * unit + sin(stridePhase) * 1.6f * unit
             val orbColor = if (isReady) accentColor else primaryColor
 
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(orbColor.copy(alpha = 0.75f), Color.Transparent),
+                    colors = listOf(orbColor.copy(alpha = 0.72f), Color.Transparent),
                     center = Offset(orbX, orbY),
                     radius = 11.dp.toPx() * orbPulse
                 ),
@@ -1942,154 +1945,283 @@ fun AnimatedRaptorLoadingTrack(
             )
             drawCircle(
                 color = Color.White,
-                radius = 3.2.dp.toPx(),
+                radius = 3.0.dp.toPx(),
                 center = Offset(orbX, orbY)
             )
 
-            // 4. Sprinting Articulated ARK Raptor right behind the target orb
-            val unit = (h * 0.032f).coerceAtLeast(0.85f)
-            val raptorAnchorX = (orbX - 24f * unit).coerceIn(24f * unit, w - 20f * unit)
-            val gallopBounce = abs(sin(stridePhase)) * 2.8f * unit
-            val groundY = trackY - 1.dp.toPx()
-            val hipX = raptorAnchorX
-            val hipY = groundY - 12.5f * unit - gallopBounce
+            // 4. Unified Raptor palette (cohesive predator silhouette with shaded far limbs)
+            val bodyDark = Color(
+                red = (primaryColor.red * 0.56f).coerceIn(0f, 1f),
+                green = (primaryColor.green * 0.56f).coerceIn(0f, 1f),
+                blue = (primaryColor.blue * 0.56f).coerceIn(0f, 1f),
+                alpha = 1f
+            )
+            val bodyMid = primaryColor
+            val stripeColor = Color(
+                red = (primaryColor.red * 0.34f).coerceIn(0f, 1f),
+                green = (primaryColor.green * 0.34f).coerceIn(0f, 1f),
+                blue = (primaryColor.blue * 0.34f).coerceIn(0f, 1f),
+                alpha = 0.85f
+            )
+            val bodyHighlight = Color(
+                red = (primaryColor.red * 0.75f + 0.25f).coerceIn(0f, 1f),
+                green = (primaryColor.green * 0.75f + 0.25f).coerceIn(0f, 1f),
+                blue = (primaryColor.blue * 0.75f + 0.25f).coerceIn(0f, 1f),
+                alpha = 1f
+            )
 
-            // Kick-up dust / speed streaks behind Raptor heels
-            for (i in 1..3) {
-                val streakPhase = ((stridePhase / (2.0 * PI)).toFloat() + i * 0.31f) % 1f
-                val sx = hipX - (10f + streakPhase * 22f) * unit
-                val sy = groundY - (2f + (i % 2) * 3f) * unit
-                if (sx > 2f) {
+            val hipX = (orbX - 29.0f * unit).coerceIn(33.5f * unit, w - 26.0f * unit)
+            val bounce = abs(sin(stridePhase)) * 1.4f * unit
+            val hipY = groundY - 11.2f * unit - bounce
+            val torsoPitch = sin(stridePhase * 2f) * 0.4f * unit
+
+            // Speed dust lines behind the sprinting feet
+            for (i in 0..2) {
+                val p = ((stridePhase / (2.0 * PI)).toFloat() + i * 0.33f) % 1f
+                val sx = hipX - (8f + p * 26f) * unit
+                val sy = groundY - (1.2f + (i % 2) * 2.0f) * unit
+                if (sx > 4f) {
                     drawLine(
-                        color = accentColor.copy(alpha = (1f - streakPhase) * 0.65f),
+                        color = bodyHighlight.copy(alpha = (1f - p) * 0.55f),
                         start = Offset(sx, sy),
                         end = Offset((sx - 6f * unit).coerceAtLeast(0f), sy),
-                        strokeWidth = 1.6f * unit,
+                        strokeWidth = 1.0f * unit,
                         cap = StrokeCap.Round
                     )
                 }
             }
 
-            // Far leg (back stride)
-            val legBAngle = sin(stridePhase + PI.toFloat()) * 0.72f
-            val kneeBX = hipX + sin(legBAngle) * 6.5f * unit - 1f * unit
-            val kneeBY = hipY + cos(legBAngle) * 6.2f * unit
-            val footBX = kneeBX + sin(legBAngle - 0.55f) * 6.5f * unit
-            val footBY = (kneeBY + cos(legBAngle - 0.55f) * 6.0f * unit).coerceAtMost(groundY)
-            val farColor = primaryColor.copy(alpha = 0.65f)
-            drawLine(farColor, Offset(hipX, hipY), Offset(kneeBX, kneeBY), strokeWidth = 2.4f * unit, cap = StrokeCap.Round)
-            drawLine(farColor, Offset(kneeBX, kneeBY), Offset(footBX, footBY), strokeWidth = 1.9f * unit, cap = StrokeCap.Round)
-            drawLine(accentColor.copy(alpha = 0.7f), Offset(footBX, footBY), Offset(footBX + 2.8f * unit, footBY - 1.4f * unit), strokeWidth = 1.6f * unit, cap = StrokeCap.Round)
+            // Helper to draw a true 3-segment digitigrade Raptor hind leg + raised sickle claw
+            fun drawRaptorLeg(phaseOffset: Float, color: Color, clawAccent: Color, hipOffsetX: Float) {
+                val p = stridePhase + phaseOffset
+                val swing = sin(p)
+                val lift = ((-cos(p)).coerceAtLeast(0f)) * 2.8f * unit
 
-            // Flowing tail (sinusoidal whip)
-            val tailWag = sin(stridePhase) * 2.5f * unit
+                val hx = hipX + hipOffsetX * unit
+                val hy = hipY + 0.5f * unit
+
+                // Knee moves forward/back strongly during sprint
+                val kx = hx + (2.0f + swing * 3.8f) * unit
+                val ky = hy + (4.2f - lift * 0.35f) * unit
+
+                // Ankle (hock) bends distinctly backward
+                val ax = kx - (3.0f - swing * 1.1f) * unit
+                val ay = ky + (3.2f - lift * 0.25f) * unit
+
+                // Foot strikes forward on ground or curls back in mid-air
+                val fx = ax + (2.2f + swing * 2.8f) * unit
+                val fy = (groundY - lift * 0.85f).coerceAtMost(groundY)
+
+                // Muscular tapered thigh polygon
+                val thighPath = Path().apply {
+                    moveTo(hx - 2.6f * unit, hy - 1.8f * unit)
+                    quadraticTo(hx + 2.8f * unit, hy - 0.8f * unit, kx + 1.4f * unit, ky - 0.3f * unit)
+                    lineTo(kx - 1.0f * unit, ky + 0.8f * unit)
+                    quadraticTo(hx - 3.4f * unit, hy + 1.9f * unit, hx - 2.6f * unit, hy - 1.8f * unit)
+                    close()
+                }
+                drawPath(thighPath, color = color)
+
+                // Calf / shin tapering down to ankle
+                val shinPath = Path().apply {
+                    moveTo(kx + 1.0f * unit, ky - 0.2f * unit)
+                    lineTo(ax + 0.8f * unit, ay)
+                    lineTo(ax - 0.7f * unit, ay + 0.5f * unit)
+                    lineTo(kx - 0.9f * unit, ky + 0.7f * unit)
+                    close()
+                }
+                drawPath(shinPath, color = color)
+
+                // Metatarsal (lower slender bird-like leg)
+                drawLine(
+                    color = color,
+                    start = Offset(ax, ay),
+                    end = Offset(fx, fy),
+                    strokeWidth = 1.45f * unit,
+                    cap = StrokeCap.Round
+                )
+
+                // Toes gripping forward
+                drawLine(
+                    color = color,
+                    start = Offset(fx, fy),
+                    end = Offset(fx + 3.0f * unit, fy + 0.1f * unit),
+                    strokeWidth = 1.25f * unit,
+                    cap = StrokeCap.Round
+                )
+
+                // Iconic raised Raptor sickle claw (curved upward arc on inner toe)
+                val sicklePath = Path().apply {
+                    moveTo(fx + 0.4f * unit, fy - 0.2f * unit)
+                    quadraticTo(
+                        fx + 1.5f * unit,
+                        fy - 2.4f * unit,
+                        fx + 3.1f * unit,
+                        fy - 1.2f * unit
+                    )
+                }
+                drawPath(
+                    path = sicklePath,
+                    color = clawAccent,
+                    style = Stroke(width = 1.2f * unit, cap = StrokeCap.Round)
+                )
+            }
+
+            // 5. Far leg & far folded arm (shaded behind body)
+            drawRaptorLeg(phaseOffset = PI.toFloat(), color = bodyDark, clawAccent = bodyHighlight.copy(alpha = 0.7f), hipOffsetX = -1.0f)
+
+            val farArmX = hipX + 9.0f * unit
+            val farArmY = hipY + 0.9f * unit + torsoPitch
+            drawLine(bodyDark, Offset(farArmX, farArmY), Offset(farArmX - 1.2f * unit, farArmY + 2.8f * unit), 1.2f * unit, StrokeCap.Round)
+            drawLine(bodyDark, Offset(farArmX - 1.2f * unit, farArmY + 2.8f * unit), Offset(farArmX + 1.8f * unit, farArmY + 3.6f * unit), 1.05f * unit, StrokeCap.Round)
+
+            // 6. Long horizontal stiffened counterbalance tail + sleek feathered tip fan
+            val tailTipY = hipY - 1.6f * unit + sin(stridePhase) * 1.2f * unit - torsoPitch
+            val tailMidY = hipY - 1.3f * unit + sin(stridePhase - 0.6f) * 0.7f * unit
             val tailPath = Path().apply {
-                moveTo(hipX - 2f * unit, hipY - 1.5f * unit)
+                moveTo(hipX - 1.0f * unit, hipY - 2.6f * unit)
                 quadraticTo(
-                    hipX - 12f * unit,
-                    hipY - 5.5f * unit + tailWag,
-                    hipX - 22f * unit,
-                    hipY - 3.5f * unit - tailWag * 0.7f
+                    hipX - 12.5f * unit,
+                    tailMidY - 1.3f * unit,
+                    hipX - 30.0f * unit,
+                    tailTipY
                 )
                 quadraticTo(
-                    hipX - 13f * unit,
-                    hipY - 1.0f * unit + tailWag * 0.5f,
-                    hipX - 1.5f * unit,
+                    hipX - 13.5f * unit,
+                    tailMidY + 1.0f * unit,
+                    hipX - 0.5f * unit,
                     hipY + 2.0f * unit
                 )
                 close()
             }
-            drawPath(tailPath, color = primaryColor)
+            drawPath(tailPath, color = bodyMid)
 
-            // Tail feathers / dorsal crest spikes
-            for (f in 0..2) {
-                val fx = hipX - (15f + f * 2.3f) * unit
-                val fy = hipY - (4.2f - f * 0.4f) * unit
+            val tailPlumePath = Path().apply {
+                moveTo(hipX - 20.0f * unit, tailMidY - 0.4f * unit)
+                quadraticTo(hipX - 26.0f * unit, tailTipY - 2.0f * unit, hipX - 32.5f * unit, tailTipY + 0.1f * unit)
+                quadraticTo(hipX - 26.0f * unit, tailTipY + 1.7f * unit, hipX - 20.0f * unit, tailMidY + 0.6f * unit)
+                close()
+            }
+            drawPath(tailPlumePath, color = accentColor.copy(alpha = 0.85f))
+
+            // 7. Streamlined horizontal Raptor torso & S-curved neck
+            val chestX = hipX + 9.0f * unit
+            val chestY = hipY - 0.5f * unit + torsoPitch
+            val neckTopX = chestX + 6.0f * unit
+            val neckTopY = chestY - 4.0f * unit
+
+            val torsoAndNeckPath = Path().apply {
+                moveTo(hipX - 2.8f * unit, hipY - 2.6f * unit)
+                quadraticTo(hipX + 3.8f * unit, hipY - 3.6f * unit + torsoPitch * 0.4f, chestX + 0.8f * unit, chestY - 2.6f * unit)
+                quadraticTo(chestX + 3.6f * unit, chestY - 4.2f * unit, neckTopX - 1.2f * unit, neckTopY - 1.3f * unit)
+                lineTo(neckTopX + 1.5f * unit, neckTopY + 0.8f * unit)
+                quadraticTo(chestX + 4.8f * unit, chestY - 0.8f * unit, chestX + 2.0f * unit, chestY + 2.0f * unit)
+                quadraticTo(hipX + 3.5f * unit, hipY + 3.0f * unit, hipX - 1.6f * unit, hipY + 2.1f * unit)
+                close()
+            }
+            drawPath(torsoAndNeckPath, color = bodyMid)
+
+            // Classic ARK Raptor dorsal tiger stripes along back & tail
+            for (s in 0..4) {
+                val sx = hipX + (7.2f - s * 4.5f) * unit
+                val sy = hipY - (2.8f - s * 0.25f) * unit + torsoPitch * (if (s < 2) 0.5f else 0f)
                 drawLine(
-                    color = accentColor,
-                    start = Offset(fx, fy),
-                    end = Offset(fx - 3f * unit, fy - 2.6f * unit),
-                    strokeWidth = 1.3f * unit,
+                    color = stripeColor,
+                    start = Offset(sx, sy),
+                    end = Offset(sx - 1.5f * unit, sy + (2.2f - s * 0.2f) * unit),
+                    strokeWidth = 1.4f * unit,
                     cap = StrokeCap.Round
                 )
             }
 
-            // Sleek torso & hunched forward chest
-            val chestX = hipX + 7.5f * unit
-            val chestY = hipY - 2.8f * unit
-            val bodyPath = Path().apply {
-                moveTo(hipX - 3f * unit, hipY + 1.5f * unit)
-                quadraticTo(hipX + 2.5f * unit, hipY - 5.5f * unit, chestX + 2f * unit, chestY - 2.5f * unit)
-                quadraticTo(chestX + 2.5f * unit, chestY + 2.5f * unit, hipX + 1.5f * unit, hipY + 2.8f * unit)
+            // 8. Iconic Predatory Raptor Skull (brow ridge, long slender snout, snapping jaw & teeth)
+            val jawOpen = ((sin(stridePhase) + 1f) * 0.5f) * 2.0f * unit
+            val sx = neckTopX
+            val sy = neckTopY - 0.2f * unit
+
+            val upperSkull = Path().apply {
+                moveTo(sx - 1.8f * unit, sy - 1.1f * unit)
+                quadraticTo(sx + 0.8f * unit, sy - 2.9f * unit, sx + 3.2f * unit, sy - 2.2f * unit)
+                quadraticTo(sx + 7.0f * unit, sy - 1.6f * unit, sx + 9.4f * unit, sy - 0.1f * unit)
+                lineTo(sx + 8.7f * unit, sy + 0.8f * unit)
+                lineTo(sx + 0.2f * unit, sy + 0.8f * unit)
+                lineTo(sx - 1.6f * unit, sy + 1.2f * unit)
                 close()
             }
-            drawPath(bodyPath, color = primaryColor)
+            drawPath(upperSkull, color = bodyMid)
 
-            // Neck & head lunging forward
-            val headX = chestX + 6.5f * unit
-            val headY = chestY - 5.0f * unit
-            val neckPath = Path().apply {
-                moveTo(chestX - 1f * unit, chestY - 2.2f * unit)
-                lineTo(headX - 2.5f * unit, headY - 1.2f * unit)
-                lineTo(headX - 0.5f * unit, headY + 2.5f * unit)
-                lineTo(chestX + 1.8f * unit, chestY + 2.2f * unit)
+            // Sleek swept-back crest feather tuft tucked smoothly along nape
+            val crestPath = Path().apply {
+                moveTo(sx - 0.4f * unit, sy - 2.1f * unit)
+                lineTo(sx - 3.6f * unit, sy - 1.9f * unit)
+                lineTo(sx - 1.6f * unit, sy - 0.8f * unit)
                 close()
             }
-            drawPath(neckPath, color = primaryColor)
+            drawPath(crestPath, color = accentColor.copy(alpha = 0.9f))
 
-            // Snapping Raptor Upper Snout + Crown Feathers
-            val jawSnap = ((sin(stridePhase * 1.5f) + 1f) * 0.5f) * 2.2f * unit
-            val headPath = Path().apply {
-                moveTo(headX - 3.5f * unit, headY - 1.5f * unit)
-                lineTo(headX + 2.5f * unit, headY - 2.8f * unit)
-                lineTo(headX + 8.5f * unit, headY - 0.6f * unit)
-                lineTo(headX + 6.8f * unit, headY + 1.0f * unit)
-                lineTo(headX - 1.2f * unit, headY + 1.2f * unit)
+            // Lower jaw hinging open & snapping toward the loading spark
+            val lowerJaw = Path().apply {
+                moveTo(sx - 0.2f * unit, sy + 0.8f * unit)
+                lineTo(sx + 8.0f * unit, sy + 1.2f * unit + jawOpen)
+                lineTo(sx + 7.1f * unit, sy + 2.0f * unit + jawOpen)
+                lineTo(sx - 1.1f * unit, sy + 1.7f * unit)
                 close()
             }
-            drawPath(headPath, color = primaryColor)
+            drawPath(lowerJaw, color = bodyDark)
 
-            // Lower mandible snapping open/closed
-            drawLine(
-                color = accentColor,
-                start = Offset(headX - 1f * unit, headY + 1.4f * unit),
-                end = Offset(headX + 6.5f * unit, headY + 1.6f * unit + jawSnap),
-                strokeWidth = 1.6f * unit,
-                cap = StrokeCap.Round
-            )
+            // Subtle tooth tips when jaw opens
+            if (jawOpen > 0.5f * unit) {
+                for (t in 0..2) {
+                    val tx = sx + (2.8f + t * 1.9f) * unit
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.9f),
+                        start = Offset(tx, sy + 0.7f * unit),
+                        end = Offset(tx - 0.15f * unit, sy + 1.5f * unit),
+                        strokeWidth = 0.65f * unit,
+                        cap = StrokeCap.Round
+                    )
+                }
+            }
 
-            // Crown feathers & glowing Raptor eye
-            drawLine(
-                color = accentColor,
-                start = Offset(headX - 1.5f * unit, headY - 2.0f * unit),
-                end = Offset(headX - 4.8f * unit, headY - 4.5f * unit),
-                strokeWidth = 1.5f * unit,
-                cap = StrokeCap.Round
+            // Fierce narrow glowing Raptor eye
+            drawCircle(
+                color = Color(0xFF0E1410),
+                radius = 1.05f * unit,
+                center = Offset(sx + 2.0f * unit, sy - 0.9f * unit)
             )
             drawCircle(
-                color = Color.White,
-                radius = 1.15f * unit,
-                center = Offset(headX + 2.0f * unit, headY - 0.8f * unit)
-            )
-
-            // Forearm claw reaching forward
-            drawLine(
                 color = accentColor,
-                start = Offset(chestX + 1.0f * unit, chestY + 1.2f * unit),
-                end = Offset(chestX + 4.8f * unit, chestY + 3.4f * unit),
-                strokeWidth = 1.5f * unit,
-                cap = StrokeCap.Round
+                radius = 0.65f * unit,
+                center = Offset(sx + 2.1f * unit, sy - 0.9f * unit)
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.92f),
+                radius = 0.3f * unit,
+                center = Offset(sx + 2.25f * unit, sy - 1.0f * unit)
             )
 
-            // Near leg (front stride + sickle claw)
-            val legAAngle = sin(stridePhase) * 0.78f
-            val kneeAX = hipX + sin(legAAngle) * 6.8f * unit
-            val kneeAY = hipY + cos(legAAngle) * 6.4f * unit
-            val footAX = kneeAX + sin(legAAngle - 0.52f) * 6.6f * unit
-            val footAY = (kneeAY + cos(legAAngle - 0.52f) * 6.2f * unit).coerceAtMost(groundY)
-            drawLine(accentColor, Offset(hipX, hipY), Offset(kneeAX, kneeAY), strokeWidth = 2.6f * unit, cap = StrokeCap.Round)
-            drawLine(accentColor, Offset(kneeAX, kneeAY), Offset(footAX, footAY), strokeWidth = 2.1f * unit, cap = StrokeCap.Round)
-            drawLine(Color.White, Offset(footAX, footAY), Offset(footAX + 3.0f * unit, footAY - 1.6f * unit), strokeWidth = 1.7f * unit, cap = StrokeCap.Round)
+            // 9. Near folded grasping arm with 3 curved claws
+            val armSwing = cos(stridePhase) * 0.7f * unit
+            val shoulderX = chestX + 0.8f * unit
+            val shoulderY = chestY + 1.4f * unit
+            val elbowX = shoulderX - 1.6f * unit + armSwing * 0.4f
+            val elbowY = shoulderY + 2.4f * unit
+            val wristX = elbowX + 3.2f * unit + armSwing
+            val wristY = elbowY + 0.7f * unit
+            drawLine(bodyMid, Offset(shoulderX, shoulderY), Offset(elbowX, elbowY), 1.4f * unit, StrokeCap.Round)
+            drawLine(bodyMid, Offset(elbowX, elbowY), Offset(wristX, wristY), 1.15f * unit, StrokeCap.Round)
+            for (c in 0..2) {
+                drawLine(
+                    color = bodyHighlight,
+                    start = Offset(wristX, wristY),
+                    end = Offset(wristX + (1.5f - c * 0.25f) * unit, wristY + (0.45f + c * 0.7f) * unit),
+                    strokeWidth = 0.75f * unit,
+                    cap = StrokeCap.Round
+                )
+            }
+
+            // 10. Near muscular digitigrade leg with glowing sickle claw accent
+            drawRaptorLeg(phaseOffset = 0f, color = bodyMid, clawAccent = Color.White, hipOffsetX = 0.4f)
         }
     }
 }

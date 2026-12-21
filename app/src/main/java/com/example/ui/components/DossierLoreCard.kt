@@ -36,6 +36,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import com.example.util.DiscordIntegrationHelper
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -65,10 +69,38 @@ fun DossierLoreCard(
     creature: CreatureEntity,
     onUpdateLocalImageUri: ((String?) -> Unit)? = null,
     onOpenCreateDossier: (() -> Unit)? = null,
+    tamingLevel: Int? = null,
+    tamingRate: Float = 1.0f,
+    onLevelChange: ((Int) -> Unit)? = null,
+    onRateChange: ((Float) -> Unit)? = null,
+    eggHatchRate: Float = 1.0f,
+    babyMatureRate: Float = 1.0f,
+    onEggHatchRateChange: ((Float) -> Unit)? = null,
+    onBabyMatureRateChange: ((Float) -> Unit)? = null,
+    onOpenFullCalculator: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val isBlank = creature.isBlankDossier()
+    var localLevel by remember(creature.id) { mutableStateOf(150) }
+    var localRate by remember(creature.id) { mutableStateOf(tamingRate) }
+    val effectiveLevel = tamingLevel ?: localLevel
+    val effectiveRate = if (onRateChange != null) tamingRate else localRate
+    val handleLevelChange: (Int) -> Unit = { next ->
+        val clamped = next.coerceIn(1, 300)
+        if (onLevelChange != null) {
+            onLevelChange(clamped)
+        } else {
+            localLevel = clamped
+        }
+    }
+    val handleRateChange: (Float) -> Unit = { next ->
+        if (onRateChange != null) {
+            onRateChange(next)
+        } else {
+            localRate = next
+        }
+    }
     val isPrehistoricBeasts = creature.modId in listOf("929532", "930104", "931557", "933454", "935391") ||
             creature.modName.contains("Prehistoric Beasts", ignoreCase = true)
 
@@ -264,8 +296,29 @@ fun DossierLoreCard(
                         icon = Icons.Default.RestaurantMenu,
                         accentColor = InkBrown
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
                 }
+
+                // Inline Taming Calculator (Food Items & Narcotics by Level)
+                InlineDossierTamingCalculator(
+                    creature = creature,
+                    currentLevel = effectiveLevel,
+                    tamingRate = effectiveRate,
+                    onLevelChange = handleLevelChange,
+                    onRateChange = handleRateChange,
+                    onOpenFullCalculator = onOpenFullCalculator
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Inline Breeding & Incubation Calculator (Egg Temps & Maturation Times)
+                InlineDossierBreedingCalculator(
+                    creature = creature,
+                    hatchRate = eggHatchRate,
+                    matureRate = babyMatureRate,
+                    onHatchRateChange = onEggHatchRateChange,
+                    onMatureRateChange = onBabyMatureRateChange
+                )
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
             // Quick Copy Blueprint Summon Command
